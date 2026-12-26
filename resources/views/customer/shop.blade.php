@@ -1,17 +1,20 @@
 @extends('layouts.customer')
 @section('title', __('Shop'))
 @section('content')
-<div class="catalog-heading"><p class="eyebrow">{{ __('Your everyday essentials') }}</p><h1>{{ __('Find what you need') }}</h1><p>{{ __('Add your essentials, then review your cart and choose pickup or delivery.') }}</p></div>
+<div class="catalog-heading"><h1>{{ __('Product catalog') }}</h1></div>
 <form method="GET" class="catalog-filters" role="search">
     <div class="field"><label for="product-search">{{ __('Search products') }}</label><input id="product-search" type="search" name="search" value="{{ request('search') }}" placeholder="{{ __('Cari produk...') }}"></div>
     <div class="field"><label for="category-filter">{{ __('Category') }}</label><select id="category-filter" name="category"><option value="">{{ __('All categories') }}</option>@foreach($categories as $category)<option value="{{ $category->slug }}" @selected(request('category') === $category->slug)>{{ $category->name }}</option>@endforeach</select></div>
     <button type="submit" class="button-primary">{{ __('Cari') }}</button>
 </form>
-<div class="catalog-results"><p>{{ trans_choice('Products found: :count', $products->total(), ['count' => $products->total()]) }}</p>@if(request('search') || request('category'))<a href="{{ route('customer.shop') }}">{{ __('Clear filters') }}</a>@endif</div>
-<div class="catalog-view-switch" role="group" aria-label="{{ __('Product display') }}">
-    <span>{{ __('Display') }}</span>
-    <button type="button" data-catalog-view="grid" aria-pressed="true" aria-controls="shop-products">{{ __('Grid') }}</button>
-    <button type="button" data-catalog-view="list" aria-pressed="false" aria-controls="shop-products">{{ __('List') }}</button>
+<div class="catalog-results">
+    <div><p>{{ trans_choice('Products found: :count', $products->total(), ['count' => $products->total()]) }}</p>@if($products->total() && (request('search') || request('category')))<a href="{{ route('customer.shop') }}">{{ __('Clear filters') }}</a>@endif</div>
+    @if($products->total())
+        <div class="catalog-view-switch" role="group" aria-label="{{ __('Product display') }}">
+            <button type="button" data-catalog-view="grid" aria-pressed="true" aria-controls="shop-products">{{ __('Grid') }}</button>
+            <button type="button" data-catalog-view="list" aria-pressed="false" aria-controls="shop-products">{{ __('List') }}</button>
+        </div>
+    @endif
 </div>
 <p id="cart-notice" class="cart-notice" role="status" aria-live="polite"></p>
 <div class="catalog-grid" id="shop-products" data-view="grid">

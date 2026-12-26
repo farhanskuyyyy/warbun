@@ -8,7 +8,7 @@
     <a class="store-orders-link" href="{{ route('customer.history') }}">{{ __('My orders') }}</a><div class="store-tools"><a class="cart-link" href="{{ route('customer.cart') }}" title="{{ __('Cart') }}"><x-icon name="cart-shopping" /><span class="sr-only">{{ __('Cart') }}</span><span data-cart-count class="cart-count">0</span></a>@include('components.account-menu')</div>
 </nav></header>
 <script id="shopping-messages" type="application/json">{!! json_encode(['items' => __(':count items'), 'inCart' => __(':count in cart'), 'added' => __('Added to cart'), 'limit' => __('You have reached the available stock.')], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
-<main id="main" class="store-content">@include('components.feedback') @yield('content')</main>
+<main id="main" class="store-content" tabindex="-1">@include('components.feedback') @yield('content')</main>
 <footer class="store-footer">
     <div class="footer-top">
         <div><a href="{{ route('landing') }}" class="brand">warbun</a><p>{{ __('Everyday shopping, a little easier.') }}</p></div>

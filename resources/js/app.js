@@ -30,13 +30,23 @@ document.querySelectorAll('[data-password-toggle]').forEach(button => {
 });
 
 const drawer = document.getElementById('workspace-menu');
-document.querySelector('[data-open-menu]')?.addEventListener('click', () => drawer.showModal());
+const drawerTrigger = document.querySelector('[data-open-menu]');
+const desktopWorkspace = window.matchMedia('(min-width: 1200px)');
+drawerTrigger?.addEventListener('click', () => {
+    drawer.showModal();
+    drawer.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
+});
 document.querySelector('[data-close-menu]')?.addEventListener('click', () => drawer.close());
-drawer?.addEventListener('close', () => document.querySelector('[data-open-menu]')?.focus());
+drawer?.addEventListener('close', () => {
+    const focusTarget = desktopWorkspace.matches
+        ? document.querySelector('.desktop-sidebar [aria-current="page"]') ?? document.querySelector('.desktop-sidebar .workspace-brand')
+        : drawerTrigger;
+    focusTarget?.focus();
+});
 drawer?.addEventListener('click', event => {
     if (event.target === drawer && event.clientX > drawer.getBoundingClientRect().right) drawer.close();
 });
-window.matchMedia('(min-width: 1024px)').addEventListener('change', event => {
+desktopWorkspace.addEventListener('change', event => {
     if (event.matches && drawer?.open) drawer.close();
 });
 document.addEventListener('click', event => {

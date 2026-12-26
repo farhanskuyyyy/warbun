@@ -43,6 +43,31 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
             }
         }
         await page.setViewportSize({ width: 390, height: 844 });
+        await go('/products');
+        const productFilters = page.getByRole('search');
+        await productFilters.getByRole('searchbox').fill('zz-no-product-zz');
+        await productFilters.getByRole('button', { name: 'Filter' }).click();
+        await page.waitForURL('**/products?search=*');
+        assert.equal(await page.locator('tbody td[colspan="8"]').count(), 1);
+        await productFilters.locator('a[href$="/products"]').click();
+        await page.waitForURL('**/products');
+        assert(await page.locator('tbody .crud-action').count());
+        const drawer = page.locator('#workspace-menu');
+        const menuTrigger = page.locator('[data-open-menu]');
+        await menuTrigger.click();
+        await page.keyboard.press('Escape');
+        await drawer.waitFor({ state: 'hidden' });
+        assert(await menuTrigger.evaluate(element => element === document.activeElement));
+        await page.setViewportSize({ width: 1000, height: 844 });
+        await menuTrigger.click();
+        await page.setViewportSize({ width: 1100, height: 844 });
+        assert(await drawer.isVisible());
+        await page.setViewportSize({ width: 1200, height: 844 });
+        await drawer.waitFor({ state: 'hidden' });
+        await page.waitForFunction(() => document.activeElement.matches('.desktop-sidebar [aria-current="page"]'));
+        results.push('Admin product filter and reset, drawer Escape and focus across tablet/desktop breakpoint');
+
+        await page.setViewportSize({ width: 390, height: 844 });
         await go('/profile');
         const deleteTrigger = page.locator('[data-open-named-modal]');
         await deleteTrigger.click();
@@ -64,6 +89,12 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         assert(await page.locator('[data-dock-count]').textContent());
         await page.screenshot({path:path.join(output,'cart-sheet.png')});
         await page.locator('[data-store-close]').click();
+        const footerLink = page.locator('.store-footer a').last();
+        await footerLink.focus();
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        const footerBounds = await footerLink.boundingBox();
+        const dockBounds = await page.locator('[data-store-dock]').boundingBox();
+        assert(footerBounds.y + footerBounds.height < dockBounds.y, 'Cart dock leaves footer links reachable');
         await page.locator('[data-open-cart]').click();
         await overlay.waitFor({state:'visible'});
         assert.equal(await overlay.evaluate(e => e.open), true);

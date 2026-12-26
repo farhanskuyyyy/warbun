@@ -51,6 +51,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 26 Desember 2026 — audit UI storefront dan admin
+
+Audit pada `main`, basis `528af9d`. Perbaikan katalog, landing, shell customer/CMS, filter dan aksi produk admin, serta regresi Playwright ada di Blade, `resources/css/app.css`, `resources/js/app.js`, `lang/id.json`, dan `scripts/qa-final-revamp.cjs`. Build, Pint, PHPUnit 117/962 dan tes interaksi browser lulus pada SQLite terisolasi. [Cakupan, temuan dan hasil audit](../../QA_REPORT.md#audit-ui-storefront-dan-admin--26-desember-2026). Langkah berikut yang aman untuk review adalah membuka `/shop` dan `/products` di server development dengan hasil build terbaru. Browser fisik dan route di luar matriks terarah belum diuji ulang. Perubahan pengguna pada `.DS_Store` tetap di luar pekerjaan audit.
+
 ### 1 November 2026 — P00
 
 Branch implementasi dibuat;141 routes/103 views sesuai inventory. Fixture browser SQLite sementara, bukan DB pengguna. Dua screenshot terkurasi disimpan di `qa/p00/`. `.DS_Store` tidak disentuh. Lanjut P01; UI final belum diimplementasikan.

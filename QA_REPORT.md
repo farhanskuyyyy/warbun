@@ -1,5 +1,19 @@
 # Warbun — QA development
 
+## Audit UI storefront dan admin · 26 Desember 2026
+
+| Temuan | Perbaikan |
+| --- | --- |
+| Di katalog 390 px, judul dan kontrol mendorong tombol belanja ke bawah layar. | Ringkas judul, satukan jumlah hasil dengan pemilih Grid/List, dan sembunyikan pemilih saat hasil kosong. Kartu produk pertama beserta aksinya terlihat pada 390 × 844. |
+| CTA beranda saling menempel. Navigasi tetap dan dock berpotensi menutupi tautan footer. | Beri jarak antar-CTA dan sisakan ruang di bawah halaman sesuai keberadaan navigasi dan dock. |
+| Drawer CMS menutup saat resize melewati 1024 px, sementara sidebar desktop baru muncul pada 1200 px. | Samakan breakpoint, gulir area navigasi ke item aktif, dan pertahankan tombol tutup saat daftar digulir. Escape mengembalikan fokus ke pemicu, atau ke sidebar saat desktop mengambil alih. |
+| Filter admin produk mengandalkan placeholder, aksi edit/arsip redup pada tema gelap, dan status bercampur bahasa. | Tambah label, jumlah hasil, reset filter, dan indikator dropdown. Perbaiki kontras aksi, terjemahkan status dan CTA, serta sesuaikan visibilitas tindakan dengan izin server yang sudah ada. |
+
+- **PASS** — Chrome pada SQLite terisolasi. 80 kombinasi halaman/ukuran/tema untuk katalog, dasbor, produk, POS, monitor, pengaturan, rak dan laporan penjualan. Lebar 320, 390, 834, 1100, dan 1440 px, masing-masing terang/gelap. Tidak ditemukan overflow dokumen atau error JavaScript yang tidak tertangani pada kombinasi tersebut. Screenshot sebelum/sesudah diperiksa pada layar yang diubah.
+- **PASS** — `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` pada server QA. Filter dan reset admin, Escape dan perpindahan fokus drawer, modal profil, picker/dock/keranjang, penyimpanan rak, checkout dan struk, kegagalan estimasi dan retry, POS serta monitor.
+- **PASS** — `npm run build`, `php vendor/bin/phpunit --no-progress` pada SQLite in-memory (117 tes, 962 assertion), `vendor/bin/pint --test`, serta `git diff --check`.
+- **NOT RUN** — pemeriksaan ulang setiap route turunan, Safari/Firefox, perangkat fisik, dan audit screen reader. Referensi desain memakai preview Figcraft yang tersimpan di repo. Audit browser memakai data demo.
+
 ## Final design implementation P00–P11 · 2 November 2026
 
 Implemented storefront/CMS design adaptations, cart/product/receipt overlays, authoritative fee/radius quotes and immutable snapshots, POS/monitor changes and a persistent shelf grid editor. Software QA completed:117 SQLite tests/962 assertions;41 MySQL financial/policy/layout tests/189 assertions at checkpoint;324 owner page/theme/viewport checks;36 customer and48 guest route checks; real pointer/keyboard browser interactions; MySQL last-item race and legacy migration fixture. Bugs found were corrected and retested. [Full results, screenshots, rollout instructions and external verification limits](docs/implementation/qa/FINAL-QA.md). Local development database backed up and additively upgraded;12 protected table hashes unchanged. No push/deploy.

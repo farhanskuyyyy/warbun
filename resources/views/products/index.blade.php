@@ -6,30 +6,36 @@
 @section('content')
 <div class="space-y-4">
     <!-- Header -->
-    <div class="flex items-center justify-between">
-        <p class="text-sm text-gray-500">{{ __('Manage your product catalog') }}</p>
-        <a href="{{ route('products.create') }}" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-dark">
-            + Add Product
-        </a>
+    <div class="flex items-center justify-between flex-wrap gap-3">
+        <p class="text-sm text-gray-500">{{ trans_choice('Products found: :count', $products->total(), ['count' => $products->total()]) }}</p>
+        @can('products.create')
+            <a href="{{ route('products.create') }}" class="button-primary text-sm">+ {{ __('Add Product') }}</a>
+        @endcan
     </div>
 
     <!-- Filters -->
-    <div class="bg-white rounded-xl p-4 border border-gray-100">
-        <form method="GET" class="flex gap-2 flex-wrap">
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="{{ __('Search name, SKU, barcode...') }}"
-                class="flex-1 min-w-[200px] px-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary">
-            <select name="category_id" class="px-4 py-2 border border-gray-300 rounded-lg text-sm">
+    <div class="panel border">
+        <form method="GET" class="admin-product-filters" role="search" aria-label="{{ __('Search products') }}">
+            <label class="field admin-product-search"><span>{{ __('Search products') }}</span>
+                <input type="search" name="search" value="{{ request('search') }}" placeholder="{{ __('Search name, SKU, barcode...') }}" class="warbun-input text-sm">
+            </label>
+            <label class="field"><span>{{ __('Category') }}</span><select name="category_id" class="warbun-input text-sm">
                 <option value="">{{ __('All Categories') }}</option>
                 @foreach(\App\Models\Category::where('is_active', true)->get() as $cat)
                     <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                 @endforeach
-            </select>
-            <select name="status" class="px-4 py-2 border border-gray-300 rounded-lg text-sm">
+            </select></label>
+            <label class="field"><span>{{ __('Status') }}</span><select name="status" class="warbun-input text-sm">
                 <option value="">{{ __('All Status') }}</option>
                 <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>{{ __('Active') }}</option>
                 <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>{{ __('Inactive') }}</option>
-            </select>
-            <button type="submit" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200">{{ __('Filter') }}</button>
+            </select></label>
+            <div class="admin-product-filter-actions">
+                <button type="submit" class="button-secondary text-sm">{{ __('Filter') }}</button>
+                @if(request()->filled('search') || request()->filled('category_id') || request()->filled('status'))
+                    <a href="{{ route('products.index') }}" class="admin-product-filter-reset">{{ __('Clear filters') }}</a>
+                @endif
+            </div>
         </form>
     </div>
 
@@ -52,10 +58,12 @@
                 @forelse($products as $product)
                 <tr class="border-t border-gray-100">
                     <td class="px-4 py-3">
-                        <div class="font-medium">{{ $product->name }}</div>
-                        @if($product->brand)
-                            <div class="text-xs text-gray-500">{{ $product->brand->name }}</div>
-                        @endif
+                        <div class="product-record-name">
+                            <div class="font-medium">{{ $product->name }}</div>
+                            @if($product->brand)
+                                <div class="text-xs text-gray-500">{{ $product->brand->name }}</div>
+                            @endif
+                        </div>
                     </td>
                     <td class="px-4 py-3 text-gray-500 font-mono text-xs">{{ $product->sku }}</td>
                     <td class="px-4 py-3">{{ $product->category->name }}</td>
@@ -68,18 +76,22 @@
                     </td>
                     <td class="px-4 py-3">
                         <span class="px-2 py-1 text-xs rounded-full {{ $product->is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500' }}">
-                            {{ $product->is_active ? 'Active' : 'Inactive' }}
+                            {{ $product->is_active ? __('Active') : __('Inactive') }}
                         </span>
                     </td>
                     <td class="px-4 py-3 text-right">
-                        <div class="flex items-center justify-end gap-2">
+                        <div class="flex flex-wrap items-center justify-end gap-2">
                             <x-crud-action action="view" :href="route('products.show', $product)" />
-                            <x-crud-action action="edit" :href="route('products.edit', $product)" />
-                            <form action="{{ route('products.destroy', $product) }}" method="POST" onsubmit="return confirm(@js(__('Archive this product?')))">
-                                @csrf
-                                @method('DELETE')
-                                <x-crud-action action="delete" />
-                            </form>
+                            @can('products.update')
+                                <x-crud-action action="edit" :href="route('products.edit', $product)" />
+                            @endcan
+                            @can('products.archive')
+                                <form action="{{ route('products.destroy', $product) }}" method="POST" onsubmit="return confirm(@js(__('Archive this product?')))">
+                                    @csrf
+                                    @method('DELETE')
+                                    <x-crud-action action="delete" />
+                                </form>
+                            @endcan
                         </div>
                     </td>
                 </tr>
