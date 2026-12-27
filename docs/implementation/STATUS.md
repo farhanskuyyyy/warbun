@@ -53,7 +53,7 @@ Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, ha
 
 ### 27 Desember 2026 — penyegaran storefront dan login
 
-Selesai di atas `25b1044` pada `main`. Perubahan meliputi palet storefront/auth, navbar dan landing, layout auth, ilustrasi bersama, pemilih bahasa dan pemeriksaan Playwright. File terkait berada di `resources/css/app.css`, `resources/js/app.js`, Blade landing/customer/auth, `lang/id.json` dan `scripts/qa-final-revamp.cjs`. [Temuan dan verifikasi](../../QA_REPORT.md#revisi-storefront-dan-login--27-desember-2026). Review berikutnya dapat membuka `/`, `/shop` dan `/login` dari HP yang tersambung ke jaringan lokal Mac. Safari dan HP fisik belum diverifikasi.
+Commit implementasi teruji `404f3a4` pada `main`. Perubahan meliputi palet storefront/auth, navbar dan landing, layout auth, ilustrasi bersama, pemilih bahasa dan pemeriksaan Playwright. File terkait berada di `resources/css/app.css`, `resources/js/app.js`, Blade landing/customer/auth, `lang/id.json` dan `scripts/qa-final-revamp.cjs`. [Temuan dan verifikasi](../../QA_REPORT.md#revisi-storefront-dan-login--27-desember-2026). Review berikutnya dapat membuka `/`, `/shop` dan `/login` dari HP yang tersambung ke jaringan lokal Mac. Safari dan HP fisik belum diverifikasi.
 
 ### 26 Desember 2026 — audit UI storefront dan admin
 
