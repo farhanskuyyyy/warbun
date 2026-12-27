@@ -53,7 +53,7 @@ Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, ha
 
 ### 27 Desember 2026 · Ilustrasi warung dan navbar bersama
 
-Landing memakai ilustrasi yang sama dengan autentikasi dan gerak masuk CSS yang mengikuti reduced motion. Navbar storefront dan autentikasi berasal dari `components/store-header.blade.php`. Login, daftar, profil dan keluar tersedia sesuai sesi lewat ikon akun. Perubahan lain ada di Blade landing, layout customer dan auth, komponen ilustrasi dan akun, CSS serta tes regresi browser. [Hasil verifikasi](../../QA_REPORT.md#ilustrasi-warung-dan-navbar-bersama--27-desember-2026). Landing dan login dapat ditinjau di server LAN pada HP fisik. Safari dan HP fisik belum diuji.
+Commit implementasi teruji `2d09e68`. Landing memakai ilustrasi yang sama dengan autentikasi dan gerak masuk CSS yang mengikuti reduced motion. Navbar storefront dan autentikasi berasal dari `components/store-header.blade.php`. Login, daftar, profil dan keluar tersedia sesuai sesi lewat ikon akun. Perubahan lain ada di Blade landing, layout customer dan auth, komponen ilustrasi dan akun, CSS serta tes regresi browser. [Hasil verifikasi](../../QA_REPORT.md#ilustrasi-warung-dan-navbar-bersama--27-desember-2026). Landing dan login dapat ditinjau di server LAN pada HP fisik. Safari dan HP fisik belum diuji.
 
 ### 27 Desember 2026 · Navbar atas di HP
 
