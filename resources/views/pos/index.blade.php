@@ -50,19 +50,24 @@
             <p class="flex justify-between font-semibold text-xl"><span>{{ __('Total') }}</span><span id="total">Rp 0</span></p>
             <button type="button" class="button-primary w-full" data-pos-checkout-open>{{ __('Payment') }}</button>
             <dialog id="pos-checkout-dialog" class="store-overlay" aria-labelledby="pos-checkout-title"><header><h2 id="pos-checkout-title">{{ __('Payment') }}</h2><button type="button" data-pos-checkout-close aria-label="{{ __('Close') }}">×</button></header><div class="store-overlay-body space-y-3">
-            <label class="field">{{ __('Order notes') }}<input id="saleNotes" maxlength="2000"></label>
+            <p class="flex justify-between gap-3 font-semibold text-xl"><span>{{ __('Total') }}</span><strong id="paymentTotal">Rp 0</strong></p>
             <label class="field">{{ __('Payment Method') }}<select id="paymentMethod">@foreach(['cash','transfer','ewallet','qr','debt'] as $method)<option value="{{ $method }}">{{ __('status.'.$method) }}</option>@endforeach</select></label>
             <p id="creditInfo" class="pos-credit-info" role="status"></p>
-            <label class="field"><span id="paidAmountLabel">{{ __('Paid amount') }}</span><input id="paidAmount" type="number" min="0" step="0.01" value="0" required aria-describedby="depositHelp"></label>
+            <label class="field"><span id="paidAmountLabel">{{ __('Paid amount') }}</span><input id="paidAmount" type="number" min="0" step="0.01" value="0" required aria-describedby="paymentHint depositHelp"></label>
+            <p id="paymentHint" class="pos-credit-info" role="status"></p>
+            <button id="exactAmount" type="button" class="button-secondary">{{ __('Use exact total') }}</button>
             <p id="depositHelp" class="pos-credit-info" hidden>{{ __('For credit, enter the cash deposit or 0. The remainder becomes debt. For full payment, select another payment method.') }}</p>
             @can('sales.override-discount')<label class="field">{{ __('Discount') }}<input id="discount" type="number" min="0" step="0.01" value="0"></label>@endcan
             <p class="flex justify-between"><span>{{ __('Change') }}</span><span id="changeTotal">Rp 0</span></p>
             <p id="debtPreview" class="pos-credit-info" hidden></p>
+            <label class="field">{{ __('Order notes') }}<input id="saleNotes" maxlength="2000"></label>
             <label class="field">{{ __('Receipt paper') }}<select id="receiptPaper"><option value="80">80 mm</option><option value="58">58 mm</option></select></label>
             <label class="pos-print-choice"><input id="printReceipt" type="checkbox" checked><span>{{ __('Open print dialog after payment') }}</span></label>
-            <p id="saleError" role="alert" class="text-red-700"></p>
-            <button id="payBtn" class="button-primary w-full" disabled>{{ __('Complete sale') }}</button>
-            </div></dialog>
+            </div>
+            <footer><div class="w-full space-y-2">
+                <p id="saleError" role="alert" class="text-red-700"></p>
+                <button id="payBtn" class="button-primary w-full" disabled>{{ __('Complete sale') }}</button>
+            </div></footer></dialog>
         </form>
     </section>
 </div>
@@ -97,6 +102,10 @@
         'deposit'=>__('Cash deposit'), 'paidAmount'=>__('Paid amount'), 'unassigned'=>__('Location not assigned'), 'viewDetails'=>__('View product details'), 'unavailable'=>__('Not provided'),
         'emptyCart' => __('No items in cart'), 'stock' => __('Stock'), 'remove' => __('Remove'), 'processing' => __('Processing...'),
         'pay' => __('Complete sale'), 'failed' => __('Unable to process sale. Retry with the same cart.'),
+        'shortfall' => __('Payment is short by :amount.'),
+        'discountAboveSubtotal' => __('The discount cannot exceed the subtotal.'),
+        'zeroTotal' => __('The sale total must be greater than zero. Check the discount.'),
+        'depositTooHigh' => __('The deposit must be below the total. Select another payment method to pay in full.'),
         'increase' => __('Increase quantity'), 'decrease' => __('Decrease quantity'), 'scanReady' => __('Ready to scan.'),
         'scanning' => __('Looking up barcode...'), 'scanFailed' => __('Unable to read this barcode. Try scanning again.'),
         'added' => __('Added to cart'), 'stockLimit' => __('Quantity exceeds available stock.'),

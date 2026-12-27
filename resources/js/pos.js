@@ -50,6 +50,14 @@ if (configElement) {
         return true;
     }
 
+    function amounts() {
+        const subtotal = cart.reduce((sum, item) => sum + Math.round(Number(item.unit_price) * 100) * item.quantity, 0);
+        const discount = Math.round(Number(field('discount')?.value || 0) * 100);
+        const shipping = isDelivery() ? Math.round(Number(config.shippingCost) * 100) : 0;
+        const paid = Math.round(Number(field('paidAmount').value || 0) * 100);
+        return { subtotal, discount, total: subtotal - discount + shipping, paid };
+    }
+
     function render() {
         const list = field('cartItems');
         list.replaceChildren();
@@ -89,11 +97,18 @@ if (configElement) {
             row.append(controls);
             list.append(row);
         }
-        const subtotal = cart.reduce((sum, item) => sum + Math.round(Number(item.unit_price) * 100) * item.quantity, 0);
-        const total = subtotal - Math.round(Number(field('discount')?.value || 0) * 100) + (isDelivery() ? Math.round(Number(config.shippingCost) * 100) : 0);
+        const { subtotal, discount, total, paid } = amounts();
         const customer = customers.get(field('customerId').value);
         const debt = field('paymentMethod').value === 'debt';
-        const remaining = Math.max(0, total - Math.round(Number(field('paidAmount').value || 0) * 100));
+        const remaining = Math.max(0, total - paid);
+        const deliveryPending = isDelivery() && (!deliveryReady || !field('shippingAddressId').value || field('shippingAddressId').dataset.busy === 'true');
+        let issue = '';
+        if (cart.length && !deliveryPending) {
+            if (discount > subtotal) issue = labels.discountAboveSubtotal;
+            else if (total <= 0) issue = labels.zeroTotal;
+            else if (debt && customer?.eligible && paid >= total) issue = labels.depositTooHigh;
+            else if (!debt && remaining > 0) issue = labels.shortfall.replace(':amount', money(remaining / 100));
+        }
         field('deliveryFields').hidden = !isDelivery();
         field('shippingAddress').required = isDelivery();
         field('customerId').required = isDelivery() || debt;
@@ -104,8 +119,13 @@ if (configElement) {
         field('debtPreview').hidden = !debt;
         field('debtPreview').textContent = labels.debtRemaining + ': ' + money(remaining / 100) + (customer?.eligible && remaining > Math.round(Number(customer.available) * 100) ? ' · ' + labels.creditExceeded : '');
         field('total').textContent = money(total / 100);
-        field('changeTotal').textContent = money(field('paymentMethod').value === 'debt' ? 0 : Math.max(0, Math.round(Number(field('paidAmount').value || 0) * 100) - total) / 100);
-        field('payBtn').disabled = loading || savingCustomer || pendingScans > 0 || !cart.length || !config.activeShift || (isDelivery() && (!deliveryReady || !field('shippingAddressId').value || field('shippingAddressId').dataset.busy === 'true')) || (debt && (!customer?.eligible || remaining <= 0 || remaining > Math.round(Number(customer.available) * 100)));
+        field('paymentTotal').textContent = deliveryPending ? '…' : money(total / 100);
+        field('paymentHint').textContent = issue;
+        field('changeTotal').textContent = money(debt || deliveryPending ? 0 : Math.max(0, paid - total) / 100);
+        field('exactAmount').hidden = debt;
+        field('exactAmount').disabled = loading || !cart.length || deliveryPending || total <= 0 || discount > subtotal;
+        field('payBtn').disabled = loading || savingCustomer || pendingScans > 0 || !cart.length || !config.activeShift
+            || deliveryPending || Boolean(issue) || (debt && (!customer?.eligible || remaining > Math.round(Number(customer.available) * 100)));
         if (field('newCustomerBtn')) field('newCustomerBtn').disabled = loading || savingCustomer;
         field('barcodeInput').disabled = loading || !config.activeShift;
         field('scanBtn').disabled = loading || !config.activeShift;
@@ -215,7 +235,7 @@ if (configElement) {
 
     field('saleForm').addEventListener('submit', async event => {
         event.preventDefault();
-        if (loading || pendingScans || !cart.length || !config.activeShift || (isDelivery() && (!deliveryReady || !field('shippingAddressId').value || field('shippingAddressId').dataset.busy === 'true'))) return;
+        if (field('payBtn').disabled) return;
         const payload = {
             address_id: isDelivery() ? field('shippingAddressId').value || null : null,
             shipping_latitude: isDelivery() ? field('posDelivery-latitude').value || null : null,
@@ -242,13 +262,25 @@ if (configElement) {
         finally { loading = false; field('payBtn').textContent = labels.pay; render(); }
     });
 
+    field('exactAmount').addEventListener('click', () => {
+        const input = field('paidAmount');
+        input.value = (amounts().total / 100).toFixed(2);
+        input.dispatchEvent(new Event('input'));
+        input.focus();
+    });
+
     field('productSearch').addEventListener('input', event => {
         clearTimeout(searchTimer);
         productsController?.abort();
         searchTimer = setTimeout(() => loadProducts(event.target.value), 200);
     });
     for (const id of ['discount', 'customerId', 'paymentMethod', 'paidAmount', 'shippingAddress', 'saleNotes', 'posDelivery-latitude', 'posDelivery-longitude']) {
-        field(id)?.addEventListener('input', () => { if (!loading) { requestKey = newRequestKey(); render(); } });
+        field(id)?.addEventListener('input', () => {
+            if (loading) return;
+            requestKey = newRequestKey();
+            field('saleError').textContent = '';
+            render();
+        });
     }
     field('customerId').addEventListener('change', () => {
         requestKey = newRequestKey();

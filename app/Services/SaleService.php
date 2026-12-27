@@ -74,8 +74,19 @@ class SaleService
             $total = $subtotal - $discount + $shipping;
             $paid = Money::cents($data['paid_amount']);
             $debt = $data['payment_method'] === 'debt';
-            if ($total <= 0 || (! $debt && $paid < $total) || ($debt && ($paid >= $total || empty($data['customer_id'])))) {
-                $this->invalid('Invalid payment or customer.');
+            if ($total <= 0) {
+                $this->invalid('The sale total must be greater than zero. Check the discount.', 'discount');
+            }
+            if ($debt && ! $customer) {
+                $this->invalid('Select a customer for a credit sale.', 'customer_id');
+            }
+            if ($debt && $paid >= $total) {
+                $this->invalid('The deposit must be below the total. Select another payment method to pay in full.', 'paid_amount');
+            }
+            if (! $debt && $paid < $total) {
+                $this->invalid('Payment is short by :amount.', 'paid_amount', [
+                    'amount' => Money::format(Money::decimal($total - $paid)),
+                ]);
             }
             $sale = Sale::create([
                 ...DeliveryPoint::snapshot($data, $delivery),
@@ -107,8 +118,8 @@ class SaleService
         }, 3);
     }
 
-    private function invalid(string $message): never
+    private function invalid(string $message, string $field = 'items', array $replacements = []): never
     {
-        throw ValidationException::withMessages(['items' => __($message)]);
+        throw ValidationException::withMessages([$field => __($message, $replacements)]);
     }
 }

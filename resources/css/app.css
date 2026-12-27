@@ -698,6 +698,9 @@ html:has(.store-cart-dock:not([hidden])) { --store-fixed-clearance: 88px; }
 .monitor-payment span { font-size:14px; }
 .monitor-order footer { display:flex; flex-wrap:wrap; gap:12px; }
 .monitor-notice,.pos-credit-info { font-size:14px; color:var(--wine); }
+#paymentHint:empty, #saleError:empty { display:none; }
+#pos-checkout-dialog .pos-print-choice { display:flex; }
+:root[data-theme=dark] #pos-checkout-dialog :is(.pos-credit-info,#saleError) { color:#ffb6be; }
 .monitor-empty { grid-column:1/-1; padding:40px; }
 .monitor-empty h2 { font-size:22px; margin-bottom:8px; }
 .monitor-empty a { margin-top:20px; }

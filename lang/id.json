@@ -894,5 +894,11 @@
     "Net extra revenue": "Pendapatan tambahan bersih",
     "No option activity in this period.": "Belum ada aktivitas opsi pada periode ini.",
     "Review the current options and total before placing your order.": "Periksa pilihan dan total terbaru sebelum memesan.",
-    "No shelves yet. :count products still need a location.": "Belum ada rak. Masih ada :count produk yang belum diberi lokasi."
+    "No shelves yet. :count products still need a location.": "Belum ada rak. Masih ada :count produk yang belum diberi lokasi.",
+    "Payment is short by :amount.": "Pembayaran kurang :amount.",
+    "The sale total must be greater than zero. Check the discount.": "Total transaksi harus lebih dari nol. Periksa diskon.",
+    "The discount cannot exceed the subtotal.": "Diskon tidak boleh melebihi subtotal.",
+    "Select a customer for a credit sale.": "Pilih pelanggan untuk mencatat utang.",
+    "The deposit must be below the total. Select another payment method to pay in full.": "Uang muka harus kurang dari total. Pilih metode bayar lain jika pelanggan melunasi transaksi.",
+    "Use exact total": "Isi sesuai total"
 }

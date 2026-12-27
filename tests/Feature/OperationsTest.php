@@ -93,6 +93,35 @@ class OperationsTest extends TestCase
         $this->assertSame('0.00', $shift->cash_variance);
     }
 
+    public function test_pos_distinguishes_payment_shortfall_and_credit_validation_errors(): void
+    {
+        app(ShiftService::class)->open('0');
+        $payload = [
+            'request_key' => (string) Str::uuid(),
+            'items' => [['product_id' => $this->product->id, 'quantity' => 2]],
+            'payment_method' => 'cash',
+            'paid_amount' => '6000.00',
+        ];
+
+        $this->postJson(route('pos.process-sale'), $payload)
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.paid_amount.0', 'Pembayaran kurang Rp 1.000,50.');
+        $this->postJson(route('pos.process-sale'), array_replace($payload, ['payment_method' => 'debt']))
+            ->assertUnprocessable()->assertJsonValidationErrors('customer_id');
+        $this->postJson(route('pos.process-sale'), array_replace($payload, [
+            'payment_method' => 'debt', 'paid_amount' => '7000.50', 'customer_id' => $this->customer()->id,
+        ]))->assertUnprocessable()->assertJsonValidationErrors('paid_amount');
+        $this->postJson(route('pos.process-sale'), array_replace($payload, ['discount' => '7000.50']))
+            ->assertUnprocessable()->assertJsonValidationErrors('discount');
+
+        $this->assertSame(0, Sale::count());
+        $this->assertSame(0, Payment::count());
+        $this->assertSame(20, $this->product->fresh()->current_stock);
+
+        $this->postJson(route('pos.process-sale'), array_replace($payload, ['paid_amount' => '7000.50']))->assertOk();
+        $this->assertSame('0.00', Sale::sole()->change_amount);
+    }
+
     public function test_sale_retry_does_not_double_charge_or_reduce_stock(): void
     {
         $key = (string) Str::uuid();
