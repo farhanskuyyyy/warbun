@@ -243,3 +243,12 @@ Landing memakai SVG warung yang sama dengan halaman autentikasi. Gerak masuk ilu
 | Review header landing dan login | PASS di Chrome pada lebar 320, 390, 834 dan 1440 px dalam light/dark. Posisi kontrol header sama pada kedua halaman, menu berada dalam viewport, dan confirm-password sebagai pelanggan menampilkan Profil dan Keluar. Screenshot HP dan desktop ditinjau. |
 | Review server LAN | PASS, landing dan login masing-masing HTTP 200 dari Mac |
 | Safari dan HP fisik | NOT RUN |
+
+## Toggle mode gelap di menu akun · 27 Desember 2026
+
+Navbar storefront dan autentikasi menempatkan toggle Mode gelap satu grup dengan pengaturan bahasa dalam menu akun. Toggle menampilkan status aktif, menu tetap terbuka saat tema diganti, dan preferensi tersimpan lintas halaman melalui mekanisme tema yang ada. CMS masih memakai kontrol tema di navbar operasional.
+
+- PASS — `npm run build`, `php vendor/bin/phpunit --no-progress` (117 tes, 962 assertion), `vendor/bin/pint --test`, `node --check scripts/qa-final-revamp.cjs`, dan `git diff --check`.
+- PASS — Chrome pada 320 dan 1440 px. Screenshot light/dark ditinjau. Toggle dan pemilih bahasa terlihat dalam dropdown, dropdown tetap terbuka setelah klik, dan tema terbawa dari landing ke login.
+- NOT RUN — Safari dan HP fisik.
+- PASS — `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs`. Toggle bisa digunakan melalui keyboard sebelum login dan melalui menu pelanggan setelah login. Perubahan tema tersimpan setelah reload.

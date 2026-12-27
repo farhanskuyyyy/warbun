@@ -40,7 +40,9 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
             assert.equal(await page.locator('.store-tools > a[href$="/login"]').count(), 0);
             const nav = page.locator('.store-nav');
             const controls = nav.locator('.store-tools > :visible');
-            assert.equal(await controls.count(), 3);
+            assert.equal(await controls.count(), 2);
+            assert.equal(await nav.locator('.store-tools > [data-theme-toggle]').count(), 0);
+            assert.equal(await account.locator('.account-settings [data-theme-toggle]').count(), 1);
             assert(await nav.evaluate(element => element.scrollWidth <= element.clientWidth));
             for (const control of await controls.all()) {
                 const bounds = await control.boundingBox();
@@ -152,10 +154,17 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
             ]);
             assert.equal(await page.locator('html').getAttribute('lang'), locale);
         }
-        const toggleTheme = page.locator('.store-nav [data-theme-toggle]');
-        await toggleTheme.click();
+        const toggleTheme = account.locator('.account-settings [data-theme-toggle]');
+        await accountTrigger.click();
+        await toggleTheme.focus();
+        await page.keyboard.press('Space');
+        assert(await account.evaluate(element => element.open));
+        assert.equal(await toggleTheme.getAttribute('aria-pressed'), 'false');
         await page.reload();
         assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+        await accountTrigger.click();
+        assert.equal(await toggleTheme.getAttribute('aria-pressed'), 'false');
+        await page.keyboard.press('Escape');
         assert.equal(await page.locator('html').getAttribute('lang'), 'id');
         const passwordField = page.locator('input[name=password]');
         const passwordToggle = page.locator('[data-password-toggle]');
@@ -409,11 +418,17 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         assert(await customerMenu.locator('a[href$="/profile"]').isVisible());
         assert(await customerMenu.locator('form[action$="/logout"] button').isVisible());
         assert.equal(await customerMenu.locator('a[href$="/login"], a[href$="/register"]').count(), 0);
+        const customerTheme = customerMenu.locator('[data-theme-toggle]');
+        const priorTheme = await customerTheme.getAttribute('aria-pressed');
+        await customerTheme.click();
+        assert.equal(await customerTheme.getAttribute('aria-pressed'), priorTheme === 'true' ? 'false' : 'true');
+        await customerTheme.click();
+        assert.equal(await customerTheme.getAttribute('aria-pressed'), priorTheme);
         const menuBounds = await customerMenu.boundingBox();
         assert(menuBounds.x >= 0 && menuBounds.x + menuBounds.width <= 390);
         await page.keyboard.press('Escape');
         assert(!(await customerMenu.isVisible()));
-        results.push('Landing and auth use one mobile header with persistent cart count, guest sign-in/register in Account, and signed-in profile/logout');
+        results.push('Landing and auth use one mobile header with persistent cart count, guest sign-in/register in Account, signed-in profile/logout, and theme switching inside Account');
         await go('/cart');
         await page.waitForFunction(() => !document.querySelector('#checkoutBtn').disabled);
         await page.locator('#checkoutBtn').click();

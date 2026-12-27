@@ -1,4 +1,6 @@
-@include('components.theme-toggle')
+@unless($storefront ?? false)
+    @include('components.theme-toggle')
+@endunless
 <details class="account-menu">
     <summary aria-label="{{ __('Account') }}" title="{{ __('Account') }}"><span class="account-avatar"><x-icon name="user" /></span><span>{{ __('Account') }}</span><x-icon name="chevron-down" class="disclosure-icon" /></summary>
     <div class="account-popover">
@@ -16,6 +18,11 @@
         @if($storefront ?? false)
             <a class="account-shop-link" href="{{ route('customer.shop') }}"><x-icon name="store" />{{ __('Shop') }}</a>
         @endif
-        <div class="language-settings">@include('components.locale-switcher')</div>
+        <div class="account-settings">
+            @if($storefront ?? false)
+                @include('components.theme-toggle', ['inMenu' => true])
+            @endif
+            @include('components.locale-switcher')
+        </div>
     </div>
 </details>

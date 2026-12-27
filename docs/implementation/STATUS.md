@@ -51,6 +51,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 27 Desember 2026 · Mode gelap di menu akun
+
+Storefront dan autentikasi menampilkan toggle Mode gelap bersama pilihan bahasa di menu ikon akun. Komponen `account-menu.blade.php`, `theme-toggle.blade.php`, CSS, dan regresi Playwright mencakup posisi baru serta status tema. [Hasil pemeriksaan](../../QA_REPORT.md#toggle-mode-gelap-di-menu-akun--27-desember-2026). Review berikutnya dapat membuka menu akun di HP pada server LAN. Safari dan HP fisik belum diuji.
+
 ### 27 Desember 2026 · Ilustrasi warung dan navbar bersama
 
 Commit implementasi teruji `2d09e68`. Landing memakai ilustrasi yang sama dengan autentikasi dan gerak masuk CSS yang mengikuti reduced motion. Navbar storefront dan autentikasi berasal dari `components/store-header.blade.php`. Login, daftar, profil dan keluar tersedia sesuai sesi lewat ikon akun. Perubahan lain ada di Blade landing, layout customer dan auth, komponen ilustrasi dan akun, CSS serta tes regresi browser. [Hasil verifikasi](../../QA_REPORT.md#ilustrasi-warung-dan-navbar-bersama--27-desember-2026). Landing dan login dapat ditinjau di server LAN pada HP fisik. Safari dan HP fisik belum diuji.
