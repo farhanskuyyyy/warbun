@@ -19,13 +19,19 @@ class ShoppingFlowTest extends TestCase
 
         $this->get($url)
             ->assertOk()
-            ->assertSee('<nav role="navigation"', false)
+            ->assertSee('<nav role="navigation" class="shop-pagination"', false)
+            ->assertSee('Menampilkan 1–12 dari')
             ->assertSee('page=2', false)
             ->assertDontSee('&lt;nav role=', false);
 
-        $results = $this->getJson($url)->assertOk()->assertJsonCount(12, 'products');
-        $this->assertStringContainsString('<nav role="navigation"', $results->json('pagination'));
-        $this->assertStringContainsString('page=2', $results->json('pagination'));
+        $results = $this->getJson($url.'?search=a&page=2')->assertOk()->assertJsonCount(12, 'products');
+        $pagination = $results->json('pagination');
+        $this->assertStringContainsString('<nav role="navigation" class="shop-pagination"', $pagination);
+        $this->assertStringContainsString('Menampilkan 13–24 dari', $pagination);
+        $this->assertStringContainsString('search=a&amp;page=1', $pagination);
+        $this->assertStringNotContainsString('dark:', $pagination);
+
+        $this->getJson($url.'?search=Indomie')->assertOk()->assertJsonPath('pagination', '');
     }
 
     public function test_quote_uses_current_prices_and_shipping_without_reserving_stock(): void

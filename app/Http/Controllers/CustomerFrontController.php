@@ -65,7 +65,7 @@ class CustomerFrontController extends Controller
             return response()->json([
                 'products' => $products->items(),
                 'resultCount' => $resultCount,
-                'pagination' => $products->links()->toHtml(),
+                'pagination' => $products->onEachSide(1)->links('customer.partials.catalog-pagination')->toHtml(),
             ])->header('Vary', 'Accept');
         }
 

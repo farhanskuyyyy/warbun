@@ -190,6 +190,30 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
             localStorage.removeItem('warbun_cart');
             window.dispatchEvent(new Event('warbun:cartchange'));
         });
+        const savedTheme = await page.evaluate(() => localStorage.getItem('warbun_theme'));
+        const catalogViewport = page.viewportSize();
+        await page.setViewportSize({ width: 1440, height: 900 });
+        for (const theme of ['light', 'dark']) {
+            await page.emulateMedia({ colorScheme: theme === 'light' ? 'dark' : 'light' });
+            await page.evaluate(value => localStorage.setItem('warbun_theme', value), theme);
+            await go('/shop');
+            assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+            for (const [control, token] of [['[rel=next]', '--surface'], ['[aria-current=page]:visible', '--action']]) {
+                const { actual, expected } = await page.locator('.shop-pagination ' + control).evaluate((element, name) => {
+                    const style = getComputedStyle(element);
+                    const color = document.createElement('span').style;
+                    color.backgroundColor = style.getPropertyValue(name).trim();
+                    return { actual: style.backgroundColor, expected: color.backgroundColor };
+                }, token);
+                assert.equal(actual, expected, `Pagination respects the Warbun ${theme} theme`);
+            }
+        }
+        await page.emulateMedia({ colorScheme: null });
+        await page.evaluate(value => {
+            if (value) localStorage.setItem('warbun_theme', value);
+            else localStorage.removeItem('warbun_theme');
+        }, savedTheme);
+        await page.setViewportSize(catalogViewport);
         await go('/shop');
         assert(await page.locator('.catalog-pagination nav a[href*="page=2"]:visible').first().isVisible());
         assert(!(await page.locator('.catalog-pagination').textContent()).includes('<nav'));
@@ -226,6 +250,8 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         await nextPage.click();
         await page.waitForURL('**/shop?page=2');
         await page.waitForFunction(() => document.querySelector('#catalog-content').getAttribute('aria-busy') === 'false');
+        const activePage = page.locator('.shop-pagination [aria-current=page]:visible');
+        assert.match(await activePage.getAttribute('aria-label') ?? await activePage.textContent(), /2/);
 
         const offline = '**/shop?search=zz-no-product-zz';
         await page.route(offline, route => route.abort());
@@ -235,7 +261,7 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         await page.locator('[data-catalog-retry]').click();
         await page.locator('.catalog-empty').waitFor({ state: 'visible' });
         assert(await page.evaluate(() => window.catalogDocument));
-        results.push('Catalog debounce, category, Back, pagination and retry update the same document');
+        results.push('Catalog debounce, category, Back, themed pagination and retry update the same document');
 
         await go('/shop?search=Indomie');
         assert.equal(await page.evaluate(() => typeof crypto.randomUUID), 'undefined');
