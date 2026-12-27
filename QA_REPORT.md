@@ -220,3 +220,13 @@ Kartu dengan barang di keranjang menampilkan tombol minus, input jumlah, dan tom
 | `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` | PASS. Ketik cepat menghasilkan satu permintaan, kategori dan pagination bekerja tanpa mengganti dokumen, Back memulihkan filter, dan kegagalan jaringan bisa dicoba lagi. Kontrol jumlah, hapus pada nol, batas stok, badge antar-tab, picker dan checkout lulus. |
 | Uji Chrome HTTP setelah penyesuaian posisi kontrol | PASS. Stepper grid/list pada 320 px dan desktop dark diperiksa. Kontrol terlihat di atas toast, hasil lama diabaikan saat query berubah, dan Enter tetap mengirim form saat JavaScript dimatikan. |
 | Safari dan HP fisik | NOT RUN |
+
+## Navbar atas storefront di HP · 27 Desember 2026
+
+Di bawah 768 px, pengunjung melihat tombol Masuk tanpa ikon akun di navbar atas. Pelanggan yang sudah login melihat ikon akun, dengan keranjang dan pengaturan tema tetap dapat digunakan. Jarak antara kontrol atas menjadi 8 px. Menu akun pengunjung di desktop dan navigasi bawah HP tetap memakai perilaku sebelumnya.
+
+Validasi browser menggunakan fixture SQLite terisolasi. Pemeriksaan mobile mencakup lebar 320 dan 390 px, visibilitas kontrol sesuai sesi, target 44 px, serta menu akun pelanggan melalui keyboard.
+
+- PASS — `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs`. Kedua status sesi sesuai, tanpa overflow horizontal. Menu desktop tetap bisa dipakai dengan keyboard dan menu akun pelanggan di HP terbuka dalam viewport. Screenshot 320 px untuk kedua status ditinjau.
+- PASS — `npm run build`, `php vendor/bin/phpunit --no-progress` (117 tes, 962 assertion), `vendor/bin/pint --test`, `node --check scripts/qa-final-revamp.cjs`, dan `git diff --check`. Landing server LAN merespons HTTP 200 dari Mac.
+- NOT RUN — Safari dan HP fisik.

@@ -32,6 +32,25 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         await page.locator('form[action$="/login"] button[type=submit]').click();
         await page.waitForURL(/dashboard|my-orders|profile/);
     };
+    const checkMobileNavbar = async signedIn => {
+        for (const width of [320, 390]) {
+            await page.setViewportSize({ width, height: 844 });
+            const account = page.locator('.store-tools .account-menu');
+            const signIn = page.locator('.store-tools .store-login-link');
+            assert.equal(await account.isVisible(), signedIn);
+            assert.equal(await signIn.isVisible(), !signedIn);
+            const nav = page.locator('.store-nav');
+            const controls = nav.locator('.store-tools > :visible');
+            assert.equal(await controls.count(), 3);
+            assert(await nav.evaluate(element => element.scrollWidth <= element.clientWidth));
+            for (const control of await controls.all()) {
+                const bounds = await control.boundingBox();
+                assert(bounds.width >= 44 && bounds.height >= 44, `Storefront tap target at ${width}px`);
+                assert(bounds.x + bounds.width <= width);
+            }
+            await page.screenshot({ path: path.join(output, `mobile-nav-${width}-${signedIn ? 'customer' : 'guest'}.png`) });
+        }
+    };
     try {
         await go('/');
         for (const width of [320, 390, 834, 1440]) {
@@ -91,6 +110,8 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         });
         results.push('Landing icon motion and reduced-motion preference, search, category navigation and keyboard product picker with two items added');
         await go('/');
+        await checkMobileNavbar(false);
+        await page.setViewportSize({ width: 1024, height: 844 });
         const account = page.locator('.store-tools .account-menu');
         const accountTrigger = account.locator(':scope > summary');
         await accountTrigger.focus();
@@ -106,6 +127,7 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         assert(await accountLanguageTrigger.evaluate(element => element === document.activeElement));
         await page.keyboard.press('Escape');
         assert(await accountTrigger.evaluate(element => element === document.activeElement));
+        await page.setViewportSize({ width: 390, height: 844 });
         await page.locator('.store-login-link').click();
         await page.waitForURL('**/login');
 
@@ -369,6 +391,17 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         results.push('Shelf drag, save/reload and live product detail');
 
         await login('customer@warbun.local');
+        await go('/');
+        await checkMobileNavbar(true);
+        await page.locator('.store-tools .account-menu > summary').focus();
+        await page.keyboard.press('Enter');
+        const customerMenu = page.locator('.store-tools .account-popover');
+        assert(await customerMenu.locator('a[href$="/profile"]').isVisible());
+        const menuBounds = await customerMenu.boundingBox();
+        assert(menuBounds.x >= 0 && menuBounds.x + menuBounds.width <= 390);
+        await page.keyboard.press('Escape');
+        assert(!(await customerMenu.isVisible()));
+        results.push('Mobile guest sees Sign in only, signed-in customer sees Account only, and all header controls fit at 320px and 390px');
         await go('/cart');
         await page.waitForFunction(() => !document.querySelector('#checkoutBtn').disabled);
         await page.locator('#checkoutBtn').click();
