@@ -561,7 +561,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .pos-print-choice input { width: 18px; height: 18px; min-height: 18px; flex-shrink: 0; }
 .receipt-screen { background: var(--paper); color: var(--ink); padding: 24px 16px 48px; }
 .receipt-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; margin: 0 auto 16px; }
-.receipt-toolbar > a { min-height: 44px; display: inline-flex; align-items: center; color: var(--wine); }
+.receipt-toolbar > a:not(.button-primary) { min-height: 44px; display: inline-flex; align-items: center; color: var(--wine); }
 .receipt-toolbar label { display: flex; gap: 8px; align-items: center; font-size: 13px; }
 .receipt-print-help { font-size: 13px; color: var(--muted); max-width: 480px; margin: 0 auto 24px; text-align: center; }
 .receipt-paper { width: 80mm; max-width: 100%; padding: 4mm; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); font-size: 12px; }

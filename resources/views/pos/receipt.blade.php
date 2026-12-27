@@ -9,7 +9,8 @@
     <nav class="receipt-toolbar no-print" aria-label="{{ __('Receipt actions') }}">
         <a href="{{ route('pos.index') }}">{{ __('New sale') }}</a>
         <label>{{ __('Receipt paper') }}<select id="receiptWidth"><option value="80" @selected(request('paper') !== '58')>80 mm</option><option value="58" @selected(request('paper') === '58')>58 mm</option></select></label>
-        <button type="button" id="printReceiptButton" class="button-primary">{{ __('Print receipt') }}</button>
+        <a id="printReceiptButton" href="{{ route('pos.receipt', ['sale' => $sale, 'print' => 1, 'paper' => request('paper') === '58' ? '58' : '80']) }}"
+           target="_blank" rel="noopener" class="button-primary">{{ __('Print receipt') }}</a>
     </nav>
     <p class="receipt-print-help no-print">{{ __('Choose your printer and matching paper size in the print dialog. Turn off browser headers and footers.') }}</p>
     <main class="receipt-paper">

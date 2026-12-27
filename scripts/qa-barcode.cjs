@@ -1,24 +1,32 @@
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const base = 'http://127.0.0.1:8765';
+const path = require('node:path');
+const base = process.env.QA_BASE_URL;
+const output = process.env.QA_OUTPUT;
+assert(base && ['127.0.0.1', 'localhost'].includes(new URL(base).hostname));
+assert(process.env.APP_ENV === 'testing' && process.env.DB_DATABASE?.includes('warbun-qa-'));
+assert(output?.includes('warbun-qa-'));
+fs.mkdirSync(output, { recursive: true });
 
 (async () => {
     const browser = await chromium.launch({channel: 'chrome', headless: true});
     const context = await browser.newContext({viewport: {width: 1440, height: 1000}});
     await context.addInitScript(() => { window.print = () => { window.__printCalls = (window.__printCalls || 0) + 1; }; });
-    const page = await context.newPage();
     const errors = [];
     const results = [];
-    page.on('pageerror', error => errors.push(error.message));
+    context.on('page', tab => tab.on('pageerror', error => errors.push(error.message)));
+    const page = await context.newPage();
     async function go(path) {
         assert.ok((await page.goto(base + path)).status() < 400);
         await page.waitForLoadState('networkidle');
     }
     async function login(email) {
         await go('/login');
-        await page.locator('[name=locale]').selectOption('en');
-        await page.locator('form[action$="/locale"] button').click();
+        const account = page.locator('.store-tools .account-menu');
+        await account.locator(':scope > summary').click();
+        await account.locator('.locale-switcher > summary').click();
+        await account.locator('button[name=locale][value=en]').click();
         await page.waitForLoadState('networkidle');
         await page.locator('[name=email]').fill(email);
         await page.locator('[name=password]').fill('password');
@@ -32,7 +40,6 @@ const base = 'http://127.0.0.1:8765';
     }
     async function quantity(expected) {
         await page.waitForFunction(value => document.querySelector('[data-pos-quantity]')?.textContent === String(value), expected);
-        await page.waitForFunction(() => !document.getElementById('payBtn').disabled);
     }
     try {
         await login('owner@warbun.local');
@@ -65,10 +72,11 @@ const base = 'http://127.0.0.1:8765';
             await route.continue();
         });
         await scan();
+        await page.waitForFunction(() => document.getElementById('scanState').textContent.includes('Looking up barcode'));
         assert.ok(await page.locator('#payBtn').isDisabled());
         await scan(); await scan(); await quantity(5);
         await page.unroute('**/pos/barcode?*');
-        results.push('Rapid scans queue without lost quantities; payment waits for pending lookups');
+        results.push('Rapid scans queue without lost quantities; payment stays disabled during lookups');
         const product = await (await page.request.get(base + '/pos/barcode?barcode=' + barcode)).json();
         await page.route('**/pos/barcode?*', route => route.fulfill({json: {...product, current_stock: 5}}));
         await scan();
@@ -95,69 +103,119 @@ const base = 'http://127.0.0.1:8765';
         }
         await page.setViewportSize({width: 375, height: 900});
         await page.evaluate(() => new Promise(resolve => { window.scrollTo(0, 0); requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
-        await page.screenshot({path: 'docs/qa/screenshots/barcode-pos-mobile.png', fullPage: true});
+        await page.screenshot({path: path.join(output, 'barcode-pos-mobile.png'), fullPage: true});
         await page.setViewportSize({width: 1440, height: 1000});
         await page.evaluate(() => new Promise(resolve => { window.scrollTo(0, 0); requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
-        await page.screenshot({path: 'docs/qa/screenshots/barcode-pos-desktop.png', fullPage: true});
+        await page.screenshot({path: path.join(output, 'barcode-pos-desktop.png'), fullPage: true});
+        await page.locator('[data-pos-checkout-open]').click();
         await page.locator('#paidAmount').fill('1');
-        await page.locator('#payBtn').click();
-        await page.waitForFunction(() => document.getElementById('saleError').textContent.length > 0);
+        assert.match(await page.locator('#paymentHint').textContent(), /Payment is short/);
+        assert(await page.locator('#payBtn').isDisabled());
         assert.equal(await page.locator('[data-pos-quantity]').textContent(), '7');
         await page.locator('#paidAmount').fill('100000');
         await page.locator('#receiptPaper').selectOption('58');
         const retryKeys = [];
-        let failFirst = true;
-        await page.route('**/pos/process-sale', route => {
+        let releaseFailure;
+        const holdFailure = new Promise(resolve => { releaseFailure = resolve; });
+        await page.route('**/pos/process-sale', async route => {
             retryKeys.push(route.request().postDataJSON().request_key);
-            if (failFirst) { failFirst = false; return route.abort(); }
-            return route.continue();
+            if (retryKeys.length === 1) {
+                await holdFailure;
+                await route.abort();
+            } else {
+                await route.continue();
+            }
         });
-        await page.locator('#payBtn').click();
+        const [failedTab] = await Promise.all([
+            context.waitForEvent('page'),
+            page.locator('#payBtn').click(),
+        ]);
+        const closed = failedTab.waitForEvent('close');
+        releaseFailure();
+        await closed;
         await page.waitForFunction(() => document.getElementById('saleError').textContent.includes('Retry with the same cart'));
-        await page.locator('#payBtn').click();
-        await page.waitForURL(/pos\/receipt\/\d+/);
-        await page.waitForLoadState('networkidle');
+        assert.equal(context.pages().length, 1);
+        assert.equal(await page.locator('[data-pos-quantity]').textContent(), '7');
+        const [receipt] = await Promise.all([
+            context.waitForEvent('page'),
+            page.locator('#payBtn').click(),
+        ]);
+        await receipt.waitForURL(/pos\/receipt\/\d+/);
+        await receipt.waitForFunction(() => window.__printCalls === 1);
         assert.equal(retryKeys.length, 2);
         assert.equal(retryKeys[0], retryKeys[1]);
-        assert.equal(new URL(page.url()).searchParams.get('print'), '1');
-        assert.equal(await page.evaluate(() => window.__printCalls), 1);
-        assert.equal(await page.locator('body').getAttribute('data-paper'), '58');
-        assert.ok((await page.locator('.receipt-items').innerText()).includes('7 ×'));
-        results.push('Insufficient tender feedback; retry keeps idempotency key; successful scan sale opens print once');
-        fs.mkdirSync('docs/qa/receipts', {recursive: true});
+        await page.unroute('**/pos/process-sale');
+        assert.equal(new URL(page.url()).pathname, '/pos');
+        assert.equal(new URL(receipt.url()).searchParams.get('print'), '1');
+        assert.equal(await receipt.locator('body').getAttribute('data-paper'), '58');
+        assert.ok((await receipt.locator('.receipt-items').innerText()).includes('7 ×'));
+        assert.equal(await receipt.evaluate(() => window.opener), null);
+        await page.locator('#lastReceiptLink').waitFor();
+        assert.equal(await page.locator('[data-pos-quantity]').count(), 0);
+        assert.equal(await page.locator('#receiptPaper').inputValue(), '58');
+        results.push('Failed checkout closes the reserved tab and retains the cart; retry opens a separate print tab and clears the cart');
+
         for (const paper of ['58', '80']) {
-            await page.locator('#receiptWidth').selectOption(paper);
-            await page.setViewportSize({width: 375, height: 900});
-            await page.screenshot({path: `docs/qa/screenshots/barcode-receipt-${paper}.png`, fullPage: true});
-            await page.emulateMedia({media: 'print'});
-            assert.equal(await page.locator('.receipt-toolbar').isVisible(), false);
-            const width = await page.locator('.receipt-paper').evaluate(element => element.getBoundingClientRect().width);
+            await receipt.locator('#receiptWidth').selectOption(paper);
+            await receipt.setViewportSize({width: 375, height: 900});
+            await receipt.screenshot({path: path.join(output, `barcode-receipt-${paper}.png`), fullPage: true});
+            await receipt.emulateMedia({media: 'print'});
+            assert.equal(await receipt.locator('.receipt-toolbar').isVisible(), false);
+            const width = await receipt.locator('.receipt-paper').evaluate(element => element.getBoundingClientRect().width);
             assert.ok(Math.abs(width - Number(paper) * 96 / 25.4) < 1);
-            await page.pdf({path: `docs/qa/receipts/barcode-receipt-${paper}.pdf`, width: paper + 'mm', height: '200mm', margin: {top: 0,bottom: 0,left: 0,right: 0}});
-            await page.emulateMedia({media: 'screen'});
+            await receipt.pdf({path: path.join(output, `barcode-receipt-${paper}.pdf`), width: paper + 'mm', height: '200mm', margin: {top: 0,bottom: 0,left: 0,right: 0}});
+            await receipt.emulateMedia({media: 'screen'});
         }
-        await page.locator('#printReceiptButton').click();
-        assert.equal(await page.evaluate(() => window.__printCalls), 2);
-        await page.reload(); await page.waitForLoadState('networkidle');
-        assert.equal(await page.evaluate(() => window.__printCalls || 0), 0);
-        results.push('58/80mm print CSS and PDF export pass; controls excluded from print; manual reprint works; reload does not repeat auto print');
-        await page.getByRole('link', {name: 'New sale', exact: true}).click();
-        await page.waitForURL(/pos$/);
-        assert.equal(await page.locator('#receiptPaper').inputValue(), '80');
+        const [reprint] = await Promise.all([
+            context.waitForEvent('page'),
+            receipt.locator('#printReceiptButton').click(),
+        ]);
+        await reprint.waitForURL(/pos\/receipt\/\d+/);
+        await reprint.waitForFunction(() => window.__printCalls === 1);
+        assert.equal(await reprint.locator('body').getAttribute('data-paper'), '80');
+        assert.equal(await receipt.evaluate(() => window.__printCalls), 1);
+        await reprint.reload();
+        await reprint.waitForLoadState('load');
+        assert.equal(await reprint.evaluate(() => window.__printCalls || 0), 0);
+        await reprint.close();
+        await receipt.close();
+        results.push('58/80mm print CSS and PDF export pass; manual print opens another tab with the selected width; reload does not repeat printing');
+
+        await scan(); await quantity(1);
+        await page.setViewportSize({width: 390, height: 844});
+        await page.locator('[data-pos-cart-toggle]').click();
+        await page.locator('[data-pos-checkout-open]').click();
+        await page.locator('#exactAmount').click();
+        await page.evaluate(() => { window.open = () => null; });
+        await page.locator('#payBtn').click();
+        await page.waitForFunction(() => document.getElementById('scanState').textContent.includes('Use Print receipt'));
+        assert.equal(new URL(page.url()).pathname, '/pos');
+        assert.equal(await page.locator('[data-pos-quantity]').count(), 0);
+        const [fallback] = await Promise.all([
+            context.waitForEvent('page'),
+            page.locator('#lastReceiptLink').click(),
+        ]);
+        await fallback.waitForURL(/pos\/receipt\/\d+/);
+        await fallback.waitForFunction(() => window.__printCalls === 1);
+        await fallback.close();
+        results.push('Mobile POS survives popup blocking and offers a new-tab print link without another payment');
+
+        await page.setViewportSize({width: 1440, height: 1000});
         await scan(); await quantity(1);
         await page.locator('#cartItems').getByRole('button', {name: 'Remove', exact: true}).click();
         assert.equal(await page.locator('[data-pos-quantity]').count(), 0);
         assert.ok(await page.locator('#payBtn').isDisabled());
         await scan(); await quantity(1);
+        await page.locator('[data-pos-checkout-open]').click();
         await page.locator('#paidAmount').fill('5000');
         await page.locator('#printReceipt').uncheck();
         await page.locator('#payBtn').click();
-        await page.waitForURL(/pos\/receipt\/\d+/); await page.waitForLoadState('networkidle');
+        await page.waitForURL(/pos\/receipt\/\d+/);
         assert.equal(new URL(page.url()).searchParams.has('print'), false);
         assert.equal(await page.evaluate(() => window.__printCalls || 0), 0);
-        results.push('New sale starts clean; automatic print can be disabled');
+        results.push('Receipt preview remains available with automatic printing unchecked');
         assert.deepEqual(errors, []);
-        fs.writeFileSync('docs/qa/barcode-results.json', JSON.stringify({status: 'PASS', results, errors}, null, 2) + '\n');
+        fs.writeFileSync(path.join(output, 'barcode-results.json'), JSON.stringify({status: 'PASS', results, errors}, null, 2) + '\n');
         console.log(JSON.stringify({status: 'PASS', results, errors}, null, 2));
     } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

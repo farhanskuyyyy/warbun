@@ -233,6 +233,46 @@ if (configElement) {
         });
     });
 
+    function reserveReceiptTab() {
+        let tab;
+        try {
+            tab = window.open('about:blank', '_blank');
+            if (tab) {
+                tab.opener = null;
+                tab.document.title = labels.processing;
+                if (tab.document.body) tab.document.body.textContent = labels.processing;
+            }
+            return tab;
+        } catch {
+            tab?.close();
+            return null;
+        }
+    }
+
+    function finishPrintedSale(receiptTab, receiptUrl, paper) {
+        let receiptOpened = false;
+        if (receiptTab && !receiptTab.closed) {
+            try {
+                receiptTab.location.replace(receiptUrl);
+                receiptOpened = true;
+            } catch {
+                receiptTab.close();
+            }
+        }
+
+        field('lastReceiptLink').href = receiptUrl;
+        field('lastReceiptLink').hidden = false;
+        field('pos-checkout-dialog').close();
+        field('pos-cart-dialog').close();
+        cart.length = 0;
+        field('saleForm').reset();
+        field('receiptPaper').value = paper;
+        field('customerId').dispatchEvent(new Event('change'));
+        checkDelivery();
+        loadProducts();
+        scanStatus(receiptOpened ? labels.saleComplete : labels.receiptTabBlocked);
+    }
+
     field('saleForm').addEventListener('submit', async event => {
         event.preventDefault();
         if (field('payBtn').disabled) return;
@@ -246,6 +286,9 @@ if (configElement) {
             paid_amount: field('paidAmount').value, discount: field('discount')?.value || 0,
             print_receipt: field('printReceipt').checked, receipt_paper: field('receiptPaper').value,
         };
+        // Reserve the tab during the submit gesture, before awaiting the sale response.
+        const receiptTab = payload.print_receipt ? reserveReceiptTab() : null;
+        let receiptUrl;
         loading = true;
         render();
         field('payBtn').textContent = labels.processing;
@@ -257,9 +300,23 @@ if (configElement) {
                 field('saleError').textContent = data.errors ? Object.values(data.errors).flat().join(' ') : labels.failed;
                 return;
             }
-            window.location.assign(data.redirect);
-        } catch { field('saleError').textContent = labels.failed; }
-        finally { loading = false; field('payBtn').textContent = labels.pay; render(); }
+            receiptUrl = data.redirect;
+        } catch {
+            field('saleError').textContent = labels.failed;
+            return;
+        } finally {
+            if (!receiptUrl) receiptTab?.close();
+            loading = false;
+            field('payBtn').textContent = labels.pay;
+            render();
+        }
+
+        if (payload.print_receipt) {
+            finishPrintedSale(receiptTab, receiptUrl, payload.receipt_paper);
+            field('barcodeInput').focus();
+        } else {
+            window.location.assign(receiptUrl);
+        }
     });
 
     field('exactAmount').addEventListener('click', () => {

@@ -17,6 +17,7 @@
             <p id="scannerHelp">{{ __('Use a USB or Bluetooth keyboard scanner with an Enter suffix. Click this field before scanning.') }}</p>
         </form>
         <p id="scanState" class="pos-scan-state" role="status" aria-live="polite"></p>
+        <a id="lastReceiptLink" class="button-secondary mb-3" target="_blank" rel="noopener" hidden>{{ __('Print receipt') }}</a>
         <x-barcode-scan-actions target="barcodeInput" submit="barcodeForm" :disabled="!$activeShift" />
         <details class="shelf-overview" aria-labelledby="posShelvesHeading"><summary>{{ __('Choose shelf') }}</summary>
             <div class="shelf-heading"><h2 id="posShelvesHeading">{{ __('Shelf minimap') }}</h2>@can('products.view')<a href="{{ route('shelves.index') }}">{{ __('Product placement') }}</a>@endcan</div>
@@ -62,7 +63,7 @@
             <p id="debtPreview" class="pos-credit-info" hidden></p>
             <label class="field">{{ __('Order notes') }}<input id="saleNotes" maxlength="2000"></label>
             <label class="field">{{ __('Receipt paper') }}<select id="receiptPaper"><option value="80">80 mm</option><option value="58">58 mm</option></select></label>
-            <label class="pos-print-choice"><input id="printReceipt" type="checkbox" checked><span>{{ __('Open print dialog after payment') }}</span></label>
+            <label class="pos-print-choice"><input id="printReceipt" type="checkbox" checked><span>{{ __('Open receipt in a new tab after payment') }}</span></label>
             </div>
             <footer><div class="w-full space-y-2">
                 <p id="saleError" role="alert" class="text-red-700"></p>
@@ -102,6 +103,8 @@
         'deposit'=>__('Cash deposit'), 'paidAmount'=>__('Paid amount'), 'unassigned'=>__('Location not assigned'), 'viewDetails'=>__('View product details'), 'unavailable'=>__('Not provided'),
         'emptyCart' => __('No items in cart'), 'stock' => __('Stock'), 'remove' => __('Remove'), 'processing' => __('Processing...'),
         'pay' => __('Complete sale'), 'failed' => __('Unable to process sale. Retry with the same cart.'),
+        'saleComplete' => __('Sale completed!'),
+        'receiptTabBlocked' => __('Sale completed. Use Print receipt to open the receipt in a new tab.'),
         'shortfall' => __('Payment is short by :amount.'),
         'discountAboveSubtotal' => __('The discount cannot exceed the subtotal.'),
         'zeroTotal' => __('The sale total must be greater than zero. Check the discount.'),
