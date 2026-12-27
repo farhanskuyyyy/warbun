@@ -34,11 +34,11 @@
             </div>
         </div>
         <div class="landing-hero-visual">
-            <div class="landing-hero-image">
-                <img src="{{ asset('images/warbun-counter.webp') }}"
-                    srcset="{{ asset('images/warbun-counter-small.webp') }} 640w, {{ asset('images/warbun-counter.webp') }} 1200w"
-                    sizes="(max-width: 680px) 100vw, (max-width: 1320px) 48vw, 600px"
-                    width="1200" height="900" alt="" fetchpriority="high">
+            <div class="landing-icon-scene" aria-hidden="true">
+                <span class="landing-scene-icon landing-scene-store"><x-icon name="store" /></span>
+                <span class="landing-scene-icon landing-scene-bag"><x-icon name="bag-shopping" /></span>
+                <span class="landing-scene-icon landing-scene-box"><x-icon name="box" /></span>
+                <span class="landing-scene-icon landing-scene-truck"><x-icon name="truck" /></span>
             </div>
             <p class="landing-fulfillment"><x-icon name="truck" />{{ __('Pickup or delivery. Your choice.') }}</p>
         </div>
@@ -78,12 +78,8 @@
                 @foreach($featured as $product)
                     <li>
                         <a class="landing-product" href="{{ route('customer.product', $product) }}">
-                            <div class="landing-product-image">
-                                @if($product->image)
-                                    <img loading="lazy" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($product->image) }}" alt="">
-                                @else
-                                    <x-icon :name="$categoryIcons[$product->category?->slug] ?? 'box'" />
-                                @endif
+                            <div class="landing-product-icon">
+                                <x-icon :name="$categoryIcons[$product->category?->slug] ?? 'box'" />
                             </div>
                             <div class="landing-product-details">
                                 @if($product->category)

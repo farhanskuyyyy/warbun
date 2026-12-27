@@ -51,6 +51,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 27 Desember 2026 · Ikon dan animasi landing
+
+Landing memakai ikon Warbun dengan palet netral dan aksen burgundy atau rose sesuai tema. Animasi masuk diputar sekali dan mengikuti preferensi reduced motion. Perubahan ada di `resources/views/landing.blade.php`, `resources/css/app.css`, dan `scripts/qa-final-revamp.cjs`. Dua WebP hero lama tersedia di riwayat Git. [Hasil verifikasi](../../QA_REPORT.md#ikon-dan-animasi-landing--27-desember-2026). Review berikutnya dapat membuka landing di server LAN yang masih aktif. Safari dan HP fisik belum diuji.
+
 ### 27 Desember 2026 · Etalase landing
 
 Commit implementasi teruji `5bb0f15`. Pencarian produk, pintasan kategori, foto hero dan etalase interaktif ditambahkan pada `resources/views/landing.blade.php` dan `resources/css/app.css`. Dua aset WebP berada di `public/images/`. Kasus regresi pencarian, kategori, pemilih jumlah dan fokus keyboard ada di `scripts/qa-final-revamp.cjs`. [Hasil verifikasi dan asal visual](../../QA_REPORT.md#etalase-landing-warbun--27-desember-2026). Review dapat dilanjutkan di landing server LAN yang aktif dari perangkat fisik. Safari dan HP fisik belum diuji.

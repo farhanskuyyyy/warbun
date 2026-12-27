@@ -43,8 +43,15 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         }
         await page.setViewportSize({ width: 390, height: 844 });
         await go('/');
-        const heroImage = page.locator('.landing-hero-image img');
-        assert(await heroImage.evaluate(element => element.complete && element.naturalWidth > 0));
+        const storeIcon = page.locator('.landing-scene-store');
+        assert(await storeIcon.isVisible());
+        assert.equal(await storeIcon.evaluate(element => getComputedStyle(element).animationName), 'none');
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await go('/');
+        await storeIcon.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)));
+        assert.equal(await storeIcon.evaluate(element => getComputedStyle(element).animationName), 'landing-icon-arrive');
+        assert.equal(await storeIcon.evaluate(element => getComputedStyle(element).animationIterationCount), '1');
+        await page.emulateMedia({ reducedMotion: 'reduce' });
         const search = page.getByRole('searchbox');
         await search.fill('Indomie');
         await search.press('Enter');
@@ -75,7 +82,7 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
             localStorage.removeItem('warbun_cart');
             window.dispatchEvent(new Event('warbun:cartchange'));
         });
-        results.push('Landing image, search, category navigation and keyboard product picker with two items added');
+        results.push('Landing icon motion and reduced-motion preference, search, category navigation and keyboard product picker with two items added');
         await go('/');
         const account = page.locator('.store-tools .account-menu');
         const accountTrigger = account.locator(':scope > summary');

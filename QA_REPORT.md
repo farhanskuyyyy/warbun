@@ -175,6 +175,19 @@ Hero baru menonjolkan pencarian, lalu memberi akses ke kategori aktif dan pesana
 | Landing dan aset hero melalui alamat LAN | PASS, HTTP 200 dari Mac |
 | Browser Safari dan HP fisik | NOT RUN |
 
-Visual hero dibuat dengan ImageGen bawaan sebagai ilustrasi suasana, lalu disimpan lokal sebagai [WebP 1200 px](public/images/warbun-counter.webp) dan [WebP 640 px](public/images/warbun-counter-small.webp).
+Visual hero dibuat dengan ImageGen bawaan sebagai ilustrasi suasana, lalu disimpan sebagai WebP 1200 px dan 640 px pada commit `5bb0f15`. Aset tersebut diganti ikon pada revisi berikutnya.
 
 > Generate one landscape 4:3 editorial website photograph for Warbun, an Indonesian neighborhood grocery shop. A lively, warm, believable small Indonesian warung seen at counter height: hanging strips of colorful generic snack sachets on the upper left, neatly packed staples and colorful tins along mint teal painted shelves, wicker tray of limes and chilies and a small bag of rice on the warm wood counter in the foreground. Late-afternoon light from the right, restrained rich burgundy accents and muted mustard, teal woodwork, natural film grain and texture. Tight, layered composition with the most important shop details in the central 75% so the picture can crop to landscape 16:10 on mobile. Photorealistic editorial photography, eye-level, inviting, everyday, no people. No text, typography, signs, readable brands, logos, price tags or UI. This is atmosphere, not a catalog product image.
+
+## Ikon dan animasi landing · 27 Desember 2026
+
+Foto hero dan foto pada kartu etalase digantikan ikon Warbun. Panel dan kartu memakai permukaan netral dengan aksen burgundy pada tema terang dan rose pada tema gelap. Empat ikon hero masuk bergantian dengan animasi CSS satu kali. Pengaturan reduced motion langsung menampilkan posisi akhir. Pencarian, filter kategori, pemilih jumlah dan tautan keranjang tetap tersedia. Perubahan ditinjau dengan product-design SOP dan panduan Antislop UI/responsive.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `npm run build`, `vendor/bin/pint --test`, `node --check scripts/qa-final-revamp.cjs`, `git diff HEAD --check` | PASS |
+| `php vendor/bin/phpunit --no-progress` | PASS, 117 tes dan 962 assertion di SQLite in-memory |
+| Uji ulang layout landing di Chrome | PASS, 56 render pada lebar 320–1440 px, light/dark dan ID/EN. Tautan detail tetap berfungsi dengan JavaScript dimatikan. |
+| `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` | PASS setelah build selesai. Animasi satu kali dan reduced motion terverifikasi. Pencarian, kategori, fokus keyboard, picker dan tambah dua item juga lulus. |
+| Server review LAN | PASS, landing HTTP 200 dari Mac |
+| Browser Safari dan HP fisik | NOT RUN |
