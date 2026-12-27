@@ -1,3 +1,5 @@
+import { newRequestKey } from './request-key';
+
 const cartKey = 'warbun_cart';
 const requestKey = 'warbun_checkout_key';
 const quantityLimit = 100000;
@@ -36,8 +38,7 @@ function checkoutKey() {
     const existing = localStorage.getItem(requestKey);
     if (existing) return existing;
 
-    const bytes = crypto.getRandomValues(new Uint8Array(16));
-    const key = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    const key = newRequestKey();
     localStorage.setItem(requestKey, key);
     return key;
 }
@@ -55,13 +56,46 @@ function write(items) {
     return true;
 }
 
-function quantityFor(items, id) {
-    return items.find(item => item.id === Number(id))?.quantity || 0;
+function lineKey(item) {
+    const choices = Array.isArray(item.choices) ? [...item.choices].sort() : [];
+    return JSON.stringify([Number(item.id), choices, String(item.note ?? '').trim()]);
 }
 
-function remaining(product, items = read()) {
-    const stock = Math.max(0, Math.min(quantityLimit, Math.floor(Number(product.stock) || 0)));
-    return Math.max(0, stock - quantityFor(items, product.id));
+function quantityFor(items, id) {
+    return items.filter(item => item.id === Number(id)).reduce((sum, item) => sum + item.quantity, 0);
+}
+
+function remaining(product, items = read(), excludedKey) {
+    const stock = Math.max(0, Math.min(quantityLimit, Math.floor(Number(product.stock ?? quantityLimit) || 0)));
+    const sku = Number(product.sku_id ?? product.id);
+    const reserved = items.reduce((sum, item) => {
+        return Number(item.sku_id ?? item.id) === sku && lineKey(item) !== excludedKey ? sum + item.quantity : sum;
+    }, 0);
+    return Math.max(0, stock - reserved);
+}
+
+function maximum(item, items) {
+    return Math.max(item.quantity, remaining(item, items, lineKey(item)));
+}
+
+function replace(previous, product, quantity) {
+    const items = read();
+    const index = items.findIndex(item => lineKey(item) === lineKey(previous));
+    if (index === -1 || quantity > remaining(product, items, lineKey(previous))) {
+        notify(messages.limit, 'warning');
+        return false;
+    }
+    items.splice(index, 1);
+    const matching = items.find(item => lineKey(item) === lineKey(product));
+    if (matching) Object.assign(matching, product, { quantity: matching.quantity + quantity, available: true });
+    else items.splice(index, 0, { ...product, quantity, available: true });
+    return write(items);
+}
+
+function configurationText(item) {
+    const options = item.configuration?.choices?.map(choice => choice.group + ': ' + choice.name) ?? [];
+    if (item.configuration?.note) options.push(item.configuration.note);
+    return options;
 }
 
 function add(entries, onAdded) {
@@ -75,7 +109,7 @@ function add(entries, onAdded) {
         if (!toAdd) continue;
 
         const id = Number(product.id);
-        const existing = items.find(item => item.id === id);
+        const existing = items.find(item => lineKey(item) === lineKey(product));
         const item = { ...product, id, available: true, quantity: (existing?.quantity || 0) + toAdd };
         if (existing) Object.assign(existing, item);
         else items.push(item);
@@ -113,7 +147,7 @@ document.addEventListener('click', event => {
     const button = event.target.closest('button[data-product]:not([data-open-product])');
     if (button && !button.disabled) add([{ product: JSON.parse(button.dataset.product), quantity: 1 }]);
 });
-window.WarbunCart = { read, write, add, currency, remaining, notify, checkoutKey, resetCheckoutKey, quantityFor };
+window.WarbunCart = { read, write, add, currency, remaining, notify, checkoutKey, resetCheckoutKey, quantityFor, lineKey, maximum, replace, configurationText };
 updateShoppingControls();
 window.addEventListener('warbun:cartchange', updateShoppingControls);
 window.addEventListener('pageshow', updateShoppingControls);

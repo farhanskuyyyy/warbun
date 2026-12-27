@@ -30,7 +30,7 @@
     'csrf' => csrf_token(),
     'messages' => [
         'empty' => __('Your cart is empty'), 'emptyHelp' => __('Choose your everyday essentials from the catalog.'), 'shop' => __('Browse products'), 'shopUrl' => route('customer.shop'),
-        'quantity' => __('Quantity'), 'remove' => __('Remove'), 'decrease' => __('Decrease quantity'), 'increase' => __('Increase quantity'), 'unavailable' => __('Unavailable product'),
+        'quantity' => __('Quantity'), 'edit' => __('Edit options'), 'remove' => __('Remove'), 'decrease' => __('Decrease quantity'), 'increase' => __('Increase quantity'), 'unavailable' => __('Unavailable product'),
         'checking' => __('Checking prices and stock…'), 'ready' => __('Prices and stock checked. Ready to order.'), 'error' => __('We could not check your cart. Please try again.'),
         'pickup' => __('Collect your order at the store. No shipping fee.'), 'delivery' => __('Your shipping fee is included in the total below.'),
         'cash' => __('Pay when you collect or receive your order.'), 'manual' => $paymentInstructions ?: __('Contact the store for transfer, e-wallet or QR payment details. Payment is confirmed by the store.'), 'online' => __('Online payment requires confirmation from the payment provider.'),

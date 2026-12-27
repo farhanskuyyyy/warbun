@@ -4,6 +4,7 @@ import Alpine from 'alpinejs';
 import './cart';
 import './checkout';
 import './catalog';
+import './product-options';
 import './pos';
 import './receipt';
 import './barcode-camera';

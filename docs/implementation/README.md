@@ -37,7 +37,7 @@ Jalankan berurutan secara default. Fase besar boleh memiliki beberapa commit fit
 
 ## Fitur lanjutan
 
-- [Opsi dan varian produk](08-PRODUCT-OPTIONS.md) mencakup konfigurasi CMS, alur pelanggan, monitoring dan laporan. Status TODO.
+- [Opsi dan varian produk](08-PRODUCT-OPTIONS.md) selesai untuk konfigurasi CMS, storefront, monitoring, retur dan laporan.
 
 ## Scope dan batas
 

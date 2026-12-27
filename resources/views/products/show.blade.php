@@ -74,5 +74,30 @@
             @endif
         </div>
     </div>
+    <section class="panel mt-6 p-5 space-y-3" aria-labelledby="product-options-heading">
+        <h2 id="product-options-heading" class="text-xl font-bold">{{ __('Product options') }}</h2>
+        @forelse($product->option_groups ?? [] as $group)
+            <details class="option-editor-group">
+                <summary class="font-semibold">
+                    {{ $group['name'] }} · {{ $group['active'] ? __('Active') : __('Inactive') }}
+                    · {{ $group['variant'] ? __('Inventory variant') : __('Choices: :min–:max', ['min' => $group['min'], 'max' => $group['max']]) }}
+                </summary>
+                <ul class="list-disc ps-5">
+                    @foreach($group['choices'] as $choice)
+                        <li>
+                            {{ $choice['name'] }}
+                            @if($group['variant']) · {{ __('Variant SKU') }} #{{ $choice['variant_product_id'] }}
+                            @elseif(\App\Support\Money::cents($choice['delta'])) · +{{ \App\Support\Money::format($choice['delta']) }}
+                            @endif
+                            @if($choice['default']) · {{ __('Preselected') }} @endif
+                            @unless($choice['active']) · {{ __('Inactive') }} @endunless
+                        </li>
+                    @endforeach
+                </ul>
+            </details>
+        @empty
+            <p>{{ __('This product has no options.') }}</p>
+        @endforelse
+    </section>
 </div>
 @endsection

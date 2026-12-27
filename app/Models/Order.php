@@ -39,6 +39,11 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public function refunds()
+    {
+        return $this->morphMany(Refund::class, 'refundable');
+    }
+
     public function payments()
     {
         return $this->morphMany(Payment::class, 'payable');

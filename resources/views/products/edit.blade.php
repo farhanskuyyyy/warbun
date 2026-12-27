@@ -126,6 +126,7 @@
                 </div>
             </div>
 
+            <x-product-option-editor :product="$product" />
             <div class="flex gap-2 mt-6 pt-4 border-t border-gray-200">
                 <a href="{{ route('products.index') }}" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200">{{ __('Cancel') }}</a>
                 <button type="submit" class="px-4 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-dark">{{ __('Update Product') }}</button>

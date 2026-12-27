@@ -67,7 +67,12 @@ class CheckoutPolicy
 
     public function fingerprint(array $items, array $charges, array $data): string
     {
-        $lines = collect($items)->map(fn ($item) => [(int) $item['product_id'], (int) $item['quantity']])->sortBy(0)->values()->all();
+        $lines = collect($items)->map(fn ($item) => [
+            (int) $item['product_id'],
+            (int) $item['quantity'],
+            $item['unit_price'] ?? null,
+            $item['configuration'] ?? null,
+        ])->sortBy(fn ($item) => json_encode($item, JSON_THROW_ON_ERROR))->values()->all();
 
         return hash('sha256', json_encode([$lines, $charges, $data['delivery_type'], ($data['delivery_type'] === 'delivery' && isset($data['address_id'])) ? (int) $data['address_id'] : null]));
     }

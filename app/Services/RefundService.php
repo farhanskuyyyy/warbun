@@ -6,11 +6,14 @@ use App\Models\AuditLog;
 use App\Models\CashierShift;
 use App\Models\Customer;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Refund;
 use App\Models\Sale;
+use App\Models\SaleItem;
 use App\Models\User;
 use App\Support\Money;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -26,7 +29,11 @@ class RefundService
             }
             $source = $source::lockForUpdate()->findOrFail($source->id);
             $returned = Refund::where('refundable_type', $source::class)->where('refundable_id', $source->id)->with('items')->get()->flatMap->items;
-            $items = $source->items->map(fn ($item) => ['product_id' => $item->product_id, 'quantity' => $item->quantity - $returned->where('product_id', $item->product_id)->sum('quantity')])->filter(fn ($item) => $item['quantity'] > 0)->values()->all();
+            $items = $source->items->map(fn ($item) => [
+                'product_id' => $item->product_id,
+                'quantity' => $item->quantity - $this->returnedQuantity($returned, $item),
+            ] + ($item instanceof OrderItem ? ['order_item_id' => $item->id] : []))
+                ->filter(fn ($item) => $item['quantity'] > 0)->values()->all();
 
             return $this->process($source, $items, $reason, $key);
         }, 3);
@@ -54,11 +61,32 @@ class RefundService
             $lines = [];
             $subtotal = Money::cents($source->subtotal);
             $discount = Money::cents($source->discount);
-            foreach (collect($items)->groupBy('product_id')->sortKeys() as $id => $rows) {
-                $item = $source->items()->where('product_id', $id)->first();
-                $qty = $rows->sum('quantity');
-                $returned = $previous->flatMap->items->where('product_id', (int) $id)->sum('quantity');
-                if (! $item || $qty <= 0 || $qty > $item->quantity - $returned) {
+            $previousItems = $previous->flatMap->items;
+            $requested = [];
+            foreach ($items as $row) {
+                $productId = $row['product_id'] ?? null;
+                $lineId = $row['order_item_id'] ?? null;
+                if ($source instanceof Order && $lineId) {
+                    $item = $source->items->find($lineId);
+                } else {
+                    $matching = $source->items->where('product_id', $productId);
+                    $item = $matching->count() === 1 ? $matching->first() : null;
+                }
+                if (! $item || ($productId && (int) $productId !== $item->product_id) || (int) $row['quantity'] < 1) {
+                    $this->invalid();
+                }
+                $requested[$item->id] = ($requested[$item->id] ?? 0) + (int) $row['quantity'];
+            }
+            if (! $requested) {
+                $this->invalid();
+            }
+            foreach ($source->items->sortBy('product_id') as $item) {
+                $qty = $requested[$item->id] ?? 0;
+                if (! $qty) {
+                    continue;
+                }
+                $returned = $this->returnedQuantity($previousItems, $item);
+                if ($qty > $item->quantity - $returned) {
                     $this->invalid();
                 }
                 // Cumulative proportional allocation keeps rounding exact over multiple partial returns.
@@ -67,14 +95,15 @@ class RefundService
                 $netLine = $lineCents - $allocated;
                 $line = Money::proportion($netLine, $returned + $qty, $item->quantity) - Money::proportion($netLine, $returned, $item->quantity);
                 $amount += $line;
-                $lines[] = ['product_id' => (int) $id, 'quantity' => $qty, 'amount' => Money::decimal($line)];
+                $lines[] = ['product_id' => $item->product_id, 'quantity' => $qty, 'amount' => Money::decimal($line)]
+                    + ($item instanceof OrderItem ? ['order_item_id' => $item->id] : []);
             }
             $total = Money::cents($source->total);
             $already = $previous->sum(fn ($r) => Money::cents($r->amount));
             $allReturned = true;
             foreach ($source->items as $item) {
-                $now = collect($lines)->where('product_id', $item->product_id)->sum('quantity');
-                if ($previous->flatMap->items->where('product_id', $item->product_id)->sum('quantity') + $now < $item->quantity) {
+                $now = $requested[$item->id] ?? 0;
+                if ($this->returnedQuantity($previousItems, $item) + $now < $item->quantity) {
                     $allReturned = false;
                 }
             }
@@ -147,10 +176,31 @@ class RefundService
                     $source->update(['payment_status' => 'refunded']);
                 }
             }
-            AuditLog::log('refund.created', $refund, null, $refund->toArray());
+            AuditLog::log('refund.created', $refund, null, $refund->toArray() + ['items' => $lines]);
 
             return $refund;
         }, 3);
+    }
+
+    public function orderQuantities(Order $order): array
+    {
+        $returned = Refund::where('refundable_type', Order::class)->where('refundable_id', $order->id)
+            ->with('items')->get()->flatMap->items;
+
+        return $order->items->mapWithKeys(fn (OrderItem $item) => [
+            $item->id => max(0, $item->quantity - $this->returnedQuantity($returned, $item)),
+        ])->all();
+    }
+
+    private function returnedQuantity(Collection $returned, OrderItem|SaleItem $item): int
+    {
+        return $returned->filter(function ($line) use ($item) {
+            if ($item instanceof OrderItem && $line->order_item_id !== null) {
+                return $line->order_item_id === $item->id;
+            }
+
+            return $line->product_id === $item->product_id;
+        })->sum('quantity');
     }
 
     private function invalid(): never

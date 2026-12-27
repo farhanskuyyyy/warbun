@@ -14,7 +14,7 @@ class Product extends Model
         'name', 'sku', 'barcode', 'category_id', 'product_type_id',
         'brand_id', 'unit_id', 'supplier_id', 'description',
         'cost_price', 'selling_price', 'minimum_stock', 'current_stock',
-        'is_active', 'is_available_online', 'is_featured', 'image', 'weight', 'shelf_id', 'shelf_position',
+        'is_active', 'is_available_online', 'is_featured', 'image', 'weight', 'shelf_id', 'shelf_position', 'option_groups',
     ];
 
     protected $casts = [
@@ -24,6 +24,7 @@ class Product extends Model
         'is_active' => 'boolean',
         'is_available_online' => 'boolean',
         'is_featured' => 'boolean',
+        'option_groups' => 'array',
     ];
 
     public function shelf()

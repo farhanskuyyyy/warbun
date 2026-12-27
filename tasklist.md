@@ -84,7 +84,7 @@ Source requirement: [PRD.md](PRD.md). Implementation decisions: [ARCHITECTURE.md
 
 ## Opsi dinamis per produk
 
-- [ ] Ikuti [tasklist opsi dan varian produk](docs/implementation/08-PRODUCT-OPTIONS.md) untuk konfigurasi CMS, validasi harga dan stok, pengalaman pelanggan, monitoring, retur dan laporan.
+- [x] Implementasikan [tasklist opsi dan varian produk](docs/implementation/08-PRODUCT-OPTIONS.md) untuk konfigurasi CMS, validasi harga dan stok, pengalaman pelanggan, monitoring, retur dan laporan.
 
 ## Integration scope
 

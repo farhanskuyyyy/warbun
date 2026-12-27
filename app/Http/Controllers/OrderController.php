@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Services\OrderService;
 use App\Services\PaymentService;
+use App\Services\RefundService;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
@@ -30,7 +31,12 @@ class OrderController extends Controller
     {
         $order->load('items.product.shelf', 'customer', 'payments');
 
-        return view('orders.show', compact('order'));
+        $refundable = auth()->user()->can('sales.refund')
+            && in_array($order->status, ['ready', 'completed'], true)
+            && $order->payment_status === 'paid';
+        $returnable = $refundable ? app(RefundService::class)->orderQuantities($order) : [];
+
+        return view('orders.show', compact('order', 'returnable'));
     }
 
     public function payment(Request $request, Order $order)

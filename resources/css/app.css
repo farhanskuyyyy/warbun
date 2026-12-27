@@ -1307,3 +1307,63 @@ fieldset { min-width:0; } .checkout-layout>* { min-width:0; } .payment-accordion
     .landing-categories li > a { padding-inline: 7px; gap: 5px; }
     .landing-category-icon { width: 28px; height: 32px; }
 }
+
+.option-editor-group, .option-editor-choice, .picker-options fieldset {
+    display: grid;
+    gap: .75rem;
+    min-width: 0;
+    margin: 0;
+    padding: .9rem;
+    border: 1px solid var(--line);
+    border-radius: .75rem;
+}
+.option-editor-group legend, .option-editor-choice legend, .picker-options legend {
+    padding-inline: .35rem;
+    font-weight: 700;
+}
+.option-editor-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: .75rem;
+    align-items: end;
+}
+.option-editor-fields label, .picker-note {
+    display: grid;
+    gap: .3rem;
+}
+.option-editor-fields .option-check {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    gap: .45rem;
+}
+.option-editor-fields label[hidden] { display: none; }
+.option-editor-fields input:not([type=checkbox]), .option-editor-fields select, .picker-note textarea {
+    min-width: 0;
+    min-height: 44px;
+    width: 100%;
+    padding: .45rem .65rem;
+    border: 1px solid var(--line);
+    border-radius: .45rem;
+    background: var(--paper);
+    color: inherit;
+}
+.picker-options { display: grid; gap: .9rem; }
+.store-overlay-body .picker-option {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    min-height: 44px;
+    margin: 0;
+    padding: .25rem .4rem;
+}
+.picker-option > span { flex: 1; overflow-wrap: anywhere; }
+.picker-option > small { flex: 0 0 auto; }
+.store-overlay-body .picker-note { margin: 0; gap: .3rem; }
+.picker-option:has(input:disabled) { opacity: .65; }
+.cart-configuration { font-size: .875rem; color: var(--muted); overflow-wrap: anywhere; }
+.cart-line-actions { display: flex; justify-content: end; flex-wrap: wrap; gap: .4rem; }
+.cart-line-actions .button-secondary { padding: .55rem .75rem; }
+@media (max-width: 479px) {
+    .cart-item .cart-line-actions { grid-column: 1 / -1; grid-row: 4; }
+}

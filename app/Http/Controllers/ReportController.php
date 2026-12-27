@@ -24,13 +24,19 @@ class ReportController extends Controller
 
     public function sales(Request $request)
     {
-        $request->validate(['date_from' => 'nullable|date', 'date_to' => 'nullable|date|after_or_equal:date_from']);
+        $filters = $request->validate([
+            'date_from' => 'nullable|date', 'date_to' => 'nullable|date|after_or_equal:date_from',
+            'channel' => 'nullable|in:all,online,pos', 'product' => 'nullable|string|max:100',
+            'sku' => 'nullable|string|max:100', 'option' => 'nullable|string|max:100',
+        ]);
         $dateFrom = $request->date_from ? Carbon::parse($request->date_from)->startOfDay() : Carbon::now()->startOfMonth();
         $dateTo = $request->date_to ? Carbon::parse($request->date_to)->endOfDay() : Carbon::now();
 
-        $summary = app(ReportingService::class)->sales($dateFrom, $dateTo);
+        $report = app(ReportingService::class);
+        $summary = $report->sales($dateFrom, $dateTo, $filters['channel'] ?? 'all');
+        $optionSales = $report->optionSales($dateFrom, $dateTo, $filters);
 
-        return view('reports.sales', $summary + compact('dateFrom', 'dateTo'));
+        return view('reports.sales', $summary + compact('dateFrom', 'dateTo', 'optionSales', 'filters'));
     }
 
     public function inventory()

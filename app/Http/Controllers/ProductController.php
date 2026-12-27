@@ -9,8 +9,10 @@ use App\Models\Product;
 use App\Models\ProductType;
 use App\Models\Supplier;
 use App\Models\Unit;
+use App\Services\ProductOptions;
 use App\Services\StockService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
@@ -72,16 +74,21 @@ class ProductController extends Controller
             'is_available_online' => 'boolean',
             'is_featured' => 'boolean',
             'weight' => 'nullable|numeric|min:0',
+            'option_config' => 'nullable|string|max:120000',
             'image_upload' => 'nullable|image|mimes:jpeg,png,webp|max:2048',
         ]);
 
         if ($request->hasFile('image_upload')) {
             $validated['image'] = $request->file('image_upload')->store('products', 'public');
         }
-        unset($validated['image_upload']);
+        unset($validated['image_upload'], $validated['option_config']);
         $validated['is_active'] = $request->boolean('is_active');
         $validated['is_available_online'] = $request->boolean('is_available_online');
         $validated['is_featured'] = $request->boolean('is_featured');
+
+        if ($request->filled('option_config')) {
+            $validated['option_groups'] = app(ProductOptions::class)->prepare($request->input('option_config'));
+        }
 
         $product = \DB::transaction(function () use ($validated) {
             $quantity = $validated['current_stock'];
@@ -136,21 +143,30 @@ class ProductController extends Controller
             'is_available_online' => 'boolean',
             'is_featured' => 'boolean',
             'weight' => 'nullable|numeric|min:0',
+            'option_config' => 'nullable|string|max:120000',
+            'option_revision' => 'nullable|string|size:64',
             'image_upload' => 'nullable|image|mimes:jpeg,png,webp|max:2048',
         ]);
 
         if ($request->hasFile('image_upload')) {
             $validated['image'] = $request->file('image_upload')->store('products', 'public');
         }
-        unset($validated['image_upload']);
-        $oldValues = $product->toArray();
+        unset($validated['image_upload'], $validated['option_config'], $validated['option_revision']);
         $validated['is_active'] = $request->boolean('is_active');
         $validated['is_available_online'] = $request->boolean('is_available_online');
         $validated['is_featured'] = $request->boolean('is_featured');
 
-        \DB::transaction(function () use ($product, $validated) {
+        \DB::transaction(function () use ($product, $validated, $request) {
             $product = Product::lockForUpdate()->findOrFail($product->id);
             $old = $product->toArray();
+            if ($request->filled('option_config')) {
+                if ($request->filled('option_revision') && $request->input('option_revision') !== app(ProductOptions::class)->revision($product->option_groups ?? [])) {
+                    throw ValidationException::withMessages([
+                        'option_groups' => __('The product options have changed. Reload the product.'),
+                    ]);
+                }
+                $validated['option_groups'] = app(ProductOptions::class)->prepare($request->input('option_config'), $product);
+            }
             $product->update($validated);
             AuditLog::log('product.updated', $product, $old, $product->toArray());
         });

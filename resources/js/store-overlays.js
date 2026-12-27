@@ -1,3 +1,5 @@
+import { mountOptions } from './option-picker';
+
 const configNode = document.getElementById('store-overlay-config');
 if (configNode) {
     const cfg = JSON.parse(configNode.textContent);
@@ -61,11 +63,15 @@ if (configNode) {
 
         for (const item of items) {
             const row = node('article', '', 'overlay-cart-row');
-            row.dataset.cartItem = item.id;
+            const key = cart.lineKey(item);
+            row.dataset.cartItem = key;
             const lineTotal = node('strong', cart.currency(item.price * item.quantity));
-            row.append(node('h3', item.name), lineTotal);
+            const details = node('div', '');
+            details.append(node('h3', item.name));
+            for (const label of cart.configurationText(item)) details.append(node('p', label, 'cart-configuration'));
+            row.append(details, lineTotal);
             const controls = node('div', '', 'quantity-controls');
-            const maximum = () => Math.min(100000, Math.max(item.quantity, Number(item.stock ?? 100000)));
+            const maximum = () => cart.maximum(item, cart.read());
             const input = document.createElement('input');
             input.type = 'number';
             input.min = '1';
@@ -76,7 +82,7 @@ if (configNode) {
 
             function set(quantity) {
                 const next = cart.read();
-                const found = next.find(line => line.id === item.id);
+                const found = next.find(line => cart.lineKey(line) === key);
                 if (!found) return;
 
                 found.quantity = Math.max(1, Math.min(maximum(), quantity));
@@ -84,6 +90,11 @@ if (configNode) {
                     item.quantity = found.quantity;
                     input.max = String(maximum());
                     lineTotal.textContent = cart.currency(item.price * item.quantity);
+                    for (const other of body.querySelectorAll('[data-cart-item]')) {
+                        const line = next.find(value => cart.lineKey(value) === other.dataset.cartItem);
+                        other.querySelector('input').max = cart.maximum(line, next);
+                        other.querySelector('[data-cart-control="increase"]').disabled = line.quantity >= cart.maximum(line, next);
+                    }
                     footer.querySelector('[data-cart-subtotal]').textContent = cart.currency(next.reduce((sum, line) => sum + line.price * line.quantity, 0));
                     const focus = document.activeElement;
                     minus.disabled = item.quantity <= 1;
@@ -108,16 +119,20 @@ if (configNode) {
             controls.append(minus, input, plus);
 
             const remove = button(cfg.remove, () => {
-                const next = cart.read().filter(line => line.id !== item.id);
+                const next = cart.read().filter(line => cart.lineKey(line) !== key);
                 if (!cart.write(next)) return;
                 const index = items.indexOf(item);
                 const neighbor = next[index] ?? next[index - 1];
-                renderCart({ id: neighbor?.id, action: 'remove' });
+                renderCart({ id: neighbor && cart.lineKey(neighbor), action: 'remove' });
                 cart.notify(cfg.removed);
             });
             remove.dataset.cartControl = 'remove';
             remove.setAttribute('aria-label', cfg.remove + ' ' + item.name);
-            row.append(controls, remove);
+            const actions = node('div', '', 'cart-line-actions');
+            const edit = button(cfg.edit, () => picker(String(item.id), { editItem: item, returnToCart: true }));
+            edit.dataset.cartControl = 'edit';
+            actions.append(edit, remove);
+            row.append(controls, actions);
             body.append(row);
         }
 
@@ -132,13 +147,13 @@ if (configNode) {
         open(cfg.cart);
 
         if (focus) {
-            const row = body.querySelector(`[data-cart-item="${focus.id}"]`);
+            const row = Array.from(body.querySelectorAll('[data-cart-item]')).find(row => row.dataset.cartItem === focus.id);
             const control = row?.querySelector(`[data-cart-control="${focus.action}"]:not(:disabled)`);
             (control ?? row?.querySelector('input') ?? dialog.querySelector('[data-store-close]')).focus();
         }
     }
 
-    async function picker(id, { trigger, fromHistory = false } = {}) {
+    async function picker(id, { trigger, fromHistory = false, editItem, previous, returnToCart = false } = {}) {
         mode = 'product';
         dialog.dataset.mode = mode;
         activeProduct = id;
@@ -152,7 +167,7 @@ if (configNode) {
         loading.setAttribute('role', 'status');
         body.replaceChildren(loading);
         footer.replaceChildren();
-        open(cfg.productDetails, pickerPage(id), fromHistory);
+        open(cfg.productDetails, pickerPage(id), fromHistory || Boolean(editItem && !returnToCart));
 
         try {
             const response = await fetch(`${shopPath}/${id}`, { headers: { Accept: 'application/json' }, signal });
@@ -175,13 +190,14 @@ if (configNode) {
 
             const info = node('div', '', 'picker-info');
             if (product.category) info.append(node('p', product.category, 'picker-muted'));
-            const price = cart.currency(product.price) + (product.unit ? ' / ' + product.unit : '');
+            const price = node('strong', '', 'picker-price');
             const availability = node('p', '', 'picker-muted');
-            info.append(node('strong', price, 'picker-price'), availability);
+            info.append(price, availability);
             productInfo.append(artwork, info);
             body.append(productInfo);
             if (product.description) body.append(node('p', product.description, 'picker-description'));
 
+            const selection = mountOptions({ product, existing: editItem ?? previous, body, cfg, cart, refresh: () => refreshPicker() });
             const inCart = node('p', '', 'picker-in-cart');
             body.append(inCart);
 
@@ -191,7 +207,7 @@ if (configNode) {
             quantity.step = '1';
             quantity.inputMode = 'numeric';
             quantity.required = true;
-            quantity.value = '1';
+            quantity.value = editItem?.quantity ?? previous?.quantity ?? 1;
             quantity.setAttribute('aria-label', cfg.quantity);
 
             const minus = button('−', () => selectQuantity(quantity.valueAsNumber - 1));
@@ -209,12 +225,25 @@ if (configNode) {
             const summary = node('div', '', 'picker-summary');
             summary.append(controls, total);
 
-            const add = button(cfg.add, () => {
+            const add = button(editItem ? cfg.save : cfg.add, () => {
                 if (!quantity.reportValidity()) return;
-                cart.add([{ product, quantity: quantity.valueAsNumber }], () => {
+                const selected = selection().product;
+                if (editItem) {
+                    if (!cart.replace(editItem, selected, quantity.valueAsNumber)) return;
+                    window.dispatchEvent(new CustomEvent('warbun:cart-edited', { detail: cart.lineKey(selected) }));
+                    if (returnToCart) renderCart({ id: cart.lineKey(selected), action: 'edit' });
+                    else {
+                        dialog.close();
+                        Array.from(document.querySelectorAll('[data-edit-cart-key]'))
+                            .find(button => button.dataset.editCartKey === cart.lineKey(selected))?.focus();
+                    }
+                    cart.notify(cfg.saved);
+                    return;
+                }
+                cart.add([{ product: selected, quantity: quantity.valueAsNumber }], () => {
                     dialog.close();
                     const card = trigger?.closest('[data-catalog-card]');
-                    const focus = card?.querySelector('[data-quantity-step="-1"]') ?? trigger;
+                    const focus = card?.querySelector('[data-catalog-quantity]:not([hidden]) [data-quantity-step="-1"]') ?? trigger;
                     const nextFocus = focus?.isConnected ? focus : document.getElementById('catalog-status');
                     nextFocus?.focus({ preventScroll: true });
                 });
@@ -223,15 +252,16 @@ if (configNode) {
 
             function updateSubtotal() {
                 const available = Number(quantity.max);
+                const choice = selection();
                 const valid = available > 0 && quantity.checkValidity();
                 minus.disabled = !valid || quantity.valueAsNumber <= 1;
                 plus.disabled = !valid || quantity.valueAsNumber >= available;
-                add.disabled = !valid;
+                add.disabled = !valid || !choice.valid;
                 const focused = document.activeElement;
                 if ((focused === minus && minus.disabled) || (focused === plus && plus.disabled)) {
                     quantity.focus({ preventScroll: true });
                 }
-                amount.textContent = cart.currency(valid ? product.priceMinor * quantity.valueAsNumber / 100 : 0);
+                amount.textContent = cart.currency(valid && choice.valid ? choice.product.priceMinor * quantity.valueAsNumber / 100 : 0);
             }
 
             function selectQuantity(value) {
@@ -243,9 +273,12 @@ if (configNode) {
             refreshPicker = () => {
                 const items = cart.read();
                 const current = cart.quantityFor(items, product.id);
-                const remaining = cart.remaining(product, items);
-                availability.textContent = remaining > 0 ? cfg.available.replace(':count', remaining)
-                    : product.stock > 0 ? cfg.limit : cfg.unavailable;
+                const choice = selection();
+                const remaining = choice.selected ? cart.remaining(choice.product, items, editItem && cart.lineKey(editItem)) : 0;
+                price.textContent = choice.selected ? cart.currency(choice.product.priceMinor / 100)
+                    + (choice.product.unit ? ' / ' + choice.product.unit : '') : '';
+                availability.textContent = !choice.selected ? cfg.choose : remaining > 0 ? cfg.available.replace(':count', remaining)
+                    : choice.product.stock > 0 ? cfg.limit : cfg.unavailable;
                 inCart.textContent = current ? cfg.inCart.replace(':count', current) : '';
                 quantity.max = remaining;
                 quantity.disabled = remaining === 0;
@@ -260,18 +293,61 @@ if (configNode) {
             if (error.name !== 'AbortError') {
                 const failure = node('p', cfg.error, 'picker-loading');
                 failure.setAttribute('role', 'alert');
-                body.replaceChildren(failure, button(cfg.retry, () => picker(id, { trigger, fromHistory: true })));
+                body.replaceChildren(failure, button(cfg.retry, () => picker(id, { trigger, fromHistory: true, editItem, previous, returnToCart })));
             }
         }
     }
     document.addEventListener('click', event => {
         const receipt=event.target.closest('[data-order-receipt]');
         if(receipt){mode='receipt'; dialog.dataset.mode=mode;body.replaceChildren(document.getElementById('order-receipt-'+receipt.dataset.orderReceipt).content.cloneNode(true));footer.replaceChildren();open(receipt.textContent);return;}
-        const reorder=event.target.closest('[data-reorder]');
-        if(reorder){
-            mode='reorder';dialog.dataset.mode=mode;const currentGeneration=++generation;body.replaceChildren();footer.replaceChildren();open(reorder.textContent);
-            body.append(node('p',cfg.review));const lines=JSON.parse(reorder.dataset.reorder), approved=[];
-            Promise.all(lines.map(async line=>{const p=node('p',line.name);body.append(p);try{const response=await fetch(cfg.shopUrl+'/'+line.id,{headers:{Accept:'application/json'}});if(!response.ok)throw Error();const product=await response.json();const qty=document.createElement('input');qty.type='number';qty.min='0';qty.max=product.stock;qty.value=Math.min(line.quantity,product.stock);qty.setAttribute('aria-label',cfg.quantity+' '+product.name);p.textContent=product.name+' · '+cart.currency(product.price)+(Number(line.price)!==Number(product.price)?' · '+cfg.changed:'');p.append(qty);approved.push({product,qty});}catch{p.textContent=line.name+' · '+cfg.unavailable;}})).then(()=>{if(currentGeneration!==generation||mode!=='reorder')return;footer.append(button(cfg.add,()=>{if (cart.add(approved.map(({product, qty}) => ({product, quantity: qty.value})))) renderCart({});},'button-primary'));});return;
+        const edit = event.target.closest('[data-edit-cart-key]');
+        if (edit) {
+            const item = cart.read().find(line => cart.lineKey(line) === edit.dataset.editCartKey);
+            if (item) picker(String(item.id), { trigger: edit, editItem: item });
+            return;
+        }
+        const reorder = event.target.closest('[data-reorder]');
+        if (reorder) {
+            mode = 'reorder';
+            dialog.dataset.mode = mode;
+            const current = ++generation;
+            body.replaceChildren(node('p', cfg.review));
+            footer.replaceChildren();
+            open(reorder.textContent);
+            const lines = JSON.parse(reorder.dataset.reorder);
+            Promise.all(lines.map(async line => {
+                const row = node('p', line.name);
+                body.append(row);
+                try {
+                    const response = await fetch(cfg.shopUrl + '/' + line.id, { headers: { Accept: 'application/json' } });
+                    if (!response.ok) throw new Error();
+                    const product = await response.json();
+                    if (product.optionGroups?.length || line.choices?.length || line.note) {
+                        row.append(' ', button(cfg.choose, () => picker(String(line.id), { trigger: reorder, previous: line })));
+                        return null;
+                    }
+                    const qty = document.createElement('input');
+                    qty.type = 'number';
+                    qty.min = '0';
+                    qty.max = product.stock;
+                    qty.value = Math.min(line.quantity, product.stock);
+                    qty.setAttribute('aria-label', cfg.quantity + ' ' + product.name);
+                    row.textContent = product.name + ' · ' + cart.currency(product.price)
+                        + (Number(line.price) !== Number(product.price) ? ' · ' + cfg.changed : '');
+                    row.append(qty);
+                    return { product, qty };
+                } catch {
+                    row.textContent = line.name + ' · ' + cfg.unavailable;
+                    return null;
+                }
+            })).then(results => {
+                const approved = results.filter(Boolean);
+                if (current !== generation || mode !== 'reorder' || !approved.length) return;
+                footer.append(button(cfg.add, () => {
+                    if (cart.add(approved.map(({ product, qty }) => ({ product, quantity: qty.value })))) renderCart({});
+                }, 'button-primary'));
+            });
+            return;
         }
         const link = event.target.closest('a[href]');
         if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

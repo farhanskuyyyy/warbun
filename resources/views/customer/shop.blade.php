@@ -49,6 +49,7 @@
     'loading' => __('Loading products...'),
     'error' => __('Could not update products. Please try again.'),
     'add' => __('Add to cart'),
+    'chooseOptions' => __('Choose your options'),
     'outOfStock' => __('Out of stock'),
     'quantity' => __('Quantity in cart'),
     'decrease' => __('Decrease quantity'),

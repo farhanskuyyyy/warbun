@@ -76,12 +76,12 @@ if (catalog) {
         if (product.unit) priceUnit.textContent = '/ ' + product.unit;
         const stock = card.querySelector('.product-stock');
         stock.textContent = product.stockLabel;
-        stock.classList.toggle('text-red-500', product.stock <= 0);
+        stock.classList.toggle('text-red-500', !product.configurable && product.stock <= 0);
 
         const add = card.querySelector('[data-product]');
         add.dataset.product = JSON.stringify(product);
-        add.disabled = product.stock <= 0;
-        add.textContent = add.disabled ? messages.outOfStock : messages.add;
+        add.disabled = !product.configurable && product.stock <= 0;
+        add.textContent = add.disabled ? messages.outOfStock : product.configurable ? messages.chooseOptions : messages.add;
         return card;
     }
 
@@ -91,15 +91,15 @@ if (catalog) {
         catalog.querySelectorAll('[data-catalog-card]').forEach(card => {
             const add = card.querySelector('[data-product]');
             const product = JSON.parse(add.dataset.product);
-            const quantity = cart.quantityFor(items, product.id);
+            const quantity = items.find(item => cart.lineKey(item) === cart.lineKey(product))?.quantity || 0;
             const remaining = cart.remaining(product, items);
             const stepper = card.querySelector('[data-catalog-quantity]');
             const input = stepper.querySelector('input');
             const minus = stepper.querySelector('[data-quantity-step="-1"]');
             const plus = stepper.querySelector('[data-quantity-step="1"]');
 
-            add.hidden = quantity > 0;
-            stepper.hidden = quantity === 0;
+            add.hidden = !product.configurable && quantity > 0;
+            stepper.hidden = product.configurable || quantity === 0;
             input.value = quantity;
             input.max = quantity + remaining;
             input.setAttribute('aria-label', messages.quantity + ' · ' + product.name);
@@ -118,15 +118,15 @@ if (catalog) {
     function changeQuantity(card, requested) {
         const product = JSON.parse(card.querySelector('[data-product]').dataset.product);
         const items = cart.read();
-        const current = cart.quantityFor(items, product.id);
+        const current = items.find(item => cart.lineKey(item) === cart.lineKey(product))?.quantity || 0;
         if (!Number.isInteger(requested) || requested < 0 || requested === current) {
             updateQuantities();
         } else if (requested > current) {
             if (!cart.add([{ product, quantity: requested - current }])) updateQuantities();
         } else {
             const next = requested
-                ? items.map(item => item.id === Number(product.id) ? { ...item, quantity: requested } : item)
-                : items.filter(item => item.id !== Number(product.id));
+                ? items.map(item => cart.lineKey(item) === cart.lineKey(product) ? { ...item, quantity: requested } : item)
+                : items.filter(item => cart.lineKey(item) !== cart.lineKey(product));
             if (!cart.write(next)) updateQuantities();
         }
     }

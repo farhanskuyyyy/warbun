@@ -6,7 +6,6 @@ use App\Models\AuditLog;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Payment;
-use App\Models\Product;
 use App\Models\User;
 use App\Notifications\OperationalNotification;
 use App\Support\DeliveryPoint;
@@ -29,42 +28,42 @@ class OrderService
 
                 return $old;
             }
-            $items = [];
             if ($data['delivery_type'] === 'delivery' && ! empty($data['address_id'])) {
                 $data = array_merge($data, app(AddressBookService::class)->shipping($customer, $data['address_id']));
             }
-            $subtotal = 0;
             if (($data['payment_method'] ?? '') === 'online' && config('payments.gateway') !== 'signed-webhook') {
                 $this->invalid('Online gateway is not configured.');
             }
-            foreach (collect($data['items'])->groupBy('product_id')->sortKeys() as $id => $rows) {
-                $product = Product::lockForUpdate()->findOrFail($id);
-                $qty = $rows->sum('quantity');
-                if (! $product->is_active || ! $product->is_available_online || $qty > $product->current_stock) {
-                    $this->invalid('Insufficient stock or inactive product.');
-                }
-                $line = Money::multiply(Money::cents($product->selling_price), $qty);
-                $subtotal += $line;
-                $items[] = ['product_name' => $product->name, 'product_id' => (int) $id, 'quantity' => $qty, 'unit_price' => $product->selling_price, 'subtotal' => Money::decimal($line)];
+            $priced = app(CustomerOrderPricing::class)->price($data['items'], lock: true);
+            if ($priced['errors']) {
+                throw ValidationException::withMessages(['items' => $priced['errors']]);
             }
+            $subtotal = $priced['subtotal'];
             $policy = app(CheckoutPolicy::class);
             $charges = $policy->calculate($subtotal, $data);
             $shipping = $charges['shipping'];
+            if (collect($priced['orders'])->contains(fn ($item) => ! empty($item['configuration'])) && empty($data['quote_token'])) {
+                $this->invalid('Review the current options and total before placing your order.');
+            }
             if (! empty($data['quote_token'])) {
                 try {
                     $quote = json_decode(Crypt::decryptString($data['quote_token']), true, 512, JSON_THROW_ON_ERROR);
                 } catch (\Throwable $exception) {
                     $this->invalid('Your quote has expired. Review the total and try again.');
                 }
-                if (($quote['user_id'] ?? null) !== auth()->id() || ($quote['expires'] ?? 0) < now()->timestamp || ! hash_equals($quote['fingerprint'] ?? '', $policy->fingerprint($data['items'], $charges, $data))) {
+                if (($quote['user_id'] ?? null) !== auth()->id() || ($quote['expires'] ?? 0) < now()->timestamp || ! hash_equals($quote['fingerprint'] ?? '', $policy->fingerprint($priced['orders'], $charges, $data))) {
                     $this->invalid('Prices or delivery details changed. Review the total and try again.');
                 }
             }
             $data = array_merge($data, DeliveryPoint::snapshot($data, $data['delivery_type'] === 'delivery'));
             $order = Order::create(['shipping_latitude' => $data['shipping_latitude'], 'shipping_longitude' => $data['shipping_longitude'], 'order_number' => 'ORD-'.Str::uuid(), 'request_key' => $data['request_key'], 'customer_id' => $customer->id, 'subtotal' => Money::decimal($subtotal), 'shipping_cost' => Money::decimal($shipping), 'discount' => Money::decimal($charges['discount']), 'service_fee' => Money::decimal($charges['fee']), 'checkout_snapshot' => $charges, 'total' => Money::decimal($charges['total']), 'fulfillment_type' => $data['delivery_type'], 'shipping_address' => $data['address'] ?? null, 'notes' => $data['notes'] ?? null, 'status' => 'pending', 'payment_status' => 'pending']);
-            foreach ($items as $item) {
+            foreach ($priced['orders'] as $item) {
                 $order->items()->create($item);
-                app(StockService::class)->change($item['product_id'], -$item['quantity'], 'Online order reservation', 'order', $order->id);
+            }
+            $stock = $priced['stock'];
+            ksort($stock);
+            foreach ($stock as $sku => $quantity) {
+                app(StockService::class)->change($sku, -$quantity, 'Online order reservation', 'order', $order->id);
             }
             Payment::create(['payment_number' => 'PAY-'.Str::uuid(), 'payable_type' => Order::class, 'payable_id' => $order->id, 'customer_id' => $customer->id, 'amount' => $order->total, 'method' => $data['payment_method'] ?? 'transfer', 'status' => 'pending', 'user_id' => auth()->id(), 'expires_at' => now()->addDay()]);
             AuditLog::log('order.created', $order, null, $order->toArray());

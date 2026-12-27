@@ -48,7 +48,7 @@ class OperationsController extends Controller
 
     public function refund(Request $request)
     {
-        $v = $request->validate(['source' => 'required|in:sale,order', 'source_id' => 'required|integer', 'reason' => 'required|string|max:255', 'request_key' => 'required|string|max:80', 'items' => 'required|array|min:1', 'items.*.product_id' => 'required|integer|distinct', 'items.*.quantity' => 'required|integer|min:1']);
+        $v = $request->validate(['source' => 'required|in:sale,order', 'source_id' => 'required|integer', 'reason' => 'required|string|max:255', 'request_key' => 'required|string|max:80', 'items' => 'required|array|min:1', 'items.*.product_id' => $request->input('source') === 'sale' ? 'required|integer|distinct' : 'required_without:items.*.order_item_id|integer|min:1', 'items.*.order_item_id' => 'nullable|integer|min:1', 'items.*.quantity' => 'required|integer|min:1']);
         $source = ($v['source'] === 'sale' ? Sale::class : Order::class)::findOrFail($v['source_id']);
         app(RefundService::class)->process($source, $v['items'], $v['reason'], $v['request_key']);
 

@@ -9,12 +9,13 @@ class OrderItem extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['product_name', 'order_id', 'product_id', 'quantity', 'unit_price', 'discount', 'subtotal'];
+    protected $fillable = ['product_name', 'order_id', 'product_id', 'quantity', 'unit_price', 'discount', 'subtotal', 'configuration'];
 
     protected $casts = [
         'unit_price' => 'decimal:2',
         'discount' => 'decimal:2',
         'subtotal' => 'decimal:2',
+        'configuration' => 'array',
     ];
 
     public function order()
