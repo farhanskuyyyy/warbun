@@ -53,7 +53,7 @@ Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, ha
 
 ### 27 Desember 2026 · Mode gelap di menu akun
 
-Storefront dan autentikasi menampilkan toggle Mode gelap bersama pilihan bahasa di menu ikon akun. Komponen `account-menu.blade.php`, `theme-toggle.blade.php`, CSS, dan regresi Playwright mencakup posisi baru serta status tema. [Hasil pemeriksaan](../../QA_REPORT.md#toggle-mode-gelap-di-menu-akun--27-desember-2026). Review berikutnya dapat membuka menu akun di HP pada server LAN. Safari dan HP fisik belum diuji.
+Commit implementasi teruji `3976c18`. Storefront dan autentikasi menampilkan toggle Mode gelap bersama pilihan bahasa di menu ikon akun. Komponen `account-menu.blade.php`, `theme-toggle.blade.php`, CSS, dan regresi Playwright mencakup posisi baru serta status tema. [Hasil pemeriksaan](../../QA_REPORT.md#toggle-mode-gelap-di-menu-akun--27-desember-2026). Review berikutnya dapat membuka menu akun di HP pada server LAN. Safari dan HP fisik belum diuji.
 
 ### 27 Desember 2026 · Ilustrasi warung dan navbar bersama
 
