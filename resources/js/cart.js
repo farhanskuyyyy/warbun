@@ -108,10 +108,11 @@ function updateShoppingControls() {
     });
 }
 
-document.querySelectorAll('[data-product]').forEach(button => {
-    button.addEventListener('click', () => add([{ product: JSON.parse(button.dataset.product), quantity: 1 }]));
+document.addEventListener('click', event => {
+    const button = event.target.closest('button[data-product]');
+    if (button && !button.disabled) add([{ product: JSON.parse(button.dataset.product), quantity: 1 }]);
 });
-window.WarbunCart = { read, write, add, currency, remaining, notify, checkoutKey, resetCheckoutKey };
+window.WarbunCart = { read, write, add, currency, remaining, notify, checkoutKey, resetCheckoutKey, quantityFor };
 updateShoppingControls();
 window.addEventListener('warbun:cartchange', updateShoppingControls);
 window.addEventListener('pageshow', updateShoppingControls);

@@ -142,6 +142,50 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         assert.equal(await page.locator('#field-email').getAttribute('aria-invalid'), 'true');
         results.push('40 guest renders at 320/390/834/1440px in light and dark, keyboard account/language controls, ID/EN and theme persistence, password visibility and login error');
 
+        await go('/shop');
+        await page.evaluate(() => { window.catalogDocument = true; });
+        const catalogSearch = page.locator('#product-search');
+        const catalogRequests = [];
+        const collectSearch = request => {
+            const url = new URL(request.url());
+            if (request.resourceType() === 'fetch' && url.pathname === '/shop' && url.searchParams.has('search')) {
+                catalogRequests.push(url.searchParams.get('search'));
+            }
+        };
+        page.on('request', collectSearch);
+        assert.equal(await page.locator('.catalog-filters button').count(), 0);
+        await catalogSearch.fill('In');
+        await page.waitForTimeout(100);
+        await catalogSearch.fill('Indomie');
+        await page.waitForURL('**/shop?search=Indomie');
+        await page.waitForFunction(() => document.querySelector('#catalog-content').getAttribute('aria-busy') === 'false');
+        assert.deepEqual(catalogRequests, ['Indomie']);
+        assert((await page.locator('.catalog-product h2').allTextContents()).every(name => name.includes('Indomie')));
+        page.off('request', collectSearch);
+
+        await page.locator('#category-filter').selectOption('makanan');
+        await page.waitForURL('**/shop?search=Indomie&category=makanan');
+        await page.waitForFunction(() => document.querySelector('#catalog-content').getAttribute('aria-busy') === 'false');
+        assert(await page.locator('.catalog-product').count());
+        await page.goBack();
+        assert.equal(await page.locator('#category-filter').inputValue(), '');
+        await page.locator('.catalog-results [data-catalog-clear]').click();
+        await page.waitForURL('**/shop');
+        const nextPage = page.locator('.catalog-pagination a[href*="page=2"]:visible').first();
+        await nextPage.click();
+        await page.waitForURL('**/shop?page=2');
+        await page.waitForFunction(() => document.querySelector('#catalog-content').getAttribute('aria-busy') === 'false');
+
+        const offline = '**/shop?search=zz-no-product-zz';
+        await page.route(offline, route => route.abort());
+        await catalogSearch.fill('zz-no-product-zz');
+        await page.locator('[data-catalog-error]').waitFor({ state: 'visible' });
+        await page.unroute(offline);
+        await page.locator('[data-catalog-retry]').click();
+        await page.locator('.catalog-empty').waitFor({ state: 'visible' });
+        assert(await page.evaluate(() => window.catalogDocument));
+        results.push('Catalog debounce, category, Back, pagination and retry update the same document');
+
         await go('/shop?search=Indomie');
         assert.equal(await page.evaluate(() => typeof crypto.randomUUID), 'undefined');
         const productCard = page.locator('.catalog-product').first();
@@ -154,7 +198,19 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
             await addToCart.click();
             assert((await page.locator('#cart-notice').textContent()).includes(`1 × ${product.name}`));
             assert.equal(await page.locator('[data-cart-count]').textContent(), '1');
-            assert.match(await productCard.locator('[data-product-quantity]').textContent(), /1 di keranjang/);
+            const stepper = productCard.locator('[data-catalog-quantity]');
+            const quantity = stepper.locator('input');
+            assert.equal(await quantity.inputValue(), '1');
+            assert(!(await addToCart.isVisible()));
+            await stepper.locator('[data-quantity-step="1"]').click();
+            assert.equal(await quantity.inputValue(), '2');
+            await quantity.fill('1');
+            await quantity.press('Enter');
+            assert.equal(await page.locator('[data-cart-count]').textContent(), '1');
+            await stepper.locator('[data-quantity-step="-1"]').click();
+            assert(await addToCart.isVisible());
+            assert.equal(await page.locator('[data-cart-count]').textContent(), '0');
+            await addToCart.click();
             assert.match(await page.locator('[data-dock-count]').textContent(), /^1/);
             await secondTab.waitForFunction(() => document.querySelector('[data-cart-count]').textContent === '1');
             await page.screenshot({ path: path.join(output, 'cart-add-toast.png') });
@@ -187,7 +243,9 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
                 localStorage.setItem('warbun_cart', JSON.stringify([{ ...product, quantity: product.stock }]));
                 window.dispatchEvent(new Event('warbun:cartchange'));
             }, product);
-            await addToCart.click();
+            assert(await stepper.locator('[data-quantity-step="1"]').isDisabled());
+            await quantity.fill(String(Number(product.stock) + 1));
+            await quantity.press('Enter');
             assert.match(await page.locator('#cart-notice').textContent(), /mencapai stok/);
             assert.equal(await page.locator('[data-cart-count]').textContent(), String(product.stock));
             await page.evaluate(() => {

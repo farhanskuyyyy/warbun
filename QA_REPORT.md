@@ -206,3 +206,17 @@ Penambahan dari katalog dan detail menampilkan toast berisi nama dan jumlah prod
 | Chromium HTTP melalui host QA lokal | PASS. Konteks HTTP non-secure terverifikasi, toast dan badge langsung berubah, kunci checkout bertahan lalu berubah setelah edit isi keranjang. Screenshot pada 320 px dikaji ulang setelah memperbaiki lebar dan susunan kontrol dialog. |
 | Server review di LAN | PASS, `/shop` HTTP 200 dari Mac |
 | Browser HP fisik atau Safari | NOT RUN |
+
+## Katalog interaktif dan kontrol jumlah · 27 Desember 2026
+
+Katalog menampilkan hasil awal dari Blade. Setelah itu browser mengambil data produk JSON dari rute `/shop` yang sama dan membangun ulang kartu melalui template Blade bersama. Search memakai debounce 350 ms dan membatalkan permintaan lama. Kategori, pagination, hapus filter, dan Back memakai URL yang dapat dibuka langsung tanpa reload saat berinteraksi. Data dan penyaringan tetap berasal dari server. Jika permintaan gagal, katalog menampilkan pesan dan aksi coba lagi.
+
+Kartu dengan barang di keranjang menampilkan tombol minus, input jumlah, dan tombol plus. Mengubah jumlah ke nol menampilkan tombol tambah kembali. Kuantitas tersinkron dengan badge dan ringkasan keranjang. Kontrol dibawa keluar dari area yang tertutup toast atau dock saat pengguna menambah barang di layar sempit.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `npm run build`, `vendor/bin/pint --test`, `node --check resources/js/catalog.js`, `git diff --check` | PASS |
+| `php vendor/bin/phpunit --no-progress` | PASS, 117 tes dan 962 assertion di SQLite in-memory |
+| `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` | PASS. Ketik cepat menghasilkan satu permintaan, kategori dan pagination bekerja tanpa mengganti dokumen, Back memulihkan filter, dan kegagalan jaringan bisa dicoba lagi. Kontrol jumlah, hapus pada nol, batas stok, badge antar-tab, picker dan checkout lulus. |
+| Uji Chrome HTTP setelah penyesuaian posisi kontrol | PASS. Stepper grid/list pada 320 px dan desktop dark diperiksa. Kontrol terlihat di atas toast, hasil lama diabaikan saat query berubah, dan Enter tetap mengirim form saat JavaScript dimatikan. |
+| Safari dan HP fisik | NOT RUN |

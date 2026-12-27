@@ -51,6 +51,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 27 Desember 2026 · Katalog interaktif
+
+Katalog menampilkan pencarian debounce 350 ms, kategori dan pagination tanpa reload, state kesalahan dan aksi coba lagi. Kartu menampilkan stepper untuk barang yang sudah masuk keranjang. Perubahan ada di `CustomerFrontController`, Blade `customer/shop` dan partial kartu, `catalog.js`, `cart.js`, CSS, terjemahan ID, serta regresi browser di `scripts/qa-final-revamp.cjs`. [Hasil verifikasi](../../QA_REPORT.md#katalog-interaktif-dan-kontrol-jumlah--27-desember-2026). Review dapat membuka `/shop` di server LAN. Safari dan HP fisik belum diuji.
+
 ### 27 Desember 2026 · Feedback keranjang storefront
 
 Commit implementasi teruji `7e3f48d`. Perbaikan di `resources/js/cart.js`, `store-overlays.js`, `checkout.js`, CSS, Blade storefront dan terjemahan ID. Toast, badge, jumlah per produk, penanganan batas stok, dialog HP, serta dukungan HTTP lokal diuji dengan Chrome dan fixture SQLite. [Hasil dan cakupan](../../QA_REPORT.md#feedback-dan-sinkronisasi-keranjang--27-desember-2026). Server LAN tetap aktif untuk review HP fisik. Safari dan HP fisik belum diuji.

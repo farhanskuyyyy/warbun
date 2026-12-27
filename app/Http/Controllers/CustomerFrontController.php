@@ -30,18 +30,47 @@ class CustomerFrontController extends Controller
     {
         $query = Product::with('category', 'unit')->where('is_active', true)->where('is_available_online', true);
 
-        if ($request->search) {
-            $query->where('name', 'like', "%{$request->search}%");
+        $search = $request->query('search');
+        $search = is_string($search) ? trim($search) : '';
+        $category = $request->query('category');
+        $category = is_string($category) ? $category : '';
+
+        if ($search !== '') {
+            $query->where('name', 'like', "%{$search}%");
         }
 
-        if ($request->category) {
-            $query->whereHas('category', fn ($q) => $q->where('slug', $request->category));
+        if ($category !== '') {
+            $query->whereHas('category', fn ($q) => $q->where('slug', $category));
         }
 
-        $products = $query->orderBy('name')->paginate(12);
+        $products = $query->orderBy('name')->orderBy('id')->paginate(12)->withQueryString()
+            ->through(fn (Product $product) => [
+                'id' => $product->id,
+                'name' => $product->name,
+                'price' => $product->selling_price,
+                'priceLabel' => Money::format($product->selling_price),
+                'stock' => $product->current_stock,
+                'stockLabel' => $product->current_stock > 0 ? __('Stock').': '.$product->current_stock : __('Out of stock'),
+                'unit' => $product->unit?->symbol,
+                'category' => $product->category?->name,
+                'image' => $product->image ? Storage::disk('public')->url($product->image) : null,
+                'url' => route('customer.product', $product),
+            ]);
+        $resultCount = trans_choice('Products found: :count', $products->total(), ['count' => $products->total()]);
+        $pagination = $products->links();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'products' => $products->items(),
+                'resultCount' => $resultCount,
+                'pagination' => $pagination->toHtml(),
+            ])->header('Vary', 'Accept');
+        }
+
         $categories = Category::where('is_active', true)->orderBy('name')->get();
 
-        return view('customer.shop', compact('products', 'categories'));
+        return response()->view('customer.shop', compact('products', 'categories', 'search', 'category', 'resultCount', 'pagination'))
+            ->header('Vary', 'Accept');
     }
 
     public function product(Request $request, Product $product)
