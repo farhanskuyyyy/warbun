@@ -1,6 +1,5 @@
 @include('components.theme-toggle')
-@guest<a class="store-login-link button-primary" href="{{ route('login') }}">{{ __('Login') }}</a>@endguest
-<details class="account-menu{{ auth()->guest() ? ' guest-account-menu' : '' }}">
+<details class="account-menu">
     <summary aria-label="{{ __('Account') }}" title="{{ __('Account') }}"><span class="account-avatar"><x-icon name="user" /></span><span>{{ __('Account') }}</span><x-icon name="chevron-down" class="disclosure-icon" /></summary>
     <div class="account-popover">
         @auth
@@ -11,9 +10,12 @@
             @if(auth()->user()->customer)<a href="{{ route('customer.addresses') }}"><x-icon name="truck" />{{ __('My addresses') }}</a>@endif
             <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit"><x-icon name="right-from-bracket" />{{ __('Logout') }}</button></form>
         @else
-            <a href="{{ route('login') }}"><x-icon name="right-to-bracket" />{{ __('Login') }}</a>
-            <a href="{{ route('register') }}"><x-icon name="user-plus" />{{ __('Register') }}</a>
+            <a href="{{ route('login') }}" @if(request()->routeIs('login')) aria-current="page" @endif><x-icon name="right-to-bracket" />{{ __('Login') }}</a>
+            <a href="{{ route('register') }}" @if(request()->routeIs('register')) aria-current="page" @endif><x-icon name="user-plus" />{{ __('Register') }}</a>
         @endauth
+        @if($storefront ?? false)
+            <a class="account-shop-link" href="{{ route('customer.shop') }}"><x-icon name="store" />{{ __('Shop') }}</a>
+        @endif
         <div class="language-settings">@include('components.locale-switcher')</div>
     </div>
 </details>

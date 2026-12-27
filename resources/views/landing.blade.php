@@ -34,11 +34,8 @@
             </div>
         </div>
         <div class="landing-hero-visual">
-            <div class="landing-icon-scene" aria-hidden="true">
-                <span class="landing-scene-icon landing-scene-store"><x-icon name="store" /></span>
-                <span class="landing-scene-icon landing-scene-bag"><x-icon name="bag-shopping" /></span>
-                <span class="landing-scene-icon landing-scene-box"><x-icon name="box" /></span>
-                <span class="landing-scene-icon landing-scene-truck"><x-icon name="truck" /></span>
+            <div class="landing-art">
+                <x-storefront-illustration />
             </div>
             <p class="landing-fulfillment"><x-icon name="truck" />{{ __('Pickup or delivery. Your choice.') }}</p>
         </div>

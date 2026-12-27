@@ -51,6 +51,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 27 Desember 2026 · Ilustrasi warung dan navbar bersama
+
+Landing memakai ilustrasi yang sama dengan autentikasi dan gerak masuk CSS yang mengikuti reduced motion. Navbar storefront dan autentikasi berasal dari `components/store-header.blade.php`. Login, daftar, profil dan keluar tersedia sesuai sesi lewat ikon akun. Perubahan lain ada di Blade landing, layout customer dan auth, komponen ilustrasi dan akun, CSS serta tes regresi browser. [Hasil verifikasi](../../QA_REPORT.md#ilustrasi-warung-dan-navbar-bersama--27-desember-2026). Landing dan login dapat ditinjau di server LAN pada HP fisik. Safari dan HP fisik belum diuji.
+
 ### 27 Desember 2026 · Navbar atas di HP
 
 Commit implementasi teruji `4620850`. Navbar atas toko menampilkan Masuk bagi pengunjung atau ikon akun bagi pelanggan yang sudah login pada lebar hingga 767 px. Perubahan di `resources/views/components/account-menu.blade.php`, `resources/css/app.css`, dan regresi `scripts/qa-final-revamp.cjs`. [Hasil verifikasi](../../QA_REPORT.md#navbar-atas-storefront-di-hp--27-desember-2026). Landing dapat ditinjau lewat server LAN dari HP. Safari dan HP fisik belum diuji.

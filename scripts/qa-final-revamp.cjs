@@ -32,13 +32,12 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         await page.locator('form[action$="/login"] button[type=submit]').click();
         await page.waitForURL(/dashboard|my-orders|profile/);
     };
-    const checkMobileNavbar = async signedIn => {
+    const checkMobileNavbar = async (signedIn, screen = 'store') => {
         for (const width of [320, 390]) {
             await page.setViewportSize({ width, height: 844 });
             const account = page.locator('.store-tools .account-menu');
-            const signIn = page.locator('.store-tools .store-login-link');
-            assert.equal(await account.isVisible(), signedIn);
-            assert.equal(await signIn.isVisible(), !signedIn);
+            assert(await account.isVisible());
+            assert.equal(await page.locator('.store-tools > a[href$="/login"]').count(), 0);
             const nav = page.locator('.store-nav');
             const controls = nav.locator('.store-tools > :visible');
             assert.equal(await controls.count(), 3);
@@ -48,7 +47,7 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
                 assert(bounds.width >= 44 && bounds.height >= 44, `Storefront tap target at ${width}px`);
                 assert(bounds.x + bounds.width <= width);
             }
-            await page.screenshot({ path: path.join(output, `mobile-nav-${width}-${signedIn ? 'customer' : 'guest'}.png`) });
+            await page.screenshot({ path: path.join(output, `mobile-nav-${width}-${signedIn ? 'customer' : 'guest'}-${screen}.png`) });
         }
     };
     try {
@@ -67,14 +66,17 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         }
         await page.setViewportSize({ width: 390, height: 844 });
         await go('/');
-        const storeIcon = page.locator('.landing-scene-store');
+        const storeIcon = page.locator('.landing-art > svg');
+        const canopy = storeIcon.locator('.storefront-canopy');
         assert(await storeIcon.isVisible());
         assert.equal(await storeIcon.evaluate(element => getComputedStyle(element).animationName), 'none');
+        assert.equal(await canopy.evaluate(element => getComputedStyle(element).animationName), 'none');
         await page.emulateMedia({ reducedMotion: 'no-preference' });
         await go('/');
         await storeIcon.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)));
-        assert.equal(await storeIcon.evaluate(element => getComputedStyle(element).animationName), 'landing-icon-arrive');
+        assert.equal(await storeIcon.evaluate(element => getComputedStyle(element).animationName), 'storefront-arrive');
         assert.equal(await storeIcon.evaluate(element => getComputedStyle(element).animationIterationCount), '1');
+        assert.equal(await canopy.evaluate(element => getComputedStyle(element).animationName), 'storefront-canopy-settle');
         await page.emulateMedia({ reducedMotion: 'reduce' });
         const search = page.getByRole('searchbox');
         await search.fill('Indomie');
@@ -104,11 +106,7 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         await page.keyboard.press('Escape');
         await page.waitForFunction(() => !history.state?.warbunOverlay);
         assert(await featured.evaluate(element => element === document.activeElement));
-        await page.evaluate(() => {
-            localStorage.removeItem('warbun_cart');
-            window.dispatchEvent(new Event('warbun:cartchange'));
-        });
-        results.push('Landing icon motion and reduced-motion preference, search, category navigation and keyboard product picker with two items added');
+        results.push('Landing storefront art motion and reduced-motion preference, search, category navigation and keyboard product picker with two items added');
         await go('/');
         await checkMobileNavbar(false);
         await page.setViewportSize({ width: 1024, height: 844 });
@@ -128,17 +126,25 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         await page.keyboard.press('Escape');
         assert(await accountTrigger.evaluate(element => element === document.activeElement));
         await page.setViewportSize({ width: 390, height: 844 });
-        await page.locator('.store-login-link').click();
+        await accountTrigger.click();
+        assert(await account.locator('a[href$="/register"]').isVisible());
+        assert(await account.locator('.account-shop-link').isVisible());
+        await account.locator('a[href$="/login"]').click();
         await page.waitForURL('**/login');
+        assert.equal(await page.locator('.store-nav [data-cart-count]').textContent(), '2');
+        assert.equal(await page.locator('.auth-story svg').getAttribute('viewBox'), '56 53 408 280');
+        await checkMobileNavbar(false, 'auth');
 
-        const language = page.locator('.auth-nav .locale-switcher');
+        const language = account.locator('.locale-switcher');
         const languageTrigger = language.locator('summary');
+        await accountTrigger.click();
         await languageTrigger.focus();
         await page.keyboard.press('Enter');
         await page.keyboard.press('Tab');
         await page.keyboard.press('Escape');
         assert(await languageTrigger.evaluate(element => element === document.activeElement && !element.parentElement.open));
         for (const locale of ['en', 'id']) {
+            if (!(await languageTrigger.isVisible())) await accountTrigger.click();
             await languageTrigger.click();
             await Promise.all([
                 page.waitForNavigation(),
@@ -146,7 +152,7 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
             ]);
             assert.equal(await page.locator('html').getAttribute('lang'), locale);
         }
-        const toggleTheme = page.locator('.auth-nav [data-theme-toggle]');
+        const toggleTheme = page.locator('.store-nav [data-theme-toggle]');
         await toggleTheme.click();
         await page.reload();
         assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
@@ -164,6 +170,10 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         assert.equal(await page.locator('#field-email').getAttribute('aria-invalid'), 'true');
         results.push('40 guest renders at 320/390/834/1440px in light and dark, keyboard account/language controls, ID/EN and theme persistence, password visibility and login error');
 
+        await page.evaluate(() => {
+            localStorage.removeItem('warbun_cart');
+            window.dispatchEvent(new Event('warbun:cartchange'));
+        });
         await go('/shop');
         await page.evaluate(() => { window.catalogDocument = true; });
         const catalogSearch = page.locator('#product-search');
@@ -397,11 +407,13 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         await page.keyboard.press('Enter');
         const customerMenu = page.locator('.store-tools .account-popover');
         assert(await customerMenu.locator('a[href$="/profile"]').isVisible());
+        assert(await customerMenu.locator('form[action$="/logout"] button').isVisible());
+        assert.equal(await customerMenu.locator('a[href$="/login"], a[href$="/register"]').count(), 0);
         const menuBounds = await customerMenu.boundingBox();
         assert(menuBounds.x >= 0 && menuBounds.x + menuBounds.width <= 390);
         await page.keyboard.press('Escape');
         assert(!(await customerMenu.isVisible()));
-        results.push('Mobile guest sees Sign in only, signed-in customer sees Account only, and all header controls fit at 320px and 390px');
+        results.push('Landing and auth use one mobile header with persistent cart count, guest sign-in/register in Account, and signed-in profile/logout');
         await go('/cart');
         await page.waitForFunction(() => !document.querySelector('#checkoutBtn').disabled);
         await page.locator('#checkoutBtn').click();

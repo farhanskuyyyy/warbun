@@ -230,3 +230,16 @@ Validasi browser menggunakan fixture SQLite terisolasi. Pemeriksaan mobile menca
 - PASS — `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs`. Kedua status sesi sesuai, tanpa overflow horizontal. Menu desktop tetap bisa dipakai dengan keyboard dan menu akun pelanggan di HP terbuka dalam viewport. Screenshot 320 px untuk kedua status ditinjau.
 - PASS — `npm run build`, `php vendor/bin/phpunit --no-progress` (117 tes, 962 assertion), `vendor/bin/pint --test`, `node --check scripts/qa-final-revamp.cjs`, dan `git diff --check`. Landing server LAN merespons HTTP 200 dari Mac.
 - NOT RUN — Safari dan HP fisik.
+
+## Ilustrasi warung dan navbar bersama · 27 Desember 2026
+
+Landing memakai SVG warung yang sama dengan halaman autentikasi. Gerak masuk ilustrasi dan kanopi diputar sekali melalui CSS dan mengikuti preferensi reduced motion. Storefront dan halaman autentikasi memakai satu header Blade dengan keranjang, tema dan menu akun. Pengunjung menemukan Masuk dan Daftar di menu akun. Pelanggan yang login menemukan Profil, Pesanan saya, Alamat dan Keluar. Menu juga menyediakan pilihan bahasa dan akses Toko pada HP. Tombol submit pada formulir login tetap tersedia.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `npm run build`, `vendor/bin/pint --test`, `node --check scripts/qa-final-revamp.cjs`, `git diff --check` | PASS |
+| `php vendor/bin/phpunit --no-progress` | PASS, 117 tes dan 962 assertion pada SQLite in-memory |
+| `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` | PASS. Animasi dan reduced motion, badge keranjang yang terbawa ke login, keyboard menu akun dan bahasa, pilihan ID/EN, serta alur katalog dan checkout lolos. |
+| Review header landing dan login | PASS di Chrome pada lebar 320, 390, 834 dan 1440 px dalam light/dark. Posisi kontrol header sama pada kedua halaman, menu berada dalam viewport, dan confirm-password sebagai pelanggan menampilkan Profil dan Keluar. Screenshot HP dan desktop ditinjau. |
+| Review server LAN | PASS, landing dan login masing-masing HTTP 200 dari Mac |
+| Safari dan HP fisik | NOT RUN |
