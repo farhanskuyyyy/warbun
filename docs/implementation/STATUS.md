@@ -53,7 +53,7 @@ Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, ha
 
 ### 27 Desember 2026 · Katalog interaktif
 
-Katalog menampilkan pencarian debounce 350 ms, kategori dan pagination tanpa reload, state kesalahan dan aksi coba lagi. Kartu menampilkan stepper untuk barang yang sudah masuk keranjang. Perubahan ada di `CustomerFrontController`, Blade `customer/shop` dan partial kartu, `catalog.js`, `cart.js`, CSS, terjemahan ID, serta regresi browser di `scripts/qa-final-revamp.cjs`. [Hasil verifikasi](../../QA_REPORT.md#katalog-interaktif-dan-kontrol-jumlah--27-desember-2026). Review dapat membuka `/shop` di server LAN. Safari dan HP fisik belum diuji.
+Commit implementasi teruji `44f957f`. Katalog menampilkan pencarian debounce 350 ms, kategori dan pagination tanpa reload, state kesalahan dan aksi coba lagi. Kartu menampilkan stepper untuk barang yang sudah masuk keranjang. Perubahan ada di `CustomerFrontController`, Blade `customer/shop` dan partial kartu, `catalog.js`, `cart.js`, CSS, terjemahan ID, serta regresi browser di `scripts/qa-final-revamp.cjs`. [Hasil verifikasi](../../QA_REPORT.md#katalog-interaktif-dan-kontrol-jumlah--27-desember-2026). Review dapat membuka `/shop` di server LAN. Safari dan HP fisik belum diuji.
 
 ### 27 Desember 2026 · Feedback keranjang storefront
 
