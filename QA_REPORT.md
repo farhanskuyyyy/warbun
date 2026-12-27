@@ -305,3 +305,16 @@ Commit `4bdc023`. CMS menyimpan grup opsi dengan ID stabil. Varian memilih SKU y
 | Safari dan HP fisik | NOT RUN. |
 
 Pada percobaan awal, browser menemukan payload quote mengacu pada variabel yang salah. Setelah payload memakai representasi yang sama dengan checkout, kedua rangkaian browser lulus. Pengujian MySQL memakai schema disposable pada server yang sama karena proses MySQL kedua gagal dimulai akibat library Homebrew yang hilang.
+
+## Validasi pembayaran POS · 28 Desember 2026
+
+Commit `41f69e9`. Panel POS sebelumnya mengizinkan pengiriman nominal Rp0 atau kurang dari total. Server memakai pesan yang sama untuk kekurangan pembayaran, total nol, dan syarat pembayaran utang. Dialog sekarang memperlihatkan total, sisa pembayaran, dan tombol **Isi sesuai total**. Total nol, pembayaran kurang, serta uang muka yang menyamai atau melebihi total diblokir dengan pesan sesuai kondisi.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `php vendor/bin/phpunit --no-progress` pada SQLite in-memory | PASS, 123 tes dan 1.065 assertion. Regresi POS memeriksa nominal kurang, pelanggan untuk utang, uang muka penuh, diskon yang menghabiskan total, dan pembayaran pas. Permintaan invalid mempertahankan stok serta jumlah pembayaran dan penjualan. |
+| `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` | PASS pada Chrome dengan fixture SQLite disposable. Mencakup nominal kurang, pengisian pas, pilihan utang tanpa pelanggan, pembayaran tunai, dan kembalian pada struk. |
+| Chrome 390 px, dark mode | PASS. Bantuan kekurangan terbaca, pengiriman diblokir saat nominal kurang, tombol pengisian pas bisa dipakai dengan keyboard, dan tombol bayar tetap terlihat. Penjualan valid dan kembalian diverifikasi pada database uji. |
+| `npm run build`, Pint, sintaks JavaScript, dan `git diff --check` | PASS. |
+| POS server LAN | PASS. Panel pembayaran terbaru terbuka di Chrome melalui HTTP LAN. Pengujian ini berhenti sebelum pengiriman transaksi. |
+| HP fisik dan transaksi toko aktual | NOT RUN. |

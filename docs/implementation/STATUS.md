@@ -24,11 +24,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Resume record
 
 - Branch / HEAD saat agent mulai: `feat/warbun-final-ui`, dibuat dari `7338c34`.
-- Last completed tasks: opsi produk dari CMS sampai laporan dan perbaikan POS HTTP LAN serta Etalase kosong.
-- Current task: DONE untuk cakupan storefront dan CMS. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
+- Last completed task: validasi pembayaran POS dan umpan balik nominal kurang, commit `41f69e9`.
+- Current task: DONE untuk validasi pembayaran POS. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
 - Working tree changes milik pengguna: inspect; saat handoff ada `.DS_Store` modified, jangan ikut commit.
 - Commands/tests actually run during implementation:117 SQLite tests/962 assertions PASS;41 MySQL financial/layout tests/189 assertions PASS at checkpoint; build/Pint PASS;324 owner render checks plus36 customer/48 guest checks PASS; trusted browser interactions and network retry PASS; MySQL final-item race and legacy migration fixture PASS.
-- Next safe action: buka Produk → Edit → Opsi produk untuk konfigurasi katalog nyata. Buat rak dan lokasi dari Etalase sesuai posisi fisik toko. Lingkungan lain memerlukan backup, migrasi aditif dan build.
+- Next safe action: muat ulang POS di server development untuk mengambil aset terbaru. Perbaikan pembayaran ini hanya memerlukan build aset di lingkungan lain.
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -56,6 +56,10 @@ Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, ha
 Perbaikan teruji `ccde5e8`. Render awal `/shop` menampilkan tautan pagination, dan Back/Forward cepat tetap memuat detail produk. File utama mencakup `CustomerFrontController.php`, Blade katalog, `store-overlays.js` dan regresi PHP/Playwright. [Bukti QA](../../QA_REPORT.md#pagination-katalog-dan-riwayat-panel-produk--27-desember-2026).
 
 Pekerjaan opsi produk dilanjutkan pada entri di bawah. Safari dan HP fisik belum diuji untuk perbaikan pagination.
+
+### 28 Desember 2026 · Validasi pembayaran POS
+
+Commit teruji `41f69e9`. Perubahan di `SaleService`, JavaScript POS, Blade dialog pembayaran, CSS, dan terjemahan ID. Server membedakan kekurangan pembayaran, syarat pelanggan kredit, uang muka penuh, dan total nol. POS menampilkan total serta kekurangan nominal sebelum kasir mengirim transaksi. PHPUnit 123/1.065, build, Pint, Chrome desktop dan mobile 390 px lulus. Dialog terbaru diperiksa di server LAN. Transaksi uji dijalankan di SQLite disposable. [Hasil QA](../../QA_REPORT.md#validasi-pembayaran-pos--28-desember-2026).
 
 ### 27 Desember 2026 · Opsi produk dan varian stok
 
