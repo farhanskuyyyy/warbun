@@ -53,7 +53,7 @@ Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, ha
 
 ### 27 Desember 2026 · Etalase landing
 
-Pencarian produk, pintasan kategori, foto hero dan etalase interaktif ditambahkan pada `resources/views/landing.blade.php` dan `resources/css/app.css`. Dua aset WebP berada di `public/images/`. Kasus regresi pencarian, kategori, pemilih jumlah dan fokus keyboard ada di `scripts/qa-final-revamp.cjs`. [Hasil verifikasi dan asal visual](../../QA_REPORT.md#etalase-landing-warbun--27-desember-2026). Review dapat dilanjutkan di landing server LAN yang aktif dari perangkat fisik. Safari dan HP fisik belum diuji.
+Commit implementasi teruji `5bb0f15`. Pencarian produk, pintasan kategori, foto hero dan etalase interaktif ditambahkan pada `resources/views/landing.blade.php` dan `resources/css/app.css`. Dua aset WebP berada di `public/images/`. Kasus regresi pencarian, kategori, pemilih jumlah dan fokus keyboard ada di `scripts/qa-final-revamp.cjs`. [Hasil verifikasi dan asal visual](../../QA_REPORT.md#etalase-landing-warbun--27-desember-2026). Review dapat dilanjutkan di landing server LAN yang aktif dari perangkat fisik. Safari dan HP fisik belum diuji.
 
 ### 27 Desember 2026 — penyegaran storefront dan login
 
