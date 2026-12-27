@@ -330,3 +330,12 @@ Commit `c0aa0df`. Saat cetak otomatis dipilih, POS membuka tab cetak dari aksi b
 | Riwayat POS di server LAN | PASS melalui Chrome 390 px. Cetak manual membuka tab terpisah dengan kertas 58 mm. Dialog cetak disimulasikan dan transaksi lama hanya dibaca. |
 | `npm run build`, Pint, pemeriksaan sintaks JavaScript, dan `git diff --check` | PASS. |
 | Printer fisik | NOT RUN. |
+
+## Tema pagination katalog · 28 Desember 2026
+
+Commit `a7a1262`. Pagination bawaan mengikuti preferensi gelap sistem. Pada Chrome dengan sistem gelap dan Warbun terang, latar tombol Next tercatat `rgb(31, 41, 55)`. Katalog sekarang memakai satu template Blade untuk render awal dan respons pencarian, dengan warna dari tema Warbun dan label sesuai bahasa. Layar sempit menampilkan halaman aktif serta kontrol sebelumnya dan berikutnya.
+
+- PASS — Chrome pada `http://localhost:8000/shop`, lebar 360 dan 1440 px, tema Warbun terang dan gelap dengan preferensi sistem yang berlawanan. Screenshot ditinjau. Pindah halaman lewat keyboard memperbarui konten tanpa reload dan memindahkan fokus ke status katalog. Tautan tetap bekerja saat JavaScript dimatikan.
+- PASS — `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` pada fixture SQLite disposable. Termasuk tema pagination, pencarian, pagination tanpa reload, katalog, checkout, dan POS.
+- PASS — `php vendor/bin/phpunit --no-progress` pada SQLite in-memory, 123 tes dan 1.070 assertion. `npm run build`, Pint, pemeriksaan sintaks skrip browser, dan `git diff --check` juga lulus.
+- NOT RUN — Safari dan HP fisik.

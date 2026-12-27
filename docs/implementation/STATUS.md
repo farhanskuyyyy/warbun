@@ -24,11 +24,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Resume record
 
 - Branch / HEAD saat agent mulai: `feat/warbun-final-ui`, dibuat dari `7338c34`.
-- Last completed task: cetak struk POS di tab baru, commit `c0aa0df`.
-- Current task: DONE untuk cetak struk POS di tab baru. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
+- Last completed task: pagination katalog mengikuti tema Warbun, commit `a7a1262`.
+- Current task: DONE untuk tema pagination katalog. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
 - Working tree changes milik pengguna: inspect; saat handoff ada `.DS_Store` modified, jangan ikut commit.
 - Commands/tests actually run during implementation:117 SQLite tests/962 assertions PASS;41 MySQL financial/layout tests/189 assertions PASS at checkpoint; build/Pint PASS;324 owner render checks plus36 customer/48 guest checks PASS; trusted browser interactions and network retry PASS; MySQL final-item race and legacy migration fixture PASS.
-- Next safe action: muat ulang POS di server development untuk mengambil aset terbaru. Perubahan cetak dan pembayaran memerlukan build aset di lingkungan lain.
+- Next safe action: muat ulang katalog di `http://localhost:8000/shop` untuk mengambil aset terbaru. Lingkungan lain memerlukan build aset.
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -56,6 +56,10 @@ Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, ha
 Perbaikan teruji `ccde5e8`. Render awal `/shop` menampilkan tautan pagination, dan Back/Forward cepat tetap memuat detail produk. File utama mencakup `CustomerFrontController.php`, Blade katalog, `store-overlays.js` dan regresi PHP/Playwright. [Bukti QA](../../QA_REPORT.md#pagination-katalog-dan-riwayat-panel-produk--27-desember-2026).
 
 Pekerjaan opsi produk dilanjutkan pada entri di bawah. Safari dan HP fisik belum diuji untuk perbaikan pagination.
+
+### 28 Desember 2026 · Tema pagination katalog
+
+Commit teruji `a7a1262`. Template pagination katalog dipakai oleh respons Blade dan filter AJAX, dengan warna dari tema Warbun dan label ID/EN. PHPUnit 123/1.070, build, Pint, serta regresi Chrome lulus. Uji pada server development mencakup lebar 360 dan 1440 px, tema berlawanan dengan preferensi sistem, kontrol keyboard, dan navigasi tanpa JavaScript. Safari dan HP fisik belum diuji. [Hasil QA](../../QA_REPORT.md#tema-pagination-katalog--28-desember-2026).
 
 ### 28 Desember 2026 · Cetak struk di tab baru
 
