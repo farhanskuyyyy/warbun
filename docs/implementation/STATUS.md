@@ -53,7 +53,7 @@ Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, ha
 
 ### 27 Desember 2026 · Feedback keranjang storefront
 
-Perbaikan di `resources/js/cart.js`, `store-overlays.js`, `checkout.js`, CSS, Blade storefront dan terjemahan ID. Toast, badge, jumlah per produk, penanganan batas stok, dialog HP, serta dukungan HTTP lokal diuji dengan Chrome dan fixture SQLite. [Hasil dan cakupan](../../QA_REPORT.md#feedback-dan-sinkronisasi-keranjang--27-desember-2026). Server LAN tetap aktif untuk review HP fisik. Safari dan HP fisik belum diuji.
+Commit implementasi teruji `7e3f48d`. Perbaikan di `resources/js/cart.js`, `store-overlays.js`, `checkout.js`, CSS, Blade storefront dan terjemahan ID. Toast, badge, jumlah per produk, penanganan batas stok, dialog HP, serta dukungan HTTP lokal diuji dengan Chrome dan fixture SQLite. [Hasil dan cakupan](../../QA_REPORT.md#feedback-dan-sinkronisasi-keranjang--27-desember-2026). Server LAN tetap aktif untuk review HP fisik. Safari dan HP fisik belum diuji.
 
 ### 27 Desember 2026 · Ikon dan animasi landing
 
