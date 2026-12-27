@@ -51,6 +51,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 27 Desember 2026 · Panel pemesanan produk
+
+Katalog memiliki deretan kategori, layout daftar default di HP, dan panel produk dinamis dengan jumlah, subtotal, serta konfirmasi kembali ke katalog. Tautan `/shop?product=ID#add-menu` dan riwayat browser dapat membuka ulang panel. Perubahan berada pada controller storefront, Blade katalog dan dialog, `catalog.js`, `store-overlays.js`, `cart.js`, CSS, lokalisasi, dan regresi browser. [Hasil verifikasi](../../QA_REPORT.md#katalog-dengan-panel-pemesanan-produk--27-desember-2026). Review dapat membuka katalog dari HP di jaringan LAN. Safari dan HP fisik belum diuji.
+
 ### 27 Desember 2026 · Mode gelap di menu akun
 
 Commit implementasi teruji `3976c18`. Storefront dan autentikasi menampilkan toggle Mode gelap bersama pilihan bahasa di menu ikon akun. Komponen `account-menu.blade.php`, `theme-toggle.blade.php`, CSS, dan regresi Playwright mencakup posisi baru serta status tema. [Hasil pemeriksaan](../../QA_REPORT.md#toggle-mode-gelap-di-menu-akun--27-desember-2026). Review berikutnya dapat membuka menu akun di HP pada server LAN. Safari dan HP fisik belum diuji.

@@ -252,3 +252,17 @@ Navbar storefront dan autentikasi menempatkan toggle Mode gelap satu grup dengan
 - PASS — Chrome pada 320 dan 1440 px. Screenshot light/dark ditinjau. Toggle dan pemilih bahasa terlihat dalam dropdown, dropdown tetap terbuka setelah klik, dan tema terbawa dari landing ke login.
 - NOT RUN — Safari dan HP fisik.
 - PASS — `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs`. Toggle bisa digunakan melalui keyboard sebelum login dan melalui menu pelanggan setelah login. Perubahan tema tersimpan setelah reload.
+
+## Katalog dengan panel pemesanan produk · 27 Desember 2026
+
+Pola navigasi kategori dan panel pemilihan produk diperiksa melalui referensi ESB di browser. Katalog Warbun memakai daftar sebagai tampilan awal di HP jika belum ada preferensi tersimpan, opsi grid, dan deretan kategori yang tetap dapat dijangkau saat digeser. Judul, foto atau placeholder, harga, stok, dan deskripsi panel berasal dari data produk Warbun. Pilihan jumlah memperbarui subtotal memakai nilai minor dari server. Konfirmasi menutup panel, menampilkan toast, dan memperbarui keranjang serta kontrol pada kartu.
+
+Panel dapat dibuka melalui `?product=ID#add-menu`. Filter katalog bertahan ketika panel dibuka, ditutup, dimuat ulang, atau dibuka lagi melalui Back dan Forward. Permintaan pencarian yang sedang menunggu diproses setelah panel selesai ditutup. Ruang lingkupnya adalah pemesanan barang Warbun dengan checkout ambil di toko atau kirim. Katalog saat ini memakai SKU stok yang sudah ada.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `npm run build`, `vendor/bin/pint --test`, `node --check scripts/qa-final-revamp.cjs`, `git diff --check` | PASS |
+| `php vendor/bin/phpunit --no-progress` | PASS, 117 tes dan 962 assertion pada SQLite in-memory |
+| Review Chrome dengan server QA | PASS, 320, 390, 834 dan 1440 px dalam dua tema. Panel dan aksi tambah terlihat, retry berfungsi setelah permintaan produk gagal, dan pencarian tertunda diterapkan setelah dialog ditutup. Screenshot katalog dan panel HP serta desktop ditinjau. |
+| Safari dan HP fisik | NOT RUN |
+| `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` | PASS setelah penyesuaian akhir. Link langsung dan reload membuka item yang benar, Back menutup dan Forward membuka lagi, panel memberi subtotal langsung, checkout berhasil pada fixture, dan tidak ada error JavaScript yang tidak tertangani. |

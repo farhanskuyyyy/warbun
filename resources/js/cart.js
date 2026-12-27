@@ -64,7 +64,7 @@ function remaining(product, items = read()) {
     return Math.max(0, stock - quantityFor(items, product.id));
 }
 
-function add(entries) {
+function add(entries, onAdded) {
     const items = read();
     let added = 0;
     let limited = false;
@@ -84,6 +84,7 @@ function add(entries) {
 
     if (added && !write(items)) return 0;
     if (added) {
+        onAdded?.();
         const message = entries.length === 1
             ? messages.addedProduct.replace(':count', added).replace(':product', () => entries[0].product.name)
             : messages.added.replace(':count', added);
@@ -109,7 +110,7 @@ function updateShoppingControls() {
 }
 
 document.addEventListener('click', event => {
-    const button = event.target.closest('button[data-product]');
+    const button = event.target.closest('button[data-product]:not([data-open-product])');
     if (button && !button.disabled) add([{ product: JSON.parse(button.dataset.product), quantity: 1 }]);
 });
 window.WarbunCart = { read, write, add, currency, remaining, notify, checkoutKey, resetCheckoutKey, quantityFor };

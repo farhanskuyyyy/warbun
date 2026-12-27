@@ -25,6 +25,12 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
     const errors = [], results = [];
     page.on('pageerror', e => errors.push(e.message));
     const go = async url => { await page.waitForFunction(()=>!(history.state?.warbunOverlay && !document.querySelector('#store-overlay')?.open)); const r = await page.goto(url); assert.equal(r.status(), 200, url); await page.waitForLoadState('networkidle'); };
+    const picker = page.locator('#store-overlay');
+    const confirmProduct = async () => {
+        await picker.locator('[data-add-selection]').click();
+        await picker.waitFor({ state: 'hidden' });
+        await page.waitForFunction(() => !history.state?.warbunOverlay && location.hash !== '#add-menu');
+    };
     const login = async email => {
         await context.clearCookies(); await go('/login');
         await page.locator('[name=email]').fill(email);
@@ -93,22 +99,23 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         const categoryUrl = await category.getAttribute('href');
         await category.click();
         await page.waitForURL(categoryUrl);
-        assert.equal(await page.locator('.catalog-filters select').inputValue(), new URL(categoryUrl).searchParams.get('category'));
+        assert.equal(await page.locator('#category-filter').inputValue(), new URL(categoryUrl).searchParams.get('category'));
         await go('/');
         const featured = page.locator('.landing-product').first();
         await featured.focus();
         await page.keyboard.press('Enter');
-        const landingPicker = page.locator('#store-overlay');
-        await landingPicker.locator('input[type=number]').waitFor({ state: 'visible' });
-        await landingPicker.locator('input[type=number]').fill('2');
-        await landingPicker.locator('footer button').click();
+        await picker.locator('.picker-quantity input').waitFor({ state: 'visible' });
+        const initialSubtotal = await picker.locator('[data-picker-total]').textContent();
+        await picker.locator('.picker-quantity').getByRole('button', { name: 'Tambah jumlah' }).click();
+        assert.equal(await picker.locator('.picker-quantity input').inputValue(), '2');
+        assert.notEqual(await picker.locator('[data-picker-total]').textContent(), initialSubtotal);
+        assert.equal(new URL(page.url()).hash, '#add-menu');
+        await confirmProduct();
         assert.equal(await page.locator('[data-cart-count]').textContent(), '2');
-        assert.match(await landingPicker.locator('[data-cart-dialog-notice]').textContent(), /2/);
+        assert.match(await page.locator('#cart-notice').textContent(), /2 ×/);
         assert.match(await featured.locator('[data-product-quantity]').textContent(), /2/);
-        await page.keyboard.press('Escape');
-        await page.waitForFunction(() => !history.state?.warbunOverlay);
         assert(await featured.evaluate(element => element === document.activeElement));
-        results.push('Landing storefront art motion and reduced-motion preference, search, category navigation and keyboard product picker with two items added');
+        results.push('Landing storefront motion, search, category navigation and keyboard product picker with live subtotal');
         await go('/');
         await checkMobileNavbar(false);
         await page.setViewportSize({ width: 1024, height: 844 });
@@ -204,10 +211,11 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         assert((await page.locator('.catalog-product h2').allTextContents()).every(name => name.includes('Indomie')));
         page.off('request', collectSearch);
 
-        await page.locator('#category-filter').selectOption('makanan');
+        await page.locator('[data-catalog-category-filter="makanan"]').click();
         await page.waitForURL('**/shop?search=Indomie&category=makanan');
         await page.waitForFunction(() => document.querySelector('#catalog-content').getAttribute('aria-busy') === 'false');
         assert(await page.locator('.catalog-product').count());
+        assert.equal(await page.locator('[data-catalog-category-filter="makanan"]').getAttribute('aria-current'), 'true');
         await page.goBack();
         assert.equal(await page.locator('#category-filter').inputValue(), '');
         await page.locator('.catalog-results [data-catalog-clear]').click();
@@ -237,6 +245,27 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         try {
             await secondTab.goto('/');
             await addToCart.click();
+            await picker.locator('.picker-quantity input').waitFor({ state: 'visible' });
+            const selectionUrl = new URL(page.url());
+            assert.equal(selectionUrl.searchParams.get('product'), String(product.id));
+            assert.equal(selectionUrl.searchParams.get('search'), 'Indomie');
+            assert.equal(selectionUrl.hash, '#add-menu');
+            assert.equal(await picker.locator('h2').textContent(), product.name);
+            await page.goBack();
+            await picker.waitFor({ state: 'hidden' });
+            assert.equal(new URL(page.url()).searchParams.get('product'), null);
+            await page.goForward();
+            await picker.locator('.picker-quantity input').waitFor({ state: 'visible' });
+            await secondTab.goto(selectionUrl.href);
+            await secondTab.locator('#store-overlay .picker-quantity input').waitFor({ state: 'visible' });
+            assert.equal(await secondTab.locator('#store-overlay h2').textContent(), product.name);
+            await secondTab.reload();
+            await secondTab.locator('#store-overlay .picker-quantity input').waitFor({ state: 'visible' });
+            assert.equal(await secondTab.locator('#store-overlay h2').textContent(), product.name);
+            await secondTab.locator('[data-store-close]').click();
+            await secondTab.waitForURL('**/shop?search=Indomie');
+            await page.screenshot({ path: path.join(output, 'add-menu-sheet.png') });
+            await confirmProduct();
             assert((await page.locator('#cart-notice').textContent()).includes(`1 × ${product.name}`));
             assert.equal(await page.locator('[data-cart-count]').textContent(), '1');
             const stepper = productCard.locator('[data-catalog-quantity]');
@@ -252,6 +281,7 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
             assert(await addToCart.isVisible());
             assert.equal(await page.locator('[data-cart-count]').textContent(), '0');
             await addToCart.click();
+            await confirmProduct();
             assert.match(await page.locator('[data-dock-count]').textContent(), /^1/);
             await secondTab.waitForFunction(() => document.querySelector('[data-cart-count]').textContent === '1');
             await page.screenshot({ path: path.join(output, 'cart-add-toast.png') });
@@ -293,7 +323,7 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
                 localStorage.removeItem('warbun_cart');
                 window.dispatchEvent(new Event('warbun:cartchange'));
             });
-            results.push('Cart add and stock-limit messages, product detail stay-in-place, live badges and cross-tab updates without randomUUID, keyboard quantity and removal');
+            results.push('Product picker deep-link, refreshable selection, Back/Forward, controls, cart badge, cross-tab updates, and stock cap');
         } finally {
             await secondTab.close();
         }
@@ -355,11 +385,9 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         await page.locator('.catalog-product-image').first().click();
         const overlay = page.locator('#store-overlay');
         await overlay.waitFor({ state: 'visible' });
-        await page.locator('#store-overlay footer button').click();
+        await confirmProduct();
         assert(await page.locator('[data-dock-count]').textContent());
-        await page.screenshot({path:path.join(output,'cart-sheet.png')});
-        await page.locator('[data-store-close]').click();
-        await page.waitForFunction(() => !history.state?.warbunOverlay);
+        await page.screenshot({path:path.join(output,'add-menu-confirmation.png')});
         const footerLink = page.locator('.store-footer a').last();
         await footerLink.focus();
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -442,8 +470,7 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         results.push('Customer checkout, saved receipt and CMS denial');
         await go('/shop');
         await page.locator('.catalog-product-image').first().click();
-        await page.locator('#store-overlay footer button').click();
-        await page.locator('[data-store-close]').click();
+        await confirmProduct();
         await go('/cart');
         await page.route('**/cart/quote', route=>route.abort());
         await page.reload(); await page.waitForLoadState('networkidle');

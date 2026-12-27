@@ -79,7 +79,17 @@ class CustomerFrontController extends Controller
         $product->load('category', 'brand', 'unit');
 
         if ($request->expectsJson()) {
-            return response()->json(['id' => $product->id, 'name' => $product->name, 'price' => $product->selling_price, 'stock' => $product->current_stock, 'unit' => $product->unit?->symbol, 'description' => $product->description, 'image' => $product->image ? Storage::disk('public')->url($product->image) : null]);
+            return response()->json([
+                'id' => $product->id,
+                'name' => $product->name,
+                'price' => $product->selling_price,
+                'priceMinor' => Money::cents($product->selling_price),
+                'stock' => $product->current_stock,
+                'unit' => $product->unit?->symbol,
+                'category' => $product->category?->name,
+                'description' => $product->description,
+                'image' => $product->image ? Storage::disk('public')->url($product->image) : null,
+            ]);
         }
 
         return view('customer.product', compact('product'));

@@ -8,16 +8,14 @@
         <label for="product-search">{{ __('Search products') }}</label>
         <input id="product-search" type="search" name="search" value="{{ $search }}" placeholder="{{ __('Search products') }}">
     </div>
-    <div class="field">
-        <label for="category-filter">{{ __('Category') }}</label>
-        <select id="category-filter" name="category">
-            <option value="">{{ __('All categories') }}</option>
-            @foreach($categories as $option)
-                <option value="{{ $option->slug }}" @selected($category === $option->slug)>{{ $option->name }}</option>
-            @endforeach
-        </select>
-    </div>
+    <input id="category-filter" type="hidden" name="category" value="{{ $category }}">
 </form>
+<nav class="catalog-categories" aria-label="{{ __('Shop by category') }}">
+    <a data-catalog-category-filter="" href="{{ route('customer.shop', $search === '' ? [] : ['search' => $search]) }}" @if($category === '') aria-current="true" @endif>{{ __('All categories') }}</a>
+    @foreach($categories as $option)
+        <a data-catalog-category-filter="{{ $option->slug }}" href="{{ route('customer.shop', ['category' => $option->slug] + ($search === '' ? [] : ['search' => $search])) }}" @if($category === $option->slug) aria-current="true" @endif>{{ $option->name }}</a>
+    @endforeach
+</nav>
 
 <div class="catalog-results">
     <div class="catalog-results-meta">

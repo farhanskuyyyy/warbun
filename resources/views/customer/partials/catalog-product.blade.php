@@ -13,7 +13,7 @@
         <p class="product-stock @if(isset($product) && $product['stock'] <= 0) text-red-500 @endif">{{ $product['stockLabel'] ?? '' }}</p>
     </div>
     <div class="catalog-product-action">
-        <button type="button" data-product="{{ json_encode($product ?? []) }}" class="button-primary" @disabled(isset($product) && $product['stock'] <= 0)>
+        <button type="button" data-open-product data-product="{{ json_encode($product ?? []) }}" class="button-primary" @disabled(isset($product) && $product['stock'] <= 0)>
             {{ !isset($product) || $product['stock'] > 0 ? __('Add to cart') : __('Out of stock') }}
         </button>
         <div class="quantity-controls catalog-quantity" data-catalog-quantity hidden>

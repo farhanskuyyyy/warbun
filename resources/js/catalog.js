@@ -3,6 +3,7 @@ const catalog = document.getElementById('shop-products');
 if (catalog) {
     const cart = window.WarbunCart;
     const form = document.querySelector('.catalog-filters');
+    const categoryRail = document.querySelector('.catalog-categories');
     const search = form.elements.search;
     const category = form.elements.category;
     const content = document.getElementById('catalog-content');
@@ -18,7 +19,16 @@ if (catalog) {
     const filterDelay = 350;
     let timer;
     let controller;
-    let requestedSearch = location.search;
+    let requestedSearch = filterUrl(location.href).search;
+    const narrowCatalog = matchMedia('(max-width: 767px)');
+    let viewPreference;
+
+    function filterUrl(value) {
+        const url = new URL(value);
+        url.searchParams.delete('product');
+        url.hash = '';
+        return url;
+    }
 
     function selectView(view) {
         const selected = view === 'list' ? 'list' : 'grid';
@@ -28,12 +38,16 @@ if (catalog) {
         });
     }
 
-    try { selectView(localStorage.getItem('warbun_catalog_view')); }
-    catch { selectView('grid'); }
+    try { viewPreference = localStorage.getItem('warbun_catalog_view'); }
+    catch { /* Use the screen size when browser storage is unavailable. */ }
+    const applyView = () => selectView(viewPreference || (narrowCatalog.matches ? 'list' : 'grid'));
+    applyView();
+    narrowCatalog.addEventListener('change', applyView);
     viewSwitch.addEventListener('click', event => {
         const button = event.target.closest('[data-catalog-view]');
         if (!button) return;
-        selectView(button.dataset.catalogView);
+        viewPreference = button.dataset.catalogView;
+        selectView(viewPreference);
         try { localStorage.setItem('warbun_catalog_view', catalog.dataset.view); }
         catch { /* The layout still works when browser storage is unavailable. */ }
     });
@@ -135,16 +149,18 @@ if (catalog) {
     }
 
     catalog.addEventListener('click', event => {
-        const control = event.target.closest('[data-quantity-step], button[data-product]');
+        const control = event.target.closest('[data-quantity-step]');
         if (!control || control.disabled) return;
 
         const card = control.closest('[data-catalog-card]');
-        if (control.hasAttribute('data-quantity-step')) {
-            const input = card.querySelector('[data-catalog-quantity] input');
-            if (input.validity.badInput) return;
-            changeQuantity(card, Number(input.value) + Number(control.dataset.quantityStep));
-        }
+        const input = card.querySelector('[data-catalog-quantity] input');
+        if (input.validity.badInput) return;
+        changeQuantity(card, Number(input.value) + Number(control.dataset.quantityStep));
         revealQuantity(card);
+    });
+    catalog.addEventListener('focusin', event => {
+        const stepper = event.target.closest('[data-catalog-quantity]');
+        if (stepper) revealQuantity(stepper.closest('[data-catalog-card]'));
     });
     catalog.addEventListener('change', event => {
         if (!event.target.matches('[data-catalog-quantity] input')) return;
@@ -172,7 +188,33 @@ if (catalog) {
         return url;
     }
 
-    async function load(url, { push = false, focusFrom } = {}) {
+    function updateCategories(url) {
+        const selected = url.searchParams.get('category') ?? '';
+        let active;
+        for (const link of categoryRail.querySelectorAll('[data-catalog-category-filter]')) {
+            const slug = link.dataset.catalogCategoryFilter;
+            const target = new URL(form.action);
+            const term = url.searchParams.get('search');
+            if (term) target.searchParams.set('search', term);
+            if (slug) target.searchParams.set('category', slug);
+            link.href = target;
+            if (slug === selected) {
+                active = link;
+                link.setAttribute('aria-current', 'true');
+            } else link.removeAttribute('aria-current');
+        }
+        if (active) {
+            const rail = categoryRail.getBoundingClientRect();
+            const chip = active.getBoundingClientRect();
+            if (chip.left < rail.left) categoryRail.scrollLeft += chip.left - rail.left - 4;
+            else if (chip.right > rail.right) categoryRail.scrollLeft += chip.right - rail.right + 4;
+        }
+    }
+
+    updateCategories(filterUrl(location.href));
+
+    async function load(value, { push = false, focusFrom } = {}) {
+        const url = filterUrl(value);
         clearTimeout(timer);
         controller?.abort();
         controller = new AbortController();
@@ -184,6 +226,7 @@ if (catalog) {
         error.hidden = true;
         errorMessage.textContent = '';
         status.textContent = messages.loading;
+        updateCategories(url);
         clear.hidden = !url.searchParams.has('search') && !url.searchParams.has('category');
         try {
             const response = await fetch(url, { headers: { Accept: 'application/json' }, signal });
@@ -215,12 +258,17 @@ if (catalog) {
         content.setAttribute('aria-busy', 'false');
         if (event.isComposing) return;
 
-        timer = setTimeout(() => load(urlFromForm(), { push: true }), filterDelay);
+        timer = setTimeout(function applySearch() {
+            if (document.querySelector('#store-overlay[open]') || history.state?.warbunOverlay) {
+                window.addEventListener('warbun:overlayclosed', applySearch, { once: true });
+                return;
+            }
+            load(urlFromForm(), { push: true });
+        }, filterDelay);
     }
 
     search.addEventListener('input', scheduleSearch);
     search.addEventListener('compositionend', scheduleSearch);
-    category.addEventListener('change', () => load(urlFromForm(), { push: true }));
     form.addEventListener('submit', event => {
         event.preventDefault();
         load(urlFromForm(), { push: true });
@@ -233,10 +281,15 @@ if (catalog) {
 
     document.addEventListener('click', event => {
         if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        const link = event.target.closest('.catalog-pagination a[href], a[data-catalog-clear]');
+        const link = event.target.closest('.catalog-pagination a[href], a[data-catalog-clear], a[data-catalog-category-filter]');
         if (!link) return;
 
         event.preventDefault();
+        if (link.hasAttribute('data-catalog-category-filter')) {
+            category.value = link.dataset.catalogCategoryFilter;
+            load(urlFromForm(), { push: true });
+            return;
+        }
         if (link.hasAttribute('data-catalog-clear')) {
             search.value = '';
             category.value = '';
@@ -245,8 +298,8 @@ if (catalog) {
     });
 
     window.addEventListener('popstate', () => {
-        if (location.search === requestedSearch) return;
-        const url = new URL(location.href);
+        const url = filterUrl(location.href);
+        if (url.search === requestedSearch) return;
         search.value = url.searchParams.get('search') ?? '';
         category.value = url.searchParams.get('category') ?? '';
         load(url);
