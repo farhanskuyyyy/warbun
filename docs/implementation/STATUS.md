@@ -24,11 +24,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Resume record
 
 - Branch / HEAD saat agent mulai: `feat/warbun-final-ui`, dibuat dari `7338c34`.
-- Last completed task: P11 software QA, fixes and handoff.
-- Current task: complete; no unfinished implementation phase.
+- Last completed tasks: opsi produk dari CMS sampai laporan dan perbaikan POS HTTP LAN serta Etalase kosong.
+- Current task: DONE untuk cakupan storefront dan CMS. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
 - Working tree changes milik pengguna: inspect; saat handoff ada `.DS_Store` modified, jangan ikut commit.
 - Commands/tests actually run during implementation:117 SQLite tests/962 assertions PASS;41 MySQL financial/layout tests/189 assertions PASS at checkpoint; build/Pint PASS;324 owner render checks plus36 customer/48 guest checks PASS; trusted browser interactions and network retry PASS; MySQL final-item race and legacy migration fixture PASS.
-- Next safe action: review FINAL-QA.md; local development migrations are already applied. Other environments require their own backup, additive migrations and build. Operational/provider/hardware validation and deployment remain separate; do not reset data.
+- Next safe action: buka Produk → Edit → Opsi produk untuk konfigurasi katalog nyata. Buat rak dan lokasi dari Etalase sesuai posisi fisik toko. Lingkungan lain memerlukan backup, migrasi aditif dan build.
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -55,7 +55,15 @@ Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, ha
 
 Perbaikan teruji `ccde5e8`. Render awal `/shop` menampilkan tautan pagination, dan Back/Forward cepat tetap memuat detail produk. File utama mencakup `CustomerFrontController.php`, Blade katalog, `store-overlays.js` dan regresi PHP/Playwright. [Bukti QA](../../QA_REPORT.md#pagination-katalog-dan-riwayat-panel-produk--27-desember-2026).
 
-[Tasklist opsi dan varian produk](08-PRODUCT-OPTIONS.md) berstatus TODO. Cakupannya mulai dari CMS, validasi pilihan dan harga/stok, panel pelanggan, monitoring/retur hingga laporan. Langkah implementasi pertama adalah menetapkan model opsi dan varian stok di tahap 1. Safari dan HP fisik belum diuji untuk perbaikan pagination.
+Pekerjaan opsi produk dilanjutkan pada entri di bawah. Safari dan HP fisik belum diuji untuk perbaikan pagination.
+
+### 27 Desember 2026 · Opsi produk dan varian stok
+
+Commit teruji `4bdc023`. Perubahan melewati editor Blade produk, layanan validasi dan penilaian harga, dialog, keranjang, checkout, snapshot baris order, monitor, retur, serta laporan. Migrasi MySQL aditif diterapkan pada database development setelah backup. PHPUnit 122/1.049, build, Pint, Chrome light/dark dengan alur lengkap, serta uji migrasi dan stok terakhir pada schema MySQL disposable lulus. Safari dan perangkat fisik belum diuji. Lihat [tasklist fitur](08-PRODUCT-OPTIONS.md) dan [hasil QA](../../QA_REPORT.md#opsi-produk-dari-cms-sampai-laporan--27-desember-2026).
+
+### 27 Desember 2026 · POS HTTP LAN dan Etalase kosong
+
+Commit teruji `d436752`. `pos.js` memakai pembuat ID permintaan yang bekerja di HTTP LAN. Tampilan Etalase tanpa rak membuka penataan produk secara otomatis. Data development berisi 52 produk yang dapat dijual dan belum memiliki rak atau lokasi produk. Tes browser POS dan regresi Etalase lulus. Periksa penempatan berdasarkan denah fisik toko. [Hasil QA](../../QA_REPORT.md#pos-melalui-http-lan-dan-etalase-kosong--27-desember-2026).
 
 ### 27 Desember 2026 · Panel pemesanan produk
 

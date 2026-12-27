@@ -278,3 +278,30 @@ Tes browser awal juga menemukan panel bisa berhenti di “Memuat produk” pada 
 - PASS — Chrome 360 × 800, dark mode dengan keranjang aktif. Previous/Next tampil sebagai kontrol navigasi. Halaman kedua bekerja saat JavaScript dimatikan dan berganti tanpa reload pada mode interaktif.
 - PASS — Playwright `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` setelah perbaikan, ditambah 12 siklus Back/Forward cepat yang membuka item yang benar. Screenshot pagination 360 px ditinjau.
 - NOT RUN — Safari dan HP fisik.
+
+## POS melalui HTTP LAN dan Etalase kosong · 27 Desember 2026
+
+Commit `d436752`. Pada HTTP LAN, browser tidak menyediakan `crypto.randomUUID()`, sehingga inisialisasi POS berhenti sebelum mengambil produk. POS sekarang memakai pembuat ID permintaan yang juga dipakai checkout storefront. Etalase tanpa rak membuka formulir rak pertama dan daftar produk tanpa lokasi saat halaman dimuat.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| Database development, pemeriksaan baca saja | PASS. Ada 53 produk, 52 aktif dengan stok, dan 0 rak. Action katalog POS mengembalikan 52 produk. |
+| `node scripts/qa-final-revamp.cjs` dengan `QA_INTERACTIONS_ONLY=1` | PASS pada Chrome dan SQLite disposable. Playwright menonaktifkan `crypto.randomUUID()` di POS. Katalog, dialog produk, transaksi kasir, kembalian, dan struk fixture lulus. Reload layout rak dan daftar isi rak juga lulus. |
+| `php vendor/bin/phpunit --no-progress` | PASS, termasuk formulir rak pertama, produk yang langsung terlihat, dan katalog POS tanpa rak. |
+| Login POS aktual dari HP fisik | NOT RUN. Server LAN aktif. Rak dan lokasi fisik perlu diisi berdasarkan penataan toko. |
+
+## Opsi produk dari CMS sampai laporan · 27 Desember 2026
+
+Commit `4bdc023`. CMS menyimpan grup opsi dengan ID stabil. Varian memilih SKU yang menentukan harga dasar dan stok. Checkout menilai pilihan, kuantitas, stok total per SKU, dan revisi opsi di server. Pesanan menyimpan pilihan dan catatan saat transaksi. Retur memilih baris pesanan, dan laporan mengambil nama dan tambahan harga dari snapshot.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `php vendor/bin/phpunit --no-progress` | PASS, 122 tes dan 1.049 assertion pada SQLite in-memory. Kasus opsi mencakup izin, harga server, kurangi stok per SKU, harga berubah, opsi dinonaktifkan, replay checkout, pembatalan, retur per baris, dan periode laporan retur. |
+| `node scripts/qa-product-options.cjs` | PASS pada Chrome dengan fixture SQLite disposable. Buat opsi dari CMS, panel HP 360 × 800 light/dark, pemilihan keyboard, edit keranjang, login dan checkout, pesanan ulang dengan opsi lama, monitoring, retur, dan laporan. Screenshot kedua tema ditinjau. |
+| `node scripts/qa-final-revamp.cjs` dengan `QA_INTERACTIONS_ONLY=1` | PASS untuk regresi storefront, akun, pagination, Back/Forward, keranjang, checkout, pemulihan error quote, POS, tata letak rak, dan monitor mobile. |
+| `php scripts/qa-product-options-mysql.php setup/worker/verify` | PASS pada schema MySQL disposable. Rollback dan pemasangan ulang mempertahankan transaksi lama. Dua checkout berebut SKU varian terakhir menghasilkan satu pesanan, satu permintaan pembayaran, satu pergerakan stok, dan stok akhir nol. Replay mengembalikan pesanan yang sama. |
+| `npm run build`, `vendor/bin/pint --test`, `node --check` untuk skrip browser, `git diff --check` | PASS. |
+| Database development LAN | PASS. Backup dibuat sebelum migrasi aditif. Migrasi opsi diterapkan dan jumlah produk serta rak diperiksa ulang. `/shop` mengembalikan HTTP 200 pada alamat LAN. |
+| Safari dan HP fisik | NOT RUN. |
+
+Pada percobaan awal, browser menemukan payload quote mengacu pada variabel yang salah. Setelah payload memakai representasi yang sama dengan checkout, kedua rangkaian browser lulus. Pengujian MySQL memakai schema disposable pada server yang sama karena proses MySQL kedua gagal dimulai akibat library Homebrew yang hilang.
