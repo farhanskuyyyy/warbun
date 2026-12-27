@@ -266,3 +266,15 @@ Panel dapat dibuka melalui `?product=ID#add-menu`. Filter katalog bertahan ketik
 | Review Chrome dengan server QA | PASS, 320, 390, 834 dan 1440 px dalam dua tema. Panel dan aksi tambah terlihat, retry berfungsi setelah permintaan produk gagal, dan pencarian tertunda diterapkan setelah dialog ditutup. Screenshot katalog dan panel HP serta desktop ditinjau. |
 | Safari dan HP fisik | NOT RUN |
 | `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` | PASS setelah penyesuaian akhir. Link langsung dan reload membuka item yang benar, Back menutup dan Forward membuka lagi, panel memberi subtotal langsung, checkout berhasil pada fixture, dan tidak ada error JavaScript yang tidak tertangani. |
+
+## Pagination katalog dan riwayat panel produk · 27 Desember 2026
+
+Render awal `/shop` sekarang membuat tautan pagination langsung di Blade. Sebelumnya, Laravel merender objek view pagination menjadi string sebelum Blade menerima nilainya, sehingga HTML tampil sebagai teks. Respons filter AJAX tetap mengirim markup tautan yang dirender Laravel.
+
+Tes browser awal juga menemukan panel bisa berhenti di “Memuat produk” pada urutan Back lalu Forward yang cepat. Event penutupan lama kini diabaikan bila panel sudah terbuka lagi, sehingga permintaan detail baru tetap berjalan.
+
+- PASS — `php vendor/bin/phpunit --no-progress` pada SQLite in-memory, 118 tes dan 970 assertion, termasuk regresi markup pagination awal dan JSON.
+- PASS — `npm run build`, `vendor/bin/pint --test`, `node --check scripts/qa-final-revamp.cjs`, `node --check resources/js/store-overlays.js`, dan `git diff --check`.
+- PASS — Chrome 360 × 800, dark mode dengan keranjang aktif. Previous/Next tampil sebagai kontrol navigasi. Halaman kedua bekerja saat JavaScript dimatikan dan berganti tanpa reload pada mode interaktif.
+- PASS — Playwright `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` setelah perbaikan, ditambah 12 siklus Back/Forward cepat yang membuka item yang benar. Screenshot pagination 360 px ditinjau.
+- NOT RUN — Safari dan HP fisik.

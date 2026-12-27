@@ -57,19 +57,18 @@ class CustomerFrontController extends Controller
                 'url' => route('customer.product', $product),
             ]);
         $resultCount = trans_choice('Products found: :count', $products->total(), ['count' => $products->total()]);
-        $pagination = $products->links();
 
         if ($request->expectsJson()) {
             return response()->json([
                 'products' => $products->items(),
                 'resultCount' => $resultCount,
-                'pagination' => $pagination->toHtml(),
+                'pagination' => $products->links()->toHtml(),
             ])->header('Vary', 'Accept');
         }
 
         $categories = Category::where('is_active', true)->orderBy('name')->get();
 
-        return response()->view('customer.shop', compact('products', 'categories', 'search', 'category', 'resultCount', 'pagination'))
+        return response()->view('customer.shop', compact('products', 'categories', 'search', 'category', 'resultCount'))
             ->header('Vary', 'Accept');
     }
 

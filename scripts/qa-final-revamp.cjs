@@ -191,6 +191,8 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
             window.dispatchEvent(new Event('warbun:cartchange'));
         });
         await go('/shop');
+        assert(await page.locator('.catalog-pagination nav a[href*="page=2"]:visible').first().isVisible());
+        assert(!(await page.locator('.catalog-pagination').textContent()).includes('<nav'));
         await page.evaluate(() => { window.catalogDocument = true; });
         const catalogSearch = page.locator('#product-search');
         const catalogRequests = [];

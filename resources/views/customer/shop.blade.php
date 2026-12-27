@@ -42,7 +42,7 @@
         <p>{{ __('Try a different name or choose another category.') }}</p>
         <a class="button-primary" data-catalog-clear href="{{ route('customer.shop') }}">{{ __('View all products') }}</a>
     </div>
-    <div class="catalog-pagination">{{ $pagination }}</div>
+    <div class="catalog-pagination">{{ $products->links() }}</div>
 </div>
 <template id="catalog-product-template">@include('customer.partials.catalog-product', ['product' => null])</template>
 <script id="catalog-messages" type="application/json">{!! json_encode([

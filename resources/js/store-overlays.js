@@ -288,6 +288,11 @@ if (configNode) {
     });
     dialog.querySelector('[data-store-close]').onclick = () => dialog.close();
     dialog.addEventListener('close', () => {
+        // Back and Forward can reopen the picker before the previous close event fires.
+        if (dialog.open) {
+            closingFromHistory = false;
+            return;
+        }
         mode = '';
         delete dialog.dataset.mode;
         activeProduct = null;

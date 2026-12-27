@@ -12,6 +12,22 @@ class ShoppingFlowTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_catalog_renders_pagination_links_on_the_initial_page_and_filter_requests(): void
+    {
+        $this->seed(WarungCatalogSeeder::class);
+        $url = route('customer.shop');
+
+        $this->get($url)
+            ->assertOk()
+            ->assertSee('<nav role="navigation"', false)
+            ->assertSee('page=2', false)
+            ->assertDontSee('&lt;nav role=', false);
+
+        $results = $this->getJson($url)->assertOk()->assertJsonCount(12, 'products');
+        $this->assertStringContainsString('<nav role="navigation"', $results->json('pagination'));
+        $this->assertStringContainsString('page=2', $results->json('pagination'));
+    }
+
     public function test_quote_uses_current_prices_and_shipping_without_reserving_stock(): void
     {
         $this->seed(WarungCatalogSeeder::class);
