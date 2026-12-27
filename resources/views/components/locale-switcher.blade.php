@@ -1,6 +1,16 @@
-<form action="{{ route('locale.update') }}" method="POST" class="locale-switcher">
-    @csrf
-    <label for="locale" title="{{ __('Language') }}"><x-icon name="language" /><span class="sr-only">{{ __('Language') }}</span></label>
-    <select id="locale" name="locale"><option value="id" @selected(app()->getLocale()==='id')>Indonesia</option><option value="en" @selected(app()->getLocale()==='en')>English</option></select>
-    <button type="submit" class="icon-button" aria-label="{{ __('Apply language') }}" title="{{ __('Apply language') }}"><x-icon name="check" /></button>
-</form>
+<details class="locale-switcher">
+    <summary>
+        <x-icon name="language" />
+        <span class="sr-only">{{ __('Language') }}:</span>
+        <span>{{ app()->getLocale() === 'id' ? 'ID' : 'EN' }}</span>
+        <x-icon name="chevron-down" class="locale-chevron" />
+    </summary>
+    <form action="{{ route('locale.update') }}" method="POST" class="locale-options">
+        @csrf
+        @foreach (['id' => 'Bahasa Indonesia', 'en' => 'English'] as $locale => $label)
+            <button type="submit" name="locale" value="{{ $locale }}" lang="{{ $locale }}" @if(app()->getLocale() === $locale) aria-current="true" @endif>
+                {{ $label }}
+            </button>
+        @endforeach
+    </form>
+</details>

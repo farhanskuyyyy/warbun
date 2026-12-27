@@ -1,5 +1,4 @@
 <x-auth-layout :title="__('Login')">
-    <p class="eyebrow">{{ __('Your Warbun account') }}</p>
     <h1>{{ __('Welcome back') }}</h1>
     <p class="auth-form-description">{{ session('url.intended') ? __('Sign in to continue your shopping. Your cart is saved in this browser.') : __('Sign in to see your orders or manage the store.') }}</p>
     <form method="POST" action="{{ route('login') }}" class="auth-form">

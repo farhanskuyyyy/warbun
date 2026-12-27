@@ -28,6 +28,72 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         await page.waitForURL(/dashboard|my-orders|profile/);
     };
     try {
+        await go('/');
+        for (const width of [320, 390, 834, 1440]) {
+            await page.setViewportSize({ width, height: 960 });
+            for (const theme of ['light', 'dark']) {
+                await page.evaluate(t => localStorage.setItem('warbun_theme', t), theme);
+                for (const [url, screen] of [['/', 'landing'], ['/login', 'login'], ['/register', 'register'], ['/forgot-password', 'forgot-password'], ['/shop', 'shop']]) {
+                    await go(url);
+                    assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+                    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${url} ${width} ${theme}`);
+                    await page.screenshot({ path: path.join(output, `guest-${width}-${theme}-${screen}.png`), animations: 'disabled' });
+                }
+            }
+        }
+        await page.setViewportSize({ width: 390, height: 844 });
+        await go('/');
+        const account = page.locator('.store-tools .account-menu');
+        const accountTrigger = account.locator(':scope > summary');
+        await accountTrigger.focus();
+        await page.keyboard.press('Enter');
+        const accountLanguage = account.locator('.locale-switcher');
+        const accountLanguageTrigger = accountLanguage.locator('summary');
+        await accountLanguageTrigger.focus();
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Escape');
+        assert(await account.evaluate(element => element.open));
+        assert(await accountLanguage.evaluate(element => !element.open));
+        assert(await accountLanguageTrigger.evaluate(element => element === document.activeElement));
+        await page.keyboard.press('Escape');
+        assert(await accountTrigger.evaluate(element => element === document.activeElement));
+        await page.locator('.store-login-link').click();
+        await page.waitForURL('**/login');
+
+        const language = page.locator('.auth-nav .locale-switcher');
+        const languageTrigger = language.locator('summary');
+        await languageTrigger.focus();
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Escape');
+        assert(await languageTrigger.evaluate(element => element === document.activeElement && !element.parentElement.open));
+        for (const locale of ['en', 'id']) {
+            await languageTrigger.click();
+            await Promise.all([
+                page.waitForNavigation(),
+                language.locator(`button[value="${locale}"]`).click(),
+            ]);
+            assert.equal(await page.locator('html').getAttribute('lang'), locale);
+        }
+        const toggleTheme = page.locator('.auth-nav [data-theme-toggle]');
+        await toggleTheme.click();
+        await page.reload();
+        assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+        assert.equal(await page.locator('html').getAttribute('lang'), 'id');
+        const passwordField = page.locator('input[name=password]');
+        const passwordToggle = page.locator('[data-password-toggle]');
+        await passwordField.fill('invalid-qa-password');
+        await passwordToggle.click();
+        assert.equal(await passwordField.getAttribute('type'), 'text');
+        await passwordToggle.click();
+        assert.equal(await passwordField.getAttribute('type'), 'password');
+        await page.locator('[name=email]').fill('missing@warbun.local');
+        await page.locator('.auth-submit').click();
+        await page.locator('#error-email').waitFor({ state: 'visible' });
+        assert.equal(await page.locator('#field-email').getAttribute('aria-invalid'), 'true');
+        results.push('40 guest renders at 320/390/834/1440px in light and dark, keyboard account/language controls, ID/EN and theme persistence, password visibility and login error');
+
         await login('owner@warbun.local');
         for (const width of (process.env.QA_INTERACTIONS_ONLY ? [] : [390, 834, 1440])) {
             await page.setViewportSize({ width, height: 1000 });
@@ -89,6 +155,7 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         assert(await page.locator('[data-dock-count]').textContent());
         await page.screenshot({path:path.join(output,'cart-sheet.png')});
         await page.locator('[data-store-close]').click();
+        await page.waitForFunction(() => !history.state?.warbunOverlay);
         const footerLink = page.locator('.store-footer a').last();
         await footerLink.focus();
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

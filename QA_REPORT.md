@@ -145,3 +145,19 @@ Added QRIS 0.7% and e-wallet Rp2.000 example fee information per payment type/ch
 ## Figcraft CMS workspace · 1 November 2026
 
 Revamped the CMS layout in the same native file, with desktop expanded/compact sidebar, tablet drawer/table scroll, mobile product cards, and light/dark variants. Included all 23 source navigation entries plus five report subpages and the Debt Dashboard (29 destinations), with profile in the account menu. Representative product forms, validation, detail/archive/filter/account overlays and reusable control states accompany the shell; other page contents are out of scope. Rendered/exported 45 targets, reviewed the eight main layouts and overlay/component patterns, and corrected icon alignment, pagination wrapping, select/upload affordances, input contrast and semantic feedback. Final text-bounds and native destination checks found no accidental overflow or invalid targets. [Menu inventory, frame IDs, preview files and prototype limitations](design/figcraft/soft-neobrutalism/cms/README.md). Local port 8000 was unavailable, so navigation coverage was checked against source rather than authenticated runtime. No Laravel/database implementation changes; actual forms, CRUD/search/filter and accessibility runtime QA remain pending.
+
+## Revisi storefront dan login · 27 Desember 2026
+
+Navbar storefront mengelompokkan Toko dan Pesanan saya dengan penanda halaman aktif. Landing menggunakan gutter konsisten, judul dua bagian dan grid kategori. Auth memakai panel berilustrasi di desktop dan tablet, dengan form langsung terlihat di HP. Pemilih bahasa menampilkan ID atau EN dan menerapkan pilihan lewat POST dengan CSRF. Aksen rose untuk aksi utama dan mint untuk navigasi memperjelas hierarki di atas permukaan gelap bernuansa plum. Palet katalog mengurangi kontras berlebihan pada pengganti gambar produk.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `npm run build` | PASS, 241 modul |
+| `php vendor/bin/phpunit --no-progress` | PASS, 117 tes dan 962 assertion pada SQLite in-memory |
+| `vendor/bin/pint --test`, `node --check scripts/qa-final-revamp.cjs`, `git diff --check` | PASS |
+| Contrast sampel | PASS, teks utama dark 16,22:1, teks sekunder dark 9,30:1, tombol utama dark 7,84:1, batas input dark 3,74:1, tombol utama light 9,05:1 |
+| `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` | PASS, 40 render guest dalam dua tema pada 320, 390, 834 dan 1440 px. Keyboard dan fokus menu, pergantian ID/EN, tema setelah reload, visibilitas kata sandi, kredensial salah, keranjang, checkout dan POS lulus. Tidak ada error JavaScript tak tertangani. |
+| Server review di LAN | PASS, halaman depan dan login memberi HTTP 200 saat diakses dari Mac |
+| Browser HP fisik atau Safari | NOT RUN |
+
+Overflow awal di 320 px diperbaiki dengan kontrol keranjang dan wordmark yang lebih ringkas. Sampel screenshot ditinjau dalam dua tema pada desktop, tablet dan mobile. Tes footer menunggu history overlay selesai dipulihkan sebelum memeriksa jarak dari cart dock. Pengujian transaksi browser hanya menggunakan fixture SQLite di direktori sementara. Audit diterapkan pada Blade, CSS dan JS dengan ilustrasi Warbun yang sudah ada. Dokumen desain native tidak diedit.

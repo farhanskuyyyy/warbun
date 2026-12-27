@@ -51,6 +51,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 27 Desember 2026 — penyegaran storefront dan login
+
+Selesai di atas `25b1044` pada `main`. Perubahan meliputi palet storefront/auth, navbar dan landing, layout auth, ilustrasi bersama, pemilih bahasa dan pemeriksaan Playwright. File terkait berada di `resources/css/app.css`, `resources/js/app.js`, Blade landing/customer/auth, `lang/id.json` dan `scripts/qa-final-revamp.cjs`. [Temuan dan verifikasi](../../QA_REPORT.md#revisi-storefront-dan-login--27-desember-2026). Review berikutnya dapat membuka `/`, `/shop` dan `/login` dari HP yang tersambung ke jaringan lokal Mac. Safari dan HP fisik belum diverifikasi.
+
 ### 26 Desember 2026 — audit UI storefront dan admin
 
 Audit pada `main`, basis `528af9d`. Perbaikan katalog, landing, shell customer/CMS, filter dan aksi produk admin, serta regresi Playwright ada di Blade, `resources/css/app.css`, `resources/js/app.js`, `lang/id.json`, dan `scripts/qa-final-revamp.cjs`. Build, Pint, PHPUnit 117/962 dan tes interaksi browser lulus pada SQLite terisolasi. [Cakupan, temuan dan hasil audit](../../QA_REPORT.md#audit-ui-storefront-dan-admin--26-desember-2026). Langkah berikut yang aman untuk review adalah membuka `/shop` dan `/products` di server development dengan hasil build terbaru. Browser fisik dan route di luar matriks terarah belum diuji ulang. Perubahan pengguna pada `.DS_Store` tetap di luar pekerjaan audit.

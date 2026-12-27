@@ -9,16 +9,20 @@
 <body class="auth-shell">
     <a class="skip-link" href="#main">{{ __('Skip to content') }}</a>
     <header class="auth-header">
-        <a class="brand" href="{{ route('landing') }}">warbun<span>{{ __('Your everyday essentials') }}</span></a>
-        <div class="auth-header-tools">@include('components.theme-toggle')<a href="{{ route('customer.shop') }}">{{ __('Browse products') }}</a><div class="auth-language">@include('components.locale-switcher')</div></div>
+        <nav class="auth-nav" aria-label="{{ __('Main navigation') }}">
+            <a class="brand" href="{{ route('landing') }}">warbun</a>
+            <div class="auth-header-tools">
+                <a href="{{ route('customer.shop') }}" class="auth-shop-link" aria-label="{{ __('Browse products') }}" title="{{ __('Browse products') }}"><x-icon name="store" /><span>{{ __('Browse products') }}</span></a>
+                @include('components.locale-switcher')
+                @include('components.theme-toggle')
+            </div>
+        </nav>
     </header>
-    <main id="main" class="auth-main">
+    <main id="main" class="auth-main" tabindex="-1">
         <section class="auth-story" aria-label="{{ __('Warbun') }}">
-            <p class="eyebrow">{{ __('Your everyday essentials') }}</p>
             <h2>{{ __('Everyday shopping, a little easier.') }}</h2>
-            <p class="auth-story-description">{{ __('A familiar shop, now within reach. Choose your essentials and collect them at the store or have them delivered.') }}</p>
-            <div class="auth-store-note"><span class="status-dot" aria-hidden="true"></span>{{ __('Pickup or delivery. Your choice.') }}</div>
-            <a class="auth-story-link" href="{{ route('customer.shop') }}">{{ __('Browse products') }} <span aria-hidden="true">↗</span></a>
+            <p class="auth-story-description">{{ __('Pickup or delivery. Your choice.') }}</p>
+            <x-storefront-illustration />
         </section>
         <section class="auth-form-section" aria-label="{{ $title }}">
             <div class="auth-form-container">
@@ -28,5 +32,5 @@
             </div>
         </section>
     </main>
-    <footer class="auth-footer"><span>© {{ date('Y') }} Warbun</span><span>{{ __('Pickup or delivery. Your choice.') }}</span></footer>
+    <footer class="auth-footer"><span>© {{ date('Y') }} Warbun</span></footer>
 </body></html>

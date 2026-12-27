@@ -49,16 +49,20 @@ drawer?.addEventListener('click', event => {
 desktopWorkspace.addEventListener('change', event => {
     if (event.matches && drawer?.open) drawer.close();
 });
+const openHeaderMenus = '.account-menu[open], .locale-switcher[open]';
 document.addEventListener('click', event => {
-    document.querySelectorAll('.account-menu[open]').forEach(menu => {
+    document.querySelectorAll(openHeaderMenus).forEach(menu => {
         if (!menu.contains(event.target)) menu.open = false;
     });
 });
 document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') document.querySelectorAll('.account-menu[open]').forEach(menu => {
+    if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+
+    const menu = event.target.closest(openHeaderMenus) ?? document.querySelector(openHeaderMenus);
+    if (menu) {
         menu.open = false;
         menu.querySelector('summary').focus();
-    });
+    }
 });
 function updateWarbunCartCount() {
     let count = 0;
