@@ -16,6 +16,11 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
     if(process.env.QA_BROWSER_EXECUTABLE)launch.executablePath=process.env.QA_BROWSER_EXECUTABLE;else if(engine==='chromium')launch.channel='chrome';
     const browser = await playwright[engine].launch(launch);
     const context = await browser.newContext({ baseURL: base, reducedMotion: 'reduce' });
+    await context.addInitScript(() => {
+        if (/^\/(?:$|shop(?:\/|$)|cart$)/.test(location.pathname)) {
+            Object.defineProperty(window.crypto, 'randomUUID', { value: undefined });
+        }
+    });
     const page = await context.newPage();
     const errors = [], results = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -75,6 +80,8 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         await landingPicker.locator('input[type=number]').fill('2');
         await landingPicker.locator('footer button').click();
         assert.equal(await page.locator('[data-cart-count]').textContent(), '2');
+        assert.match(await landingPicker.locator('[data-cart-dialog-notice]').textContent(), /2/);
+        assert.match(await featured.locator('[data-product-quantity]').textContent(), /2/);
         await page.keyboard.press('Escape');
         await page.waitForFunction(() => !history.state?.warbunOverlay);
         assert(await featured.evaluate(element => element === document.activeElement));
@@ -134,6 +141,63 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         await page.locator('#error-email').waitFor({ state: 'visible' });
         assert.equal(await page.locator('#field-email').getAttribute('aria-invalid'), 'true');
         results.push('40 guest renders at 320/390/834/1440px in light and dark, keyboard account/language controls, ID/EN and theme persistence, password visibility and login error');
+
+        await go('/shop?search=Indomie');
+        assert.equal(await page.evaluate(() => typeof crypto.randomUUID), 'undefined');
+        const productCard = page.locator('.catalog-product').first();
+        const addToCart = productCard.locator('[data-product]');
+        const product = JSON.parse(await addToCart.getAttribute('data-product'));
+        const detailUrl = await productCard.locator('.catalog-product-image').getAttribute('href');
+        const secondTab = await context.newPage();
+        try {
+            await secondTab.goto('/');
+            await addToCart.click();
+            assert((await page.locator('#cart-notice').textContent()).includes(`1 × ${product.name}`));
+            assert.equal(await page.locator('[data-cart-count]').textContent(), '1');
+            assert.match(await productCard.locator('[data-product-quantity]').textContent(), /1 di keranjang/);
+            assert.match(await page.locator('[data-dock-count]').textContent(), /^1/);
+            await secondTab.waitForFunction(() => document.querySelector('[data-cart-count]').textContent === '1');
+            await page.screenshot({ path: path.join(output, 'cart-add-toast.png') });
+
+            await go(detailUrl);
+            await page.locator('[data-product]').click();
+            assert.equal(page.url(), detailUrl);
+            assert.equal(await page.locator('[data-cart-count]').textContent(), '2');
+            assert((await page.locator('#cart-notice').textContent()).includes(`1 × ${product.name}`));
+            await page.setViewportSize({ width: 320, height: 720 });
+            await page.locator('[data-open-cart]').click();
+            const cartDialog = page.locator('#store-overlay');
+            assert.equal(Math.round((await cartDialog.boundingBox()).width), 320);
+            assert(await cartDialog.locator('[data-store-body]').evaluate(element => element.scrollWidth <= element.clientWidth));
+            const plus = cartDialog.locator('[data-cart-control=increase]');
+            await plus.focus();
+            await page.keyboard.press('Enter');
+            assert(await plus.evaluate(element => element === document.activeElement));
+            assert.equal(await page.locator('[data-cart-count]').textContent(), '3');
+            await cartDialog.locator('[data-cart-control=remove]').click();
+            assert.equal(await page.locator('[data-cart-count]').textContent(), '0');
+            assert.match(await cartDialog.locator('[data-cart-dialog-notice]').textContent(), /dihapus/);
+            await secondTab.waitForFunction(() => document.querySelector('[data-cart-count]').textContent === '0');
+            await page.keyboard.press('Escape');
+            await page.waitForFunction(() => !history.state?.warbunOverlay);
+            await page.setViewportSize({ width: 390, height: 844 });
+
+            await go('/shop?search=Indomie');
+            await page.evaluate(product => {
+                localStorage.setItem('warbun_cart', JSON.stringify([{ ...product, quantity: product.stock }]));
+                window.dispatchEvent(new Event('warbun:cartchange'));
+            }, product);
+            await addToCart.click();
+            assert.match(await page.locator('#cart-notice').textContent(), /mencapai stok/);
+            assert.equal(await page.locator('[data-cart-count]').textContent(), String(product.stock));
+            await page.evaluate(() => {
+                localStorage.removeItem('warbun_cart');
+                window.dispatchEvent(new Event('warbun:cartchange'));
+            });
+            results.push('Cart add and stock-limit messages, product detail stay-in-place, live badges and cross-tab updates without randomUUID, keyboard quantity and removal');
+        } finally {
+            await secondTab.close();
+        }
 
         await login('owner@warbun.local');
         for (const width of (process.env.QA_INTERACTIONS_ONLY ? [] : [390, 834, 1440])) {

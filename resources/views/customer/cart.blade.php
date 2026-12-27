@@ -34,7 +34,7 @@
         'checking' => __('Checking prices and stock…'), 'ready' => __('Prices and stock checked. Ready to order.'), 'error' => __('We could not check your cart. Please try again.'),
         'pickup' => __('Collect your order at the store. No shipping fee.'), 'delivery' => __('Your shipping fee is included in the total below.'),
         'cash' => __('Pay when you collect or receive your order.'), 'manual' => $paymentInstructions ?: __('Contact the store for transfer, e-wallet or QR payment details. Payment is confirmed by the store.'), 'online' => __('Online payment requires confirmation from the payment provider.'),
-        'placing' => __('Placing your order…'), 'available' => __('Available: :count'),
+        'placing' => __('Placing your order…'), 'saveFailed' => __('Your cart could not be saved. Please try again.'), 'available' => __('Available: :count'),
     ],
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @include('components.delivery-map-dialog')

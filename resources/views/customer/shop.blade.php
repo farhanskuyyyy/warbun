@@ -5,7 +5,7 @@
 <form method="GET" class="catalog-filters" role="search">
     <div class="field"><label for="product-search">{{ __('Search products') }}</label><input id="product-search" type="search" name="search" value="{{ request('search') }}" placeholder="{{ __('Cari produk...') }}"></div>
     <div class="field"><label for="category-filter">{{ __('Category') }}</label><select id="category-filter" name="category"><option value="">{{ __('All categories') }}</option>@foreach($categories as $category)<option value="{{ $category->slug }}" @selected(request('category') === $category->slug)>{{ $category->name }}</option>@endforeach</select></div>
-    <button type="submit" class="button-primary">{{ __('Cari') }}</button>
+    <button type="submit" class="button-primary">{{ __('Search') }}</button>
 </form>
 <div class="catalog-results">
     <div><p>{{ trans_choice('Products found: :count', $products->total(), ['count' => $products->total()]) }}</p>@if($products->total() && (request('search') || request('category')))<a href="{{ route('customer.shop') }}">{{ __('Clear filters') }}</a>@endif</div>
@@ -16,7 +16,6 @@
         </div>
     @endif
 </div>
-<p id="cart-notice" class="cart-notice" role="status" aria-live="polite"></p>
 <div class="catalog-grid" id="shop-products" data-view="grid">
 @forelse($products as $product)
     <article class="catalog-product">

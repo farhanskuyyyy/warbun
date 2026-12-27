@@ -2,7 +2,7 @@ const configElement = document.getElementById('checkout-config');
 if (configElement) {
     const config = JSON.parse(configElement.textContent);
     const text = config.messages;
-    const {read, write, currency} = window.WarbunCart;
+    const {read, write, currency, checkoutKey, resetCheckoutKey} = window.WarbunCart;
     const form = document.getElementById('checkoutForm');
     const list = document.getElementById('cartItems');
     const status = document.getElementById('quote-status');
@@ -40,12 +40,24 @@ if (configElement) {
             else if (item.stock !== undefined) details.append(element('p', 'checkout-help', text.available.replace(':count', item.stock)));
             const total = element('strong', 'cart-line-total', currency(item.price * item.quantity));
             const controls = element('div', 'quantity-controls');
-            const change = quantity => { item.quantity = Math.max(1, Math.min(100000, quantity)); write(items); render({id:item.id, action:'quantity'}); check(); };
+            const change = quantity => {
+                const maximum = Math.min(100000, Math.max(item.quantity, Number(item.stock ?? 100000)));
+                const updated = Math.max(1, Math.min(maximum, quantity));
+                if (updated === item.quantity) return;
+                const next = items.map(line => line.id === item.id ? {...line, quantity: updated} : line);
+                if (write(next)) { items = next; render({id:item.id}); check(); }
+            };
             const minus = element('button', '', '−'); minus.type = 'button'; minus.disabled = item.quantity <= 1; minus.setAttribute('aria-label', text.decrease + ' ' + item.name); minus.onclick = () => change(item.quantity - 1);
-            const input = element('input', ''); input.type = 'number'; input.min = '1'; input.max = String(item.stock ?? 100000); input.value = item.quantity; input.setAttribute('aria-label', text.quantity + ' ' + item.name); input.dataset.quantityId = item.id; input.onchange = () => change(Number.parseInt(input.value) || 1);
+            const input = element('input', ''); input.type = 'number'; input.min = '1'; input.max = String(item.stock ?? 100000); input.value = item.quantity; input.setAttribute('aria-label', text.quantity + ' ' + item.name); input.dataset.quantityId = item.id; input.onchange = () => { change(Number.parseInt(input.value) || 1); input.value = item.quantity; };
             const plus = element('button', '', '+'); plus.type = 'button'; plus.disabled = item.available === false || item.quantity >= (item.stock ?? 100000); plus.setAttribute('aria-label', text.increase + ' ' + item.name); plus.onclick = () => change(item.quantity + 1);
             controls.append(minus, input, plus);
-            const remove = element('button', 'cart-remove', text.remove); remove.type = 'button'; remove.setAttribute('aria-label', text.remove + ' ' + item.name); remove.onclick = () => {items = items.filter(other => other.id !== item.id); write(items); render(); check();};
+            const remove = element('button', 'cart-remove', text.remove); remove.type = 'button'; remove.setAttribute('aria-label', text.remove + ' ' + item.name); remove.onclick = () => {const next = items.filter(other => other.id !== item.id);
+                if (!write(next)) return;
+                const neighbor = next[items.indexOf(item)] ?? next[items.indexOf(item) - 1];
+                items = next;
+                render(neighbor ? {id:neighbor.id} : null);
+                if (!neighbor) document.querySelector('.cart-empty a, .continue-shopping')?.focus();
+                check();};
             row.append(details, total, controls, remove); list.append(row);
         }
         if (focus) list.querySelector(`[data-quantity-id="${focus.id}"]`)?.focus();
@@ -84,17 +96,25 @@ if (configElement) {
     retry.addEventListener('click', check);
     form.delivery_type.addEventListener('change', () => {fulfillment(); check();});
     form.payment_method.addEventListener('change', () => {fulfillment(); check();});
-    form.addEventListener('change', () => localStorage.setItem('warbun_checkout_key', crypto.randomUUID()));
+    form.addEventListener('change', event => {
+        if (event.target.matches('[name]')) resetCheckoutKey();
+    });
     guestAction?.addEventListener('click', event => {if (!ready) event.preventDefault();});
     form.addEventListener('submit', event => {
         if (!ready || !items.length || !addressReady() || form.address_id.dataset.busy === 'true') {event.preventDefault(); return;}
         form.querySelectorAll('[data-cart]').forEach(input => input.remove());
         const hidden = (name, value) => {const input = element('input',''); input.type='hidden'; input.name=name; input.value=value; input.dataset.cart='true'; form.append(input);};
-        const key = localStorage.getItem('warbun_checkout_key') || crypto.randomUUID(); localStorage.setItem('warbun_checkout_key', key); hidden('request_key', key);
+        try {
+            hidden('request_key', checkoutKey());
+        } catch {
+            event.preventDefault();
+            errors.textContent = text.saveFailed;
+            return;
+        }
         items.forEach((item, i) => {hidden(`items[${i}][product_id]`, item.id); hidden(`items[${i}][quantity]`, item.quantity);});
         canSubmit(false); if (submit) submit.textContent = text.placing;
     });
-    window.addEventListener('storage', event => {if (event.key === 'warbun_cart') {items = read(); render(); check();}});
+    window.addEventListener('storage', event => {if (event.key === 'warbun_cart' || event.key === null) {items = read(); render(); check();}});
     window.addEventListener('addressbook:change', () => {canSubmit(false); saveDraft(); check();});
     const initialChannel=[...form.querySelectorAll('[name=payment_choice]')].find(r=>r.value===form.payment_method.value);if(initialChannel){initialChannel.checked=true;form.payment_channel.value=initialChannel.dataset.channel;}
     fulfillment(); render(); check(); saveDraft();

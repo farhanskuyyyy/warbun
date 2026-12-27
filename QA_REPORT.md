@@ -191,3 +191,18 @@ Foto hero dan foto pada kartu etalase digantikan ikon Warbun. Panel dan kartu me
 | `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` | PASS setelah build selesai. Animasi satu kali dan reduced motion terverifikasi. Pencarian, kategori, fokus keyboard, picker dan tambah dua item juga lulus. |
 | Server review LAN | PASS, landing HTTP 200 dari Mac |
 | Browser Safari dan HP fisik | NOT RUN |
+
+## Feedback dan sinkronisasi keranjang · 27 Desember 2026
+
+Pada HTTP jaringan lokal, keranjang sebelumnya tersimpan sebelum pemanggilan `crypto.randomUUID()` yang tidak tersedia di konteks tersebut. Proses berhenti sebelum event pembaruan, sehingga badge dan toast tertinggal. Mutasi keranjang sekarang menyimpan item, mereset kunci checkout, lalu memberi tahu tampilan. Checkout membuat kunci lewat `getRandomValues()` saat diperlukan dan menggunakannya ulang sampai isi keranjang atau pilihan checkout berubah.
+
+Penambahan dari katalog dan detail menampilkan toast berisi nama dan jumlah produk. Pemilih jumlah menampilkan konfirmasi di dialog, termasuk batas stok. Badge header, ringkasan bawah dan jumlah per produk diperbarui pada perubahan lokal serta antar-tab. Detail tetap terbuka setelah penambahan. Dialog mendukung label tombol jumlah, fokus yang tetap terarah saat item diubah atau dihapus, dan lebar penuh pada layar kecil. Harga, stok dan total transaksi tetap diperiksa server saat checkout.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `php vendor/bin/phpunit --no-progress` | PASS, 117 tes dan 962 assertion di SQLite in-memory |
+| `npm run build`, `vendor/bin/pint --test`, `node --check scripts/qa-final-revamp.cjs`, `git diff --check` | PASS |
+| `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` | PASS. Toast sukses dan batas stok, detail tetap terbuka, pilih jumlah dan hapus via keyboard, badge dan label jumlah lintas tab, serta pemesanan pada fixture lulus. Chromium menguji jalur checkout tanpa `randomUUID`. |
+| Chromium HTTP melalui host QA lokal | PASS. Konteks HTTP non-secure terverifikasi, toast dan badge langsung berubah, kunci checkout bertahan lalu berubah setelah edit isi keranjang. Screenshot pada 320 px dikaji ulang setelah memperbaiki lebar dan susunan kontrol dialog. |
+| Server review di LAN | PASS, `/shop` HTTP 200 dari Mac |
+| Browser HP fisik atau Safari | NOT RUN |

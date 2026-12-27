@@ -87,6 +87,7 @@
                                 @endif
                                 <h3>{{ $product->name }}</h3>
                                 <strong>{{ \App\Support\Money::format($product->selling_price) }}</strong>
+                                <span class="landing-product-quantity" data-product-quantity="{{ $product->id }}"></span>
                                 <span class="landing-product-action">
                                     {{ $product->current_stock > 0 ? __('View product details') : __('Out of stock') }}
                                     <span aria-hidden="true">↗</span>

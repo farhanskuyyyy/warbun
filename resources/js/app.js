@@ -64,18 +64,6 @@ document.addEventListener('keydown', event => {
         menu.querySelector('summary').focus();
     }
 });
-function updateWarbunCartCount() {
-    let count = 0;
-    try {
-        const items = JSON.parse(localStorage.getItem('warbun_cart') || '[]');
-        if (Array.isArray(items)) count = items.reduce((sum, item) => sum + Math.max(0, Number(item.quantity) || 0), 0);
-    } catch { /* A damaged browser cart must not prevent navigation. */ }
-    document.querySelectorAll('[data-cart-count]').forEach(badge => { badge.textContent = count; });
-}
-updateWarbunCartCount();
-window.addEventListener('storage', updateWarbunCartCount);
-window.addEventListener('warbun:cartchange', updateWarbunCartCount);
-
 const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(dark) {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';

@@ -1,57 +1,120 @@
+const cartKey = 'warbun_cart';
+const requestKey = 'warbun_checkout_key';
+const quantityLimit = 100000;
+const messages = JSON.parse(document.getElementById('shopping-messages')?.textContent || '{}');
+const toast = document.getElementById('cart-notice');
+const modalNotice = document.querySelector('[data-cart-dialog-notice]');
+let noticeTimer;
+
 function read() {
     try {
-        const items = JSON.parse(localStorage.getItem('warbun_cart') || '[]');
+        const items = JSON.parse(localStorage.getItem(cartKey) || '[]');
         if (!Array.isArray(items)) return [];
-        return items.filter(item => Number.isInteger(Number(item.id)) && Number(item.id) > 0 && Number(item.quantity) > 0).map(item => ({...item, id: Number(item.id), name: String(item.name || ''), price: Number(item.price) || 0, quantity: Math.min(100000, Math.max(1, Math.floor(Number(item.quantity))))}));
+        return items.filter(item => item && Number.isInteger(Number(item.id)) && Number(item.id) > 0 && Number(item.quantity) > 0)
+            .map(item => ({ ...item, id: Number(item.id), name: String(item.name || ''), price: Number(item.price) || 0, quantity: Math.min(quantityLimit, Math.floor(Number(item.quantity))) }))
+            .filter(item => item.quantity > 0);
     } catch { return []; }
 }
 
-function write(items) {
-    localStorage.setItem('warbun_cart', JSON.stringify(items));
-    localStorage.setItem('warbun_checkout_key', crypto.randomUUID());
-    window.dispatchEvent(new Event('warbun:cartchange'));
+function notify(text, tone = 'success') {
+    const notice = modalNotice?.closest('dialog').open ? modalNotice : toast;
+    if (!notice) return;
+
+    notice.dataset.tone = tone;
+    notice.textContent = text;
+    if (notice === toast) {
+        clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => { notice.textContent = ''; }, 5500);
+    }
 }
 
-function add(product) {
-    const items = read();
-    const existing = items.find(item => item.id === Number(product.id));
-    if ((existing?.quantity || 0) >= Number(product.stock)) return false;
-    if (existing) { Object.assign(existing, product, {quantity: existing.quantity + 1}); }
-    else items.push({...product, quantity: 1});
-    write(items);
+function resetCheckoutKey() {
+    localStorage.removeItem(requestKey);
+}
+
+function checkoutKey() {
+    const existing = localStorage.getItem(requestKey);
+    if (existing) return existing;
+
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    const key = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem(requestKey, key);
+    return key;
+}
+
+function write(items) {
+    try {
+        localStorage.setItem(cartKey, JSON.stringify(items));
+        resetCheckoutKey();
+    } catch {
+        notify(messages.saveFailed, 'warning');
+        return false;
+    }
+
+    window.dispatchEvent(new Event('warbun:cartchange'));
     return true;
 }
 
-const messages = JSON.parse(document.getElementById('shopping-messages')?.textContent || '{}');
-const currency = value => new Intl.NumberFormat(document.documentElement.lang === 'id' ? 'id-ID' : 'en-US', {style:'currency', currency:'IDR', minimumFractionDigits:0, maximumFractionDigits:2}).format(value);
+function quantityFor(items, id) {
+    return items.find(item => item.id === Number(id))?.quantity || 0;
+}
+
+function remaining(product, items = read()) {
+    const stock = Math.max(0, Math.min(quantityLimit, Math.floor(Number(product.stock) || 0)));
+    return Math.max(0, stock - quantityFor(items, product.id));
+}
+
+function add(entries) {
+    const items = read();
+    let added = 0;
+    let limited = false;
+    for (const { product, quantity } of entries) {
+        const count = Math.max(0, Math.floor(Number(quantity) || 0));
+        const toAdd = Math.min(remaining(product, items), count);
+        limited ||= toAdd < count;
+        if (!toAdd) continue;
+
+        const id = Number(product.id);
+        const existing = items.find(item => item.id === id);
+        const item = { ...product, id, available: true, quantity: (existing?.quantity || 0) + toAdd };
+        if (existing) Object.assign(existing, item);
+        else items.push(item);
+        added += toAdd;
+    }
+
+    if (added && !write(items)) return 0;
+    if (added) {
+        const message = entries.length === 1
+            ? messages.addedProduct.replace(':count', added).replace(':product', () => entries[0].product.name)
+            : messages.added.replace(':count', added);
+        notify(limited ? message + ' ' + messages.limit : message, limited ? 'warning' : 'success');
+    } else {
+        notify(limited ? messages.limit : messages.chooseQuantity, 'warning');
+    }
+    return added;
+}
+
+const currency = value => new Intl.NumberFormat(document.documentElement.lang === 'id' ? 'id-ID' : 'en-US', {
+    style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 2,
+}).format(value);
+
 function updateShoppingControls() {
     const items = read();
     const count = items.reduce((sum, item) => sum + item.quantity, 0);
-    document.querySelectorAll('[data-cart-bar]').forEach(bar => {
-        bar.hidden = count === 0;
-        bar.querySelector('[data-cart-bar-count]').textContent = (messages.items || ':count items').replace(':count', count);
-        bar.querySelector('[data-cart-bar-subtotal]').textContent = currency(items.reduce((sum, item) => sum + item.price * item.quantity, 0));
-    });
+    document.querySelectorAll('[data-cart-count]').forEach(badge => { badge.textContent = count; });
     document.querySelectorAll('[data-product-quantity]').forEach(label => {
-        const quantity = items.find(item => item.id === Number(label.dataset.productQuantity))?.quantity || 0;
-        label.textContent = quantity ? (messages.inCart || ':count in cart').replace(':count', quantity) : '';
+        const quantity = quantityFor(items, label.dataset.productQuantity);
+        label.textContent = quantity ? messages.inCart.replace(':count', quantity) : '';
     });
 }
-let noticeTimer;
+
 document.querySelectorAll('[data-product]').forEach(button => {
-    button.addEventListener('click', () => {
-        const product = JSON.parse(button.dataset.product);
-        const added = add(product);
-        const notice = document.getElementById('cart-notice');
-        if (notice) {
-            notice.textContent = added ? (messages.added || 'Added to cart') + ': ' + product.name : messages.limit;
-            clearTimeout(noticeTimer);
-            noticeTimer = setTimeout(() => { notice.textContent = ''; }, 4000);
-        }
-        if (added && button.dataset.goToCart) window.location.assign(button.dataset.goToCart);
-    });
+    button.addEventListener('click', () => add([{ product: JSON.parse(button.dataset.product), quantity: 1 }]));
 });
-window.WarbunCart = {read, write, add, currency};
+window.WarbunCart = { read, write, add, currency, remaining, notify, checkoutKey, resetCheckoutKey };
 updateShoppingControls();
 window.addEventListener('warbun:cartchange', updateShoppingControls);
-window.addEventListener('storage', updateShoppingControls);
+window.addEventListener('pageshow', updateShoppingControls);
+window.addEventListener('storage', event => {
+    if (event.key === cartKey || event.key === null) updateShoppingControls();
+});

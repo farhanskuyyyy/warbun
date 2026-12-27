@@ -9,10 +9,10 @@
     <div>
         <a href="{{ route('customer.shop') }}" class="text-sm text-primary hover:underline mb-2 inline-block">{{ __('← Kembali ke Toko') }}</a>
         <h1 class="text-2xl font-bold text-gray-800 mb-2">{{ $product->name }}</h1>
-        <p class="text-sm text-gray-500 mb-4">{{ $product->category->name }} {{ $product->brand ? '• ' . $product->brand->name : '' }}</p>
+        <p class="text-sm text-gray-500 mb-4">{{ $product->category?->name }} {{ $product->brand ? '• ' . $product->brand->name : '' }}</p>
         <p class="text-3xl font-bold text-primary mb-4">{{ \App\Support\Money::format($product->selling_price) }}</p>
         <p class="text-sm {{ $product->current_stock > 0 ? 'text-green-600' : 'text-red-500' }} mb-4">
-            {{ $product->current_stock > 0 ? __('In Stock').' (' . $product->current_stock . ' ' . $product->unit->symbol . ')' : __('Out of stock') }}
+            {{ $product->current_stock > 0 ? __('In Stock').' (' . $product->current_stock . ' ' . $product->unit?->symbol . ')' : __('Out of stock') }}
         </p>
         @if($product->description)
             <div class="prose prose-sm text-gray-600 mb-6">
@@ -20,10 +20,11 @@
             </div>
         @endif
         @if($product->current_stock > 0)
-        <button type="button" data-go-to-cart="{{ route('customer.cart') }}" data-product="{{ json_encode(['id'=>$product->id,'name'=>$product->name,'price'=>$product->selling_price,'stock'=>$product->current_stock,'unit'=>$product->unit?->symbol]) }}"
-            class="w-full bg-primary text-white py-3 rounded-xl font-semibold hover:bg-primary-dark transition">
+        <button type="button" data-product="{{ json_encode(['id'=>$product->id,'name'=>$product->name,'price'=>$product->selling_price,'stock'=>$product->current_stock,'unit'=>$product->unit?->symbol]) }}"
+            class="button-primary w-full">
             {{ __('Add to cart') }}
         </button>
+        <p class="product-cart-quantity" data-product-quantity="{{ $product->id }}"></p>
         @endif
     </div>
 </div>

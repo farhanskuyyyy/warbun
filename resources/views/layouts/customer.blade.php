@@ -17,7 +17,15 @@
         </div>
     </nav>
 </header>
-<script id="shopping-messages" type="application/json">{!! json_encode(['items' => __(':count items'), 'inCart' => __(':count in cart'), 'added' => __('Added to cart'), 'limit' => __('You have reached the available stock.')], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+<p id="cart-notice" class="cart-notice" role="status" aria-atomic="true"></p>
+<script id="shopping-messages" type="application/json">{!! json_encode([
+    'inCart' => __(':count in cart'),
+    'added' => __('Items added to cart: :count.'),
+    'addedProduct' => __('Added to cart: :count × :product.'),
+    'limit' => __('You have reached the available stock.'),
+    'saveFailed' => __('Your cart could not be saved. Please try again.'),
+    'chooseQuantity' => __('Choose a quantity to add.'),
+], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 <main id="main" class="store-content" tabindex="-1">@include('components.feedback') @yield('content')</main>
 <footer class="store-footer">
     <div class="footer-top">
