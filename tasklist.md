@@ -82,6 +82,10 @@ Source requirement: [PRD.md](PRD.md). Implementation decisions: [ARCHITECTURE.md
 - [x] Preview 8080 dengan SQLite demo terpisah dari database QA dan MySQL existing
 - [x] Panduan secure context, batas device testing dan delivery gate
 
+## Opsi dinamis per produk
+
+- [ ] Ikuti [tasklist opsi dan varian produk](docs/implementation/08-PRODUCT-OPTIONS.md) untuk konfigurasi CMS, validasi harga dan stok, pengalaman pelanggan, monitoring, retur dan laporan.
+
 ## Integration scope
 
 Development QA is complete for the implemented scope; evidence is in [QA_REPORT.md](QA_REPORT.md). Live payment-provider session/refund integration and real email delivery require the selected provider/configuration. Deployment and DevOps are outside this task. Existing operational data must be rehearsed and reconciled on a copy before applying the new migration.

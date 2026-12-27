@@ -35,6 +35,10 @@ Dokumen ini bermula sebagai tasklist. Implementasi sudah dijalankan; agent berik
 
 Jalankan berurutan secara default. Fase besar boleh memiliki beberapa commit fitur yang masing-masing utuh. Jangan menunggu semua fase selesai untuk melakukan pengujian.
 
+## Fitur lanjutan
+
+- [Opsi dan varian produk](08-PRODUCT-OPTIONS.md) mencakup konfigurasi CMS, alur pelanggan, monitoring dan laporan. Status TODO.
+
 ## Scope dan batas
 
 - **All page** = seluruh halaman aplikasi yang dapat dijangkau dari route sekarang, termasuk create/edit/detail, auth, profil, struk, modal dan state penting; bukan membuat halaman baru untuk setiap endpoint JSON/webhook.

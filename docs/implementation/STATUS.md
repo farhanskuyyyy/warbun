@@ -51,6 +51,12 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 27 Desember 2026 · Perbaikan pagination dan rencana opsi produk
+
+Perbaikan teruji `ccde5e8`. Render awal `/shop` menampilkan tautan pagination, dan Back/Forward cepat tetap memuat detail produk. File utama mencakup `CustomerFrontController.php`, Blade katalog, `store-overlays.js` dan regresi PHP/Playwright. [Bukti QA](../../QA_REPORT.md#pagination-katalog-dan-riwayat-panel-produk--27-desember-2026).
+
+[Tasklist opsi dan varian produk](08-PRODUCT-OPTIONS.md) berstatus TODO. Cakupannya mulai dari CMS, validasi pilihan dan harga/stok, panel pelanggan, monitoring/retur hingga laporan. Langkah implementasi pertama adalah menetapkan model opsi dan varian stok di tahap 1. Safari dan HP fisik belum diuji untuk perbaikan pagination.
+
 ### 27 Desember 2026 · Panel pemesanan produk
 
 Commit implementasi teruji `ba62cfb`. Katalog memiliki deretan kategori, layout daftar default di HP, dan panel produk dinamis dengan jumlah, subtotal, serta konfirmasi kembali ke katalog. Tautan `/shop?product=ID#add-menu` dan riwayat browser dapat membuka ulang panel. Perubahan berada pada controller storefront, Blade katalog dan dialog, `catalog.js`, `store-overlays.js`, `cart.js`, CSS, lokalisasi, dan regresi browser. [Hasil verifikasi](../../QA_REPORT.md#katalog-dengan-panel-pemesanan-produk--27-desember-2026). Review dapat membuka katalog dari HP di jaringan LAN. Safari dan HP fisik belum diuji.
