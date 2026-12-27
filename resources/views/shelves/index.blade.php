@@ -3,7 +3,7 @@
 @section('header', __('Product placement'))
 @section('content')
 @include('components.shelf-grid')
-<details class="shelf-assignment-section" @if(request('shelf') || request('search')) open @endif><summary class="button-secondary">{{ __('Set product locations') }}</summary>
+<details class="shelf-assignment-section" @if($shelves->isEmpty() || request('shelf') || request('search')) open @endif><summary class="button-secondary">{{ __('Set product locations') }}</summary>
 <div class="monitor-heading"><div><h2>{{ __('Find it on the shelf') }}</h2><p>{{ __('Assign a main shelf and position for each product. Cashiers and order pickers see the same location.') }}</p></div><a class="button-secondary" href="{{ route('pos.index') }}"><x-icon name="cash-register" />{{ __('Open cashier') }}</a></div>
 <section class="panel shelf-overview" aria-labelledby="shelvesHeading">
     <div class="shelf-heading"><h2 id="shelvesHeading">{{ __('Shelves') }}</h2><span>{{ __('Numbered overview, not a floor plan.') }}</span></div>
@@ -13,7 +13,7 @@
         <a class="shelf-tile" href="{{ route('shelves.index', ['shelf'=>'unassigned','search'=>request('search')]) }}" @if(request('shelf') === 'unassigned') aria-current="page" @endif><x-icon name="box" /><strong>{{ __('Unassigned') }}</strong><span>{{ $unassigned }} {{ __('products') }}</span></a>
     </nav>
     @can('products.update')
-    <details class="shelf-settings" @if($shelves->isEmpty()) open @endif><summary>{{ __('Manage shelves') }}</summary>
+    <details id="shelf-management" class="shelf-settings" @if($shelves->isEmpty()) open @endif><summary>{{ __('Manage shelves') }}</summary>
         <form action="{{ route('shelves.store') }}" method="POST" class="shelf-editor">@csrf<label class="field">{{ __('Shelf number') }}<input name="number" type="number" min="1" max="9999" required value="{{ old('number', ($shelves->max('number') ?? 0) + 1) }}"></label><label class="field">{{ __('Shelf name') }}<input name="name" maxlength="100" required placeholder="{{ __('e.g. Drinks near the entrance') }}" value="{{ old('name') }}"></label><button class="button-primary">{{ __('Add shelf') }}</button></form>
         @foreach($shelves as $shelf)<details class="shelf-settings"><summary>{{ $shelf->label }}</summary><form action="{{ route('shelves.update',$shelf) }}" method="POST" class="shelf-editor">@csrf @method('PUT')<label class="field">{{ __('Shelf number') }}<input name="number" type="number" min="1" max="9999" required value="{{ $shelf->number }}"></label><label class="field">{{ __('Shelf name') }}<input name="name" maxlength="100" required value="{{ $shelf->name }}"></label><button class="button-secondary">{{ __('Save shelf') }}</button></form><form method="POST" action="{{ route('shelves.destroy',$shelf) }}" class="mt-3">@csrf @method('DELETE')<x-crud-action action="delete" :label="__('Delete empty shelf')" :disabled="$shelf->products_count > 0" /></form></details>@endforeach
     </details>

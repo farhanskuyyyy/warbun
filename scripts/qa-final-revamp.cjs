@@ -17,7 +17,7 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
     const browser = await playwright[engine].launch(launch);
     const context = await browser.newContext({ baseURL: base, reducedMotion: 'reduce' });
     await context.addInitScript(() => {
-        if (/^\/(?:$|shop(?:\/|$)|cart$)/.test(location.pathname)) {
+        if (/^\/(?:$|shop(?:\/|$)|cart$|pos(?:\/|$))/.test(location.pathname)) {
             Object.defineProperty(window.crypto, 'randomUUID', { value: undefined });
         }
     });

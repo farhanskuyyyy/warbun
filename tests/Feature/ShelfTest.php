@@ -28,6 +28,17 @@ class ShelfTest extends TestCase
         $this->product = Product::where('sku', 'IND-001')->firstOrFail();
     }
 
+    public function test_empty_layout_shows_products_and_the_first_shelf_form(): void
+    {
+        $response = $this->get(route('shelves.index'))->assertOk()
+            ->assertSee($this->product->sku)
+            ->assertSee('id="shelf-management"', false)
+            ->assertDontSee('data-shelf-floor', false);
+        $this->assertMatchesRegularExpression('/<details class="shelf-assignment-section"\s+open\s*>/', $response->getContent());
+        $this->getJson(route('pos.products'))->assertOk()
+            ->assertJsonFragment(['sku' => $this->product->sku]);
+    }
+
     public function test_placement_changes_only_location_and_can_be_cleared(): void
     {
         $shelf = Shelf::create(['number' => 1, 'name' => 'Snack rack']);

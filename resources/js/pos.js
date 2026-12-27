@@ -1,3 +1,5 @@
+import { newRequestKey } from './request-key';
+
 const configElement = document.getElementById('pos-config');
 if (configElement) {
     const config = JSON.parse(configElement.textContent);
@@ -5,7 +7,7 @@ if (configElement) {
     const field = id => document.getElementById(id);
     const money = value => new Intl.NumberFormat(config.locale, {style: 'currency', currency: 'IDR', maximumFractionDigits: 2}).format(value);
     const cart = [];
-    let requestKey = crypto.randomUUID();
+    let requestKey = newRequestKey();
     let loading = false;
     let pendingScans = 0;
     let scanQueue = Promise.resolve();
@@ -42,7 +44,7 @@ if (configElement) {
         } else {
             cart.push({product_id: product.id, name: product.name, quantity: 1, unit_price: product.selling_price, max: product.current_stock});
         }
-        requestKey = crypto.randomUUID();
+        requestKey = newRequestKey();
         render();
         scanStatus(labels.added + ': ' + product.name);
         return true;
@@ -66,7 +68,7 @@ if (configElement) {
                     if (loading) return;
                     if (item.quantity + delta <= 0 || item.quantity + delta > item.max) return;
                     item.quantity += delta;
-                    requestKey = crypto.randomUUID();
+                    requestKey = newRequestKey();
                     render();
                 });
                 controls.append(button);
@@ -80,7 +82,7 @@ if (configElement) {
             remove.addEventListener('click', () => {
                 if (loading) return;
                 cart.splice(index, 1);
-                requestKey = crypto.randomUUID();
+                requestKey = newRequestKey();
                 render();
             });
             controls.append(remove);
@@ -246,14 +248,14 @@ if (configElement) {
         searchTimer = setTimeout(() => loadProducts(event.target.value), 200);
     });
     for (const id of ['discount', 'customerId', 'paymentMethod', 'paidAmount', 'shippingAddress', 'saleNotes', 'posDelivery-latitude', 'posDelivery-longitude']) {
-        field(id)?.addEventListener('input', () => { if (!loading) { requestKey = crypto.randomUUID(); render(); } });
+        field(id)?.addEventListener('input', () => { if (!loading) { requestKey = newRequestKey(); render(); } });
     }
     field('customerId').addEventListener('change', () => {
-        requestKey = crypto.randomUUID();
+        requestKey = newRequestKey();
         render();
     });
     document.querySelectorAll('[name="fulfillment_type"]').forEach(input => input.addEventListener('change', () => {
-        requestKey = crypto.randomUUID();
+        requestKey = newRequestKey();
         render();
     }));
     if (field('customerDialog')) {
@@ -289,7 +291,7 @@ if (configElement) {
                 field('customerId').append(new Option(customer.name + ' · ' + customer.phone, customer.id));
                 field('customerId').value = String(customer.id);
                 field('customerId').dispatchEvent(new Event('change', {bubbles:true}));
-                requestKey = crypto.randomUUID();
+                requestKey = newRequestKey();
                 dialog.close();
                 event.target.reset();
                 field('newCustomerDelivery-latitude').dispatchEvent(new Event('change', {bubbles:true}));
@@ -320,7 +322,7 @@ if (configElement) {
         deliveryController=new AbortController();const signal=deliveryController.signal;
         try{const response=await fetch(config.deliveryQuoteUrl,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json','X-CSRF-TOKEN':config.csrf},body:JSON.stringify({customer_id:field('customerId').value,address_id:field('shippingAddressId').value}),signal});const quote=await response.json();if(!response.ok)throw Error(Object.values(quote.errors||{}).flat().join(' ')||labels.error);if(signal.aborted)return;config.shippingCost=quote.shipping;deliveryReady=true;field('saleError').textContent='';}catch(error){if(error.name==='AbortError')return;field('saleError').textContent=error.message;}render();
     }
-    window.addEventListener('addressbook:change', () => { if (!loading) {requestKey = crypto.randomUUID(); checkDelivery();} });
+    window.addEventListener('addressbook:change', () => { if (!loading) {requestKey = newRequestKey(); checkDelivery();} });
     document.querySelectorAll('[name="fulfillment_type"]').forEach(input=>input.addEventListener('change',checkDelivery));
 
     loadProducts();

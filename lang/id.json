@@ -835,5 +835,6 @@
     "💳 Record Payment": "Catat pembayaran",
     "💸 Refund Payment": "Kembalikan pembayaran",
     "🖨️ Print": "Cetak",
-    "🛒 Tambah ke Keranjang": "Tambah ke keranjang"
+    "🛒 Tambah ke Keranjang": "Tambah ke keranjang",
+    "No shelves yet. :count products still need a location.": "Belum ada rak. Masih ada :count produk yang belum diberi lokasi."
 }
