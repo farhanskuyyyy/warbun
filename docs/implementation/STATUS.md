@@ -53,7 +53,7 @@ Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, ha
 
 ### 27 Desember 2026 · Navbar atas di HP
 
-Navbar atas toko menampilkan Masuk bagi pengunjung atau ikon akun bagi pelanggan yang sudah login pada lebar hingga 767 px. Perubahan di `resources/views/components/account-menu.blade.php`, `resources/css/app.css`, dan regresi `scripts/qa-final-revamp.cjs`. [Hasil verifikasi](../../QA_REPORT.md#navbar-atas-storefront-di-hp--27-desember-2026). Landing dapat ditinjau lewat server LAN dari HP. Safari dan HP fisik belum diuji.
+Commit implementasi teruji `4620850`. Navbar atas toko menampilkan Masuk bagi pengunjung atau ikon akun bagi pelanggan yang sudah login pada lebar hingga 767 px. Perubahan di `resources/views/components/account-menu.blade.php`, `resources/css/app.css`, dan regresi `scripts/qa-final-revamp.cjs`. [Hasil verifikasi](../../QA_REPORT.md#navbar-atas-storefront-di-hp--27-desember-2026). Landing dapat ditinjau lewat server LAN dari HP. Safari dan HP fisik belum diuji.
 
 ### 27 Desember 2026 · Katalog interaktif
 
