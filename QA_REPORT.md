@@ -318,3 +318,15 @@ Commit `41f69e9`. Panel POS sebelumnya mengizinkan pengiriman nominal Rp0 atau k
 | `npm run build`, Pint, sintaks JavaScript, dan `git diff --check` | PASS. |
 | POS server LAN | PASS. Panel pembayaran terbaru terbuka di Chrome melalui HTTP LAN. Pengujian ini berhenti sebelum pengiriman transaksi. |
 | HP fisik dan transaksi toko aktual | NOT RUN. |
+
+## Cetak struk di tab baru · 28 Desember 2026
+
+Commit `c0aa0df`. Saat cetak otomatis dipilih, POS membuka tab cetak dari aksi bayar dan memuat struk ke tab itu setelah transaksi berhasil. POS mengosongkan keranjang dan siap untuk transaksi berikutnya. Saat browser memblokir tab, POS menampilkan tautan **Cetak struk** untuk transaksi yang sudah tersimpan. Tombol cetak pada preview riwayat juga membuka tab baru dengan ukuran kertas yang dipilih.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `php vendor/bin/phpunit --no-progress` | PASS, 123 tes dan 1.065 assertion pada SQLite in-memory. |
+| `node scripts/qa-barcode.cjs` dengan fixture SQLite disposable | PASS. Kegagalan pengiriman menutup tab sementara dan mempertahankan keranjang. Retry memakai ID permintaan yang sama. Pembayaran berhasil membuka struk di tab terpisah. Cetak manual, simulasi blokir tab di lebar 390 px, preview tanpa cetak otomatis, PDF 58/80 mm, dan reload tab cetak lulus. |
+| Riwayat POS di server LAN | PASS melalui Chrome 390 px. Cetak manual membuka tab terpisah dengan kertas 58 mm. Dialog cetak disimulasikan dan transaksi lama hanya dibaca. |
+| `npm run build`, Pint, pemeriksaan sintaks JavaScript, dan `git diff --check` | PASS. |
+| Printer fisik | NOT RUN. |

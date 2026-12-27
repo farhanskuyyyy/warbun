@@ -24,11 +24,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Resume record
 
 - Branch / HEAD saat agent mulai: `feat/warbun-final-ui`, dibuat dari `7338c34`.
-- Last completed task: validasi pembayaran POS dan umpan balik nominal kurang, commit `41f69e9`.
-- Current task: DONE untuk validasi pembayaran POS. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
+- Last completed task: cetak struk POS di tab baru, commit `c0aa0df`.
+- Current task: DONE untuk cetak struk POS di tab baru. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
 - Working tree changes milik pengguna: inspect; saat handoff ada `.DS_Store` modified, jangan ikut commit.
 - Commands/tests actually run during implementation:117 SQLite tests/962 assertions PASS;41 MySQL financial/layout tests/189 assertions PASS at checkpoint; build/Pint PASS;324 owner render checks plus36 customer/48 guest checks PASS; trusted browser interactions and network retry PASS; MySQL final-item race and legacy migration fixture PASS.
-- Next safe action: muat ulang POS di server development untuk mengambil aset terbaru. Perbaikan pembayaran ini hanya memerlukan build aset di lingkungan lain.
+- Next safe action: muat ulang POS di server development untuk mengambil aset terbaru. Perubahan cetak dan pembayaran memerlukan build aset di lingkungan lain.
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -56,6 +56,10 @@ Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, ha
 Perbaikan teruji `ccde5e8`. Render awal `/shop` menampilkan tautan pagination, dan Back/Forward cepat tetap memuat detail produk. File utama mencakup `CustomerFrontController.php`, Blade katalog, `store-overlays.js` dan regresi PHP/Playwright. [Bukti QA](../../QA_REPORT.md#pagination-katalog-dan-riwayat-panel-produk--27-desember-2026).
 
 Pekerjaan opsi produk dilanjutkan pada entri di bawah. Safari dan HP fisik belum diuji untuk perbaikan pagination.
+
+### 28 Desember 2026 · Cetak struk di tab baru
+
+Commit teruji `c0aa0df`. `pos.js`, `receipt.js`, dan Blade POS menangani tab terpisah untuk cetak otomatis dan cetak dari preview. Jika browser memblokir tab, POS menampilkan tautan struk untuk transaksi yang sudah berhasil. PHPUnit 123/1.065, build, Pint, serta Playwright dengan fixture SQLite disposable lulus. Cetak manual juga diuji melalui riwayat POS di server LAN. Printer fisik belum diuji. [Hasil QA](../../QA_REPORT.md#cetak-struk-di-tab-baru--28-desember-2026).
 
 ### 28 Desember 2026 · Validasi pembayaran POS
 
