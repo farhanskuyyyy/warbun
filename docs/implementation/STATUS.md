@@ -53,7 +53,7 @@ Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, ha
 
 ### 27 Desember 2026 · Ikon dan animasi landing
 
-Landing memakai ikon Warbun dengan palet netral dan aksen burgundy atau rose sesuai tema. Animasi masuk diputar sekali dan mengikuti preferensi reduced motion. Perubahan ada di `resources/views/landing.blade.php`, `resources/css/app.css`, dan `scripts/qa-final-revamp.cjs`. Dua WebP hero lama tersedia di riwayat Git. [Hasil verifikasi](../../QA_REPORT.md#ikon-dan-animasi-landing--27-desember-2026). Review berikutnya dapat membuka landing di server LAN yang masih aktif. Safari dan HP fisik belum diuji.
+Commit implementasi teruji `b8dc2a6`. Landing memakai ikon Warbun dengan palet netral dan aksen burgundy atau rose sesuai tema. Animasi masuk diputar sekali dan mengikuti preferensi reduced motion. Perubahan ada di `resources/views/landing.blade.php`, `resources/css/app.css`, dan `scripts/qa-final-revamp.cjs`. Dua WebP hero lama tersedia di riwayat Git. [Hasil verifikasi](../../QA_REPORT.md#ikon-dan-animasi-landing--27-desember-2026). Review berikutnya dapat membuka landing di server LAN yang masih aktif. Safari dan HP fisik belum diuji.
 
 ### 27 Desember 2026 · Etalase landing
 
