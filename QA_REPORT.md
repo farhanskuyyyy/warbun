@@ -161,3 +161,20 @@ Navbar storefront mengelompokkan Toko dan Pesanan saya dengan penanda halaman ak
 | Browser HP fisik atau Safari | NOT RUN |
 
 Overflow awal di 320 px diperbaiki dengan kontrol keranjang dan wordmark yang lebih ringkas. Sampel screenshot ditinjau dalam dua tema pada desktop, tablet dan mobile. Tes footer menunggu history overlay selesai dipulihkan sebelum memeriksa jarak dari cart dock. Pengujian transaksi browser hanya menggunakan fixture SQLite di direktori sementara. Audit diterapkan pada Blade, CSS dan JS dengan ilustrasi Warbun yang sudah ada. Dokumen desain native tidak diedit.
+
+## Etalase landing Warbun · 27 Desember 2026
+
+Hero baru menonjolkan pencarian, lalu memberi akses ke kategori aktif dan pesanan. Kartu etalase menampilkan kategori, nama, harga, foto produk saat tersedia, serta status stok habis. Tautan produk memakai dialog pemilih jumlah yang sama dengan katalog dan tetap membuka detail dengan JavaScript dimatikan. Pencarian dan kategori memakai parameter katalog yang sudah berlaku. Harga, stok dan daftar produk berasal dari database.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `npm run build`, `vendor/bin/pint --test`, `node --check scripts/qa-final-revamp.cjs`, `git diff --check` | PASS |
+| `php vendor/bin/phpunit --no-progress` | PASS, 117 tes dan 962 assertion pada SQLite in-memory |
+| `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` | PASS pada fixture SQLite. Foto dimuat, pencarian Indomie dan filter kategori membuka hasil yang benar, Enter membuka pemilih produk, dua item masuk ke keranjang, dan Escape mengembalikan fokus. Skenario regresi toko dan CMS juga lulus. |
+| Uji ulang layout landing setelah penyesuaian grid | PASS, 56 render Chrome pada 14 lebar antara 320 dan 1440 px dalam dua tema serta ID dan EN. Tautan detail produk berfungsi saat JavaScript dimatikan. Screenshot desktop, tablet dan mobile ditinjau. |
+| Landing dan aset hero melalui alamat LAN | PASS, HTTP 200 dari Mac |
+| Browser Safari dan HP fisik | NOT RUN |
+
+Visual hero dibuat dengan ImageGen bawaan sebagai ilustrasi suasana, lalu disimpan lokal sebagai [WebP 1200 px](public/images/warbun-counter.webp) dan [WebP 640 px](public/images/warbun-counter-small.webp).
+
+> Generate one landscape 4:3 editorial website photograph for Warbun, an Indonesian neighborhood grocery shop. A lively, warm, believable small Indonesian warung seen at counter height: hanging strips of colorful generic snack sachets on the upper left, neatly packed staples and colorful tins along mint teal painted shelves, wicker tray of limes and chilies and a small bag of rice on the warm wood counter in the foreground. Late-afternoon light from the right, restrained rich burgundy accents and muted mustard, teal woodwork, natural film grain and texture. Tight, layered composition with the most important shop details in the central 75% so the picture can crop to landscape 16:10 on mobile. Photorealistic editorial photography, eye-level, inviting, everyday, no people. No text, typography, signs, readable brands, logos, price tags or UI. This is atmosphere, not a catalog product image.
