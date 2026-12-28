@@ -24,11 +24,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Resume record
 
 - Branch / HEAD saat agent mulai: `feat/warbun-final-ui`, dibuat dari `7338c34`.
-- Last completed task: perbaiki URL foto agar memakai port development yang sedang dibuka, commit `6163d67`.
-- Current task: DONE untuk foto produk dan URL storage di development. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
+- Last completed task: perbaiki warna hover tabel CMS di tema gelap dan terang, commit `797f759`.
+- Current task: DONE untuk warna hover tabel CMS. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
 - Working tree changes milik pengguna: inspect; saat handoff ada `.DS_Store` modified, jangan ikut commit.
 - Commands/tests actually run during implementation:117 SQLite tests/962 assertions PASS;41 MySQL financial/layout tests/189 assertions PASS at checkpoint; build/Pint PASS;324 owner render checks plus36 customer/48 guest checks PASS; trusted browser interactions and network retry PASS; MySQL final-item race and legacy migration fixture PASS.
-- Next safe action: tinjau foto di server development yang sedang berjalan pada `http://localhost:8080/`, `/cart`, atau `/pos`.
+- Next safe action: tinjau Riwayat Penjualan di `http://127.0.0.1:8080/pos/history`.
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -56,6 +56,10 @@ Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, ha
 Perbaikan teruji `ccde5e8`. Render awal `/shop` menampilkan tautan pagination, dan Back/Forward cepat tetap memuat detail produk. File utama mencakup `CustomerFrontController.php`, Blade katalog, `store-overlays.js` dan regresi PHP/Playwright. [Bukti QA](../../QA_REPORT.md#pagination-katalog-dan-riwayat-panel-produk--27-desember-2026).
 
 Pekerjaan opsi produk dilanjutkan pada entri di bawah. Safari dan HP fisik belum diuji untuk perbaikan pagination.
+
+### 28 Desember 2026 · Warna hover baris tabel CMS
+
+Commit teruji `797f759`. CSS bersama memakai token tema untuk hover baris tabel. Tabel Audit memakai aturan bersama dan skrip Playwright mencakup Riwayat Penjualan serta Audit di dua tema. Chrome 1440 dan 390 px, kontras teks, pembukaan struk dengan keyboard, build, Pint, dan PHPUnit 126/1.096 lulus. [Hasil QA](../../QA_REPORT.md#warna-hover-baris-tabel-cms--28-desember-2026).
 
 ### 28 Desember 2026 · Foto produk di port development 8080
 

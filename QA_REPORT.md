@@ -374,3 +374,12 @@ Commit `6163d67`. Sebelum perbaikan, HTML dari port 8080 masih membentuk URL fot
 - PASS — Pemeriksaan HTTP pada server pengguna di port 8080. Landing dan katalog memakai path relatif ke host yang sama. Semua 53 file gambar mengembalikan HTTP 200 dengan tipe WebP.
 - PASS — Chrome memuat foto dari port 8080 di landing, keranjang, daftar produk POS, dan preview edit CMS.
 - PASS — `php vendor/bin/phpunit --no-progress` pada SQLite in-memory, 126 tes dan 1.096 assertion. URL foto landing dan katalog diperiksa dengan nilai `/storage/...` yang eksplisit. Pint dan `git diff --check` lulus.
+
+## Warna hover baris tabel CMS · 28 Desember 2026
+
+Commit `797f759`. Di Riwayat Penjualan, hover dark mode sebelumnya memakai latar `rgb(250, 249, 246)` dengan teks terang. Aturan hover bersama sekarang memakai token tema Warbun dan berlaku pada perangkat yang mendukung hover. Tabel Audit memakai aturan yang sama dengan tabel CMS lain.
+
+- PASS — Chrome 1440 dan 390 px, terang dan gelap, di Riwayat Penjualan, Produk, dan Audit dengan database disposable. Kontras teks sel yang diukur pada baris hover mencapai minimum 6,09:1 di tema terang dan 6,45:1 di tema gelap. Screenshot Riwayat Penjualan ditinjau. Tautan struk tetap bisa dibuka dengan keyboard.
+- PASS — Chrome di server development port 8080. Hover Riwayat Penjualan dark mode memakai latar `rgb(48, 45, 40)` pada 1440 dan 390 px.
+- PASS — `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` pada fixture SQLite. Regresi baru memeriksa hover Riwayat Penjualan dan Audit pada dua tema. Alur checkout, pembayaran POS, dan struk juga lulus.
+- PASS — `php vendor/bin/phpunit --no-progress` pada SQLite in-memory, 126 tes dan 1.096 assertion. `npm run build`, `vendor/bin/pint --test`, `node --check scripts/qa-final-revamp.cjs`, dan `git diff --check` lulus.
