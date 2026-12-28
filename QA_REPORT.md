@@ -397,3 +397,12 @@ Commit `25d8d0d`. Ada 28 tabel di 24 halaman CMS. Sebanyak 18 tabel berpaginasi 
 | `php vendor/bin/phpunit --no-progress` | PASS, 128 tes dan 1.110 assertion pada SQLite in-memory. Regresi mencakup pencarian dan pengurutan lintas halaman, izin, serta validasi parameter. |
 | `npm run build`, Pint, sintaks JavaScript, dan `git diff --check` | PASS. |
 | Safari dan perangkat HP fisik | NOT RUN. |
+
+## Grup menu sidebar CMS · 28 Desember 2026
+
+Commit `a2f221d`. Dasbor dan POS menjadi tautan langsung. Operasional, Katalog & stok, Data master, Pelanggan & piutang, Laporan, dan Pengelolaan memakai disclosure bawaan browser. Grup halaman aktif terbuka saat halaman dimuat. Tautan dan grup ditampilkan berdasarkan izin yang sudah ada.
+
+- PASS — Chrome desktop 1440 px dan drawer pada 320, 390, serta 834 px dengan fixture SQLite. Ada 29 tujuan dan enam grup. Desktop membuka serta menutup Laporan dengan keyboard, submenu aktif terbuka saat pindah halaman, dan Escape pada drawer mengembalikan fokus ke tombol menu. Screenshot desktop terang dan drawer gelap ditinjau.
+- PASS — `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` pada fixture SQLite, termasuk submenu Laporan, hover tabel, navigasi, checkout, dan pembayaran POS.
+- PASS — `php vendor/bin/phpunit --no-progress` pada SQLite in-memory, 129 tes dan 1.120 assertion. Regresi memeriksa grup terbuka pada route aktif dan hak akses pengguna yang hanya bisa membuka satu laporan. Build, Pint, sintaks JavaScript, serta `git diff --check` lulus.
+- NOT RUN — Safari dan HP fisik.
