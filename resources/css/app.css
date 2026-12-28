@@ -1666,7 +1666,11 @@ fieldset { min-width:0; } .checkout-layout>* { min-width:0; } .payment-accordion
 .record-table .record-empty { color:var(--muted); text-align:center; }
 .record-table-frame .dt-layout-row:not(.dt-layout-table) { gap:6px 12px; padding:8px 12px; }
 .record-table-frame .dt-layout-start:has(.dt-length) { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; }
-.record-table-frame .dt-layout-end:has(.dt-search) { width:100%; }
+.record-table-frame .dt-layout-end:has(.dt-search) { margin-inline-start:auto; }
+@media(min-width:600px) {
+    .record-table-frame .dt-search { flex-wrap:nowrap; }
+    .record-table-frame .dt-search label { white-space:nowrap; }
+}
 .record-table-frame .cms-table-sort { padding-block:8px; }
 .record-status { color:var(--muted); font-size:13px; font-weight:650; }
 .record-status--active,.record-link { color:var(--secondary); }

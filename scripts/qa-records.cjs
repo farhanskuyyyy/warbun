@@ -44,7 +44,14 @@ async function login(page, email) {
                     }
                     if (indexes.includes(route)) {
                         assert.equal(await page.locator('main input[type="search"]').count(), 1);
-                        assert(await page.locator('.record-table-frame .dt-search input').isVisible());
+                        const tableSearch = page.locator('.record-table-frame .dt-search input');
+                        assert(await tableSearch.isVisible());
+                        if (width >= 834) {
+                            assert(await tableSearch.evaluate(input => {
+                                const frame = input.closest('.record-table-frame');
+                                return Math.abs(frame.getBoundingClientRect().right - input.getBoundingClientRect().right) <= 24;
+                            }), `Search aligns to the right on ${route} at ${width}px`);
+                        }
                     }
                     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route} overflows at ${width}px`);
                     if (route === 'debt' && width === 834) {
