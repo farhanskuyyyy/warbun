@@ -33,7 +33,7 @@ function readPage(table, draw) {
     };
 }
 
-function requestPage(failure, externalSearch) {
+function requestPage(failure, clearLegacySearch) {
     let request;
     return async ({ draw, start, length, order, search }, callback) => {
         request?.abort();
@@ -45,7 +45,7 @@ function requestPage(failure, externalSearch) {
         url.searchParams.delete('table_column');
         url.searchParams.delete('table_order');
         url.searchParams.delete('table_search');
-        if (externalSearch) url.searchParams.delete('search');
+        if (clearLegacySearch) url.searchParams.delete('search');
         if (search.value.trim()) url.searchParams.set('table_search', search.value.trim());
         if (order.length) {
             url.searchParams.set('table_column', String(order[0].column));
@@ -117,11 +117,13 @@ function enhance(table) {
     const fallback = table.nextElementSibling;
     const candidateSearch = document.querySelectorAll('main form[method="get" i] input[name="search"]');
     const externalSearch = paginated && candidateSearch.length === 1 ? candidateSearch[0] : null;
-    const searchValue = url.searchParams.get('table_search') ?? externalSearch?.value ?? '';
+    const compactLayout = table.classList.contains('record-table');
+    const useLegacySearch = Boolean(externalSearch) || compactLayout;
+    const legacySearch = useLegacySearch ? url.searchParams.get('search') : null;
+    const searchValue = url.searchParams.get('table_search') ?? externalSearch?.value ?? legacySearch ?? '';
     const pageLength = paginated ? Number(table.dataset.tableLength) : 10;
     const columns = headers.map(({ orderable }) => ({ orderable, searchable: orderable }));
     const lengthMenu = paginated ? [10, 15, 20, 25, 30, 50, 100] : [10, 25, 50, 100];
-    const compactLayout = table.classList.contains('record-table');
     const failure = document.createElement('div');
     failure.className = 'cms-table-error';
     failure.hidden = true;
@@ -164,7 +166,7 @@ function enhance(table) {
             displayStart: (Number(table.dataset.tablePage) - 1) * pageLength,
             search: { search: searchValue },
             searchDelay: 350,
-            ajax: requestPage(failure, externalSearch),
+            ajax: requestPage(failure, useLegacySearch),
         }),
         createdRow(row, data, _index, cells) {
             cells.forEach((cell, index) => {
@@ -178,6 +180,13 @@ function enhance(table) {
     retry.addEventListener('click', () => api.ajax.reload(null, false));
     const search = externalSearch ?? api.table().container().querySelector('.dt-search input');
     if (search) search.maxLength = 150;
+    const filterSearch = paginated ? document.querySelector('[data-preserve-table-search]') : null;
+    if (filterSearch && search) {
+        filterSearch.form.addEventListener('submit', () => {
+            filterSearch.value = search.value.trim();
+            filterSearch.disabled = filterSearch.value === '';
+        });
+    }
     if (externalSearch) {
         let timer;
         externalSearch.value = searchValue;

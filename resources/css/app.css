@@ -1647,8 +1647,6 @@ fieldset { min-width:0; } .checkout-layout>* { min-width:0; } .payment-accordion
 .record-toolbar > .record-filters { flex:1 1 auto; }
 .record-filters .field { flex:0 1 auto; min-width:0; }
 .record-filters .field > :is(select,input) { width:100%; }
-.record-filters .record-search { flex:1 1 220px; max-width:27rem; }
-.record-toolbar .record-search input::placeholder { color:var(--muted); opacity:1; }
 .record-toolbar .field,.record-filters .field,.record-form-fields .field { font-size:13px; font-weight:650; }
 .record-filters :is(input, select),.record-form-fields :is(input, select, textarea) { font-weight:400; }
 .record-table-frame { min-width:0; overflow:auto; border:1px solid var(--line); border-radius:8px; background:var(--surface); }
@@ -1668,6 +1666,7 @@ fieldset { min-width:0; } .checkout-layout>* { min-width:0; } .payment-accordion
 .record-table .record-empty { color:var(--muted); text-align:center; }
 .record-table-frame .dt-layout-row:not(.dt-layout-table) { gap:6px 12px; padding:8px 12px; }
 .record-table-frame .dt-layout-start:has(.dt-length) { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; }
+.record-table-frame .dt-layout-end:has(.dt-search) { width:100%; }
 .record-table-frame .cms-table-sort { padding-block:8px; }
 .record-status { color:var(--muted); font-size:13px; font-weight:650; }
 .record-status--active,.record-link { color:var(--secondary); }
@@ -1715,10 +1714,8 @@ fieldset { min-width:0; } .checkout-layout>* { min-width:0; } .payment-accordion
 
 @media(max-width:599px) {
     .record-register { gap:16px; }
-    .record-filters .record-search { flex-basis:180px; }
-    .record-filters .field:not(.record-search) { flex:1 1 120px; }
-    .customer-filters .record-search { flex-basis:100%; }
-    .customer-filters .field:not(.record-search) { flex-basis:105px; }
+    .record-filters .field { flex:1 1 120px; }
+    .customer-filters .field { flex-basis:105px; }
     .record-toolbar .button-primary { margin-inline-start:0; }
     .record-toolbar-actions { margin-inline-start:0; }
     .record-form { padding:14px; }

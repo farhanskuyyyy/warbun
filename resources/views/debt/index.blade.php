@@ -29,6 +29,8 @@
     <section class="record-section" aria-labelledby="debt-transactions">
         <h2 id="debt-transactions">{{ __('Debt Transactions') }}</h2>
         <form method="GET" action="{{ route($isOverview ? 'debt.dashboard' : 'debt.index') }}" class="record-filters debt-filters">
+            @php($tableSearch = request('table_search', ''))
+            <input type="hidden" name="table_search" value="{{ $tableSearch }}" data-preserve-table-search @disabled($tableSearch === '')>
             <label class="field">
                 {{ __('Status') }}
                 <select name="status">

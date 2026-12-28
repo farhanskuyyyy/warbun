@@ -5,16 +5,6 @@
 @endcan
 
 <div class="record-register">
-    <div class="record-toolbar">
-        <form method="GET" action="{{ route($resource.'.index') }}" class="record-filters">
-            <label class="field record-search">
-                <span>{{ __('Search') }}</span>
-                <input type="search" name="search" maxlength="150" value="{{ request('table_search', request('search')) }}">
-            </label>
-            <button type="submit" class="button-secondary">{{ __('Search') }}</button>
-        </form>
-    </div>
-
     <div class="record-table-frame">
         <x-cms-table :records="$records" class="record-table" :aria-label="$label">
             <thead>

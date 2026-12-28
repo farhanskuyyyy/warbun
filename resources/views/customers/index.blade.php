@@ -12,10 +12,8 @@
 <div class="record-register">
     <div class="record-toolbar">
         <form method="GET" action="{{ route('customers.index') }}" class="record-filters customer-filters">
-            <label class="field record-search">
-                {{ __('Search') }}
-                <input type="search" name="search" maxlength="150" value="{{ request('table_search', request('search')) }}" placeholder="{{ __('Search name, phone, email...') }}">
-            </label>
+            @php($tableSearch = request('table_search', request('search', '')))
+            <input type="hidden" name="table_search" value="{{ $tableSearch }}" data-preserve-table-search @disabled($tableSearch === '')>
             <label class="field">
                 {{ __('Status') }}
                 <select name="status">

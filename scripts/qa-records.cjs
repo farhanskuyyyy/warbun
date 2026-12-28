@@ -42,6 +42,10 @@ async function login(page, email) {
                     if (indexes.includes(route) || route === 'customers/1') {
                         await page.locator('.record-table-frame .dt-container').first().waitFor();
                     }
+                    if (indexes.includes(route)) {
+                        assert.equal(await page.locator('main input[type="search"]').count(), 1);
+                        assert(await page.locator('.record-table-frame .dt-search input').isVisible());
+                    }
                     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route} overflows at ${width}px`);
                     if (route === 'debt' && width === 834) {
                         assert.equal(await page.locator('.debt-ledger tbody td.record-number').first()
@@ -63,7 +67,7 @@ async function login(page, email) {
             await page.waitForURL('**/' + resource);
             const row = page.locator('.record-table tbody tr').filter({ hasText: name });
             assert(await row.locator('.record-status--muted').isVisible());
-            const search = page.locator('input[name=search]');
+            const search = page.locator('.record-table-frame .dt-search input');
             await search.fill(name);
             await page.waitForURL(url => url.searchParams.get('table_search') === name);
             await row.locator('.crud-action-edit').press('Enter');
@@ -76,6 +80,19 @@ async function login(page, email) {
         }
 
         await page.setViewportSize({ width: 390, height: 900 });
+        await page.goto('/product-types?search=Other');
+        const tableSearch = page.locator('.record-table-frame .dt-search input');
+        assert.equal(await tableSearch.inputValue(), 'Other');
+        await tableSearch.clear();
+        await page.waitForURL(url => !url.searchParams.has('search') && !url.searchParams.has('table_search'));
+
+        await page.goto('/customers');
+        await tableSearch.fill('Demo');
+        await page.locator('select[name=has_debt]').selectOption('yes');
+        await page.locator('.customer-filters button[type=submit]').click();
+        await page.waitForURL(url => url.searchParams.get('has_debt') === 'yes' && url.searchParams.get('table_search') === 'Demo');
+        assert.equal(await tableSearch.inputValue(), 'Demo');
+
         await page.goto('/customers/1/edit');
         const edit = page.locator('[data-customer-form]');
         assert.equal(await edit.locator('input[name=_method]').getAttribute('value'), 'PUT');
@@ -88,9 +105,10 @@ async function login(page, email) {
 
         await page.goto('/debt/dashboard');
         assert(await page.locator('.debt-balances').isVisible());
+        await tableSearch.fill('Sari');
         await page.locator('select[name=status]').selectOption('overdue');
         await page.locator('.debt-filters button[type=submit]').click();
-        await page.waitForURL(url => url.searchParams.get('status') === 'overdue');
+        await page.waitForURL(url => url.searchParams.get('status') === 'overdue' && url.searchParams.get('table_search') === 'Sari');
         const overdue = page.locator('.debt-ledger tbody tr');
         assert(await overdue.count() > 0);
         assert.equal(await overdue.locator('.debt-overdue').count(), await overdue.count());
