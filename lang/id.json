@@ -959,5 +959,18 @@
     "Cash payments require an active cashier shift.": "Pembayaran tunai memerlukan shift kasir aktif.",
     "All": "Semua",
     "Choose customer": "Pilih pelanggan",
-    "Sale options": "Opsi transaksi"
+    "Sale options": "Opsi transaksi",
+    "Back to users": "Kembali ke pengguna",
+    "There are no roles you can assign.": "Belum ada peran yang bisa Anda tetapkan.",
+    "Use at least 12 characters.": "Gunakan minimal 12 karakter.",
+    "Edit access": "Ubah akses",
+    "Inactive users cannot access the workspace.": "Akun nonaktif tidak bisa masuk ke ruang kerja.",
+    "Choose a role": "Pilih peran",
+    ":count permissions": ":count izin",
+    "Edit permissions": "Ubah izin",
+    "No users found": "Tidak ada pengguna yang ditemukan",
+    "Your account": "Akun Anda",
+    "Edit permissions for :role": "Ubah izin :role",
+    "Find permission": "Cari izin",
+    "No matching permissions": "Tidak ada izin yang cocok"
 }

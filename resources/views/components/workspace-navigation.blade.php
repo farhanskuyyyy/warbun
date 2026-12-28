@@ -55,6 +55,7 @@
         'orders.index' => ['orders.index', 'orders.show', 'orders.update-status', 'orders.payment'],
         'debt.index' => ['debt.index', 'debt.create'],
         'debt.dashboard' => ['debt.dashboard'],
+        'users.index' => ['users.*', 'roles.edit'],
     ];
     $isActive = fn (string $name) => request()->routeIs(...($activeRoutes[$name]
         ?? (str_starts_with($name, 'reports.') ? [$name] : [$name, explode('.', $name)[0].'.*'])));

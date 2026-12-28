@@ -155,8 +155,11 @@ Route::get('/my-orders', [CustomerFrontController::class, 'history'])->middlewar
 
 Route::middleware(['auth', BackofficePermission::class])->group(function () {
     Route::get('/users', [ManagementController::class, 'users'])->name('users.index');
+    Route::get('/users/create', [ManagementController::class, 'createUser'])->name('users.create');
     Route::post('/users', [ManagementController::class, 'storeUser'])->name('users.store');
+    Route::get('/users/{user}/edit', [ManagementController::class, 'editUser'])->name('users.edit');
     Route::put('/users/{user}', [ManagementController::class, 'updateUser'])->name('users.update');
+    Route::get('/roles/{role}/edit', [ManagementController::class, 'editRole'])->name('roles.edit');
     Route::put('/roles/{role}', [ManagementController::class, 'role'])->name('roles.update');
     Route::get('/settings', [ManagementController::class, 'settings'])->name('settings.index');
     Route::put('/settings', [ManagementController::class, 'saveSettings'])->name('settings.update');

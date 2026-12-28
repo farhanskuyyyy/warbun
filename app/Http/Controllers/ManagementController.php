@@ -6,7 +6,9 @@ use App\Models\AuditLog;
 use App\Models\User;
 use App\Support\CmsTable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -21,10 +23,21 @@ class ManagementController extends Controller
             ['name', 'email', null, 'is_active'],
             ['name', 'email', 'roles.name'],
         );
-        $roles = Role::with('permissions')->get();
-        $permissions = Permission::orderBy('name')->get();
+        $actor = $request->user();
+        $roles = $actor->can('permissions.assign') ? $this->assignableRoles() : collect();
+        $canCreate = $roles->isNotEmpty() && $actor->can('users.create');
+        $canEdit = $roles->isNotEmpty() && $actor->can('users.update');
+        $editableRoles = $actor->can('roles.update') ? $roles->whereNotIn('name', ['owner', 'super-admin']) : collect();
+        $assignableIds = $roles->pluck('id')->all();
 
-        return CmsTable::view('management.users', compact('users', 'roles', 'permissions'));
+        return CmsTable::view('management.users', compact('users', 'canCreate', 'canEdit', 'editableRoles', 'assignableIds'));
+    }
+
+    public function createUser()
+    {
+        abort_unless(auth()->user()->can('permissions.assign'), 403);
+
+        return view('management.user-create', ['roles' => $this->assignableRoles()]);
     }
 
     public function storeUser(Request $request)
@@ -38,19 +51,26 @@ class ManagementController extends Controller
             AuditLog::log('user.created', $user, null, $user->only(['name', 'email']));
         });
 
-        return back()->with('success', __('Staff created'));
+        return redirect()->route('users.index')->with('success', __('Staff created'));
+    }
+
+    public function editUser(User $user)
+    {
+        $this->authorizeUserUpdate($user);
+
+        return view('management.user-edit', [
+            'staff' => $user,
+            'roles' => $this->assignableRoles(),
+            'canDisable' => auth()->user()->can('users.disable'),
+        ]);
     }
 
     public function updateUser(Request $request, User $user)
     {
         $v = $request->validate(['role' => 'required|exists:roles,name', 'is_active' => 'required|boolean']);
-        abort_unless(auth()->user()->can('permissions.assign'), 403);
-        abort_if($user->id === auth()->id(), 422);
+        $this->authorizeUserUpdate($user);
         if ($user->is_active !== $request->boolean('is_active')) {
             abort_unless(auth()->user()->can('users.disable'), 403);
-        }
-        foreach ($user->roles as $currentRole) {
-            $this->authorizeRole($currentRole);
         }
         $this->authorizeRole(Role::findByName($v['role']));
         DB::transaction(function () use ($v, $user) {
@@ -62,15 +82,23 @@ class ManagementController extends Controller
             AuditLog::log('user.permissions_updated', $user, $old, ['is_active' => $user->is_active, 'role' => $v['role']]);
         });
 
-        return back()->with('success', __('Staff updated'));
+        return redirect()->route('users.index')->with('success', __('Staff updated'));
+    }
+
+    public function editRole(Role $role)
+    {
+        $this->authorizeRoleUpdate($role);
+        $groups = Permission::orderBy('name')->get()
+            ->filter(fn ($permission) => auth()->user()->can($permission->name))
+            ->groupBy(fn ($permission) => Str::before($permission->name, '.'));
+
+        return view('management.role-edit', compact('role', 'groups'));
     }
 
     public function role(Request $request, Role $role)
     {
         $v = $request->validate(['permissions' => 'sometimes|array', 'permissions.*' => 'required|distinct|exists:permissions,name']);
-        abort_unless(auth()->user()->can('permissions.assign'), 403);
-        abort_if(in_array($role->name, ['super-admin', 'owner']), 422);
-        $this->authorizeRole($role);
+        $this->authorizeRoleUpdate($role);
         foreach ($v['permissions'] ?? [] as $permission) {
             abort_unless(auth()->user()->can($permission), 403);
         }
@@ -80,17 +108,44 @@ class ManagementController extends Controller
             AuditLog::log('role.updated', $role, ['permissions' => $old], $v);
         });
 
-        return back()->with('success', __('Role permissions updated'));
+        return redirect(route('users.index').'#role-permissions')->with('success', __('Role permissions updated'));
+    }
+
+    private function assignableRoles(): Collection
+    {
+        return Role::with('permissions')->orderBy('name')->get()
+            ->filter(fn (Role $role) => $this->canManageRole($role));
+    }
+
+    private function authorizeUserUpdate(User $user): void
+    {
+        abort_unless(auth()->user()->can('permissions.assign'), 403);
+        abort_if($user->id === auth()->id(), 422);
+        foreach ($user->roles as $currentRole) {
+            $this->authorizeRole($currentRole);
+        }
+    }
+
+    private function authorizeRoleUpdate(Role $role): void
+    {
+        abort_unless(auth()->user()->can('permissions.assign'), 403);
+        abort_if(in_array($role->name, ['super-admin', 'owner'], true), 422);
+        $this->authorizeRole($role);
     }
 
     private function authorizeRole(Role $role): void
     {
-        if ($role->name === 'super-admin') {
-            abort_unless(auth()->user()->hasRole('super-admin') || auth()->user()->hasRole('owner'), 403);
+        abort_unless($this->canManageRole($role), 403);
+    }
+
+    private function canManageRole(Role $role): bool
+    {
+        $actor = auth()->user();
+        if ($role->name === 'super-admin' && ! $actor->hasRole('super-admin') && ! $actor->hasRole('owner')) {
+            return false;
         }
-        foreach ($role->permissions as $permission) {
-            abort_unless(auth()->user()->can($permission->name), 403);
-        }
+
+        return $role->permissions->every(fn ($permission) => $actor->can($permission->name));
     }
 
     public function settings()

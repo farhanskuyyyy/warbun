@@ -76,6 +76,9 @@ Halaman bertanda **Adaptasi** tidak punya frame khusus yang diverifikasi dalam p
 | `/units/create` | `units.create` | P07 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
 | `/units/{unit}/edit` | `units.edit` | P07 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
 | `/users` | `users.index` | P07 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
+| `/users/create` | `users.create` | P07 | Form buat staf | [x] | [x] | [x] |
+| `/users/{user}/edit` | `users.edit` | P07 | Form ubah akses staf | [x] | [x] | [x] |
+| `/roles/{role}/edit` | `roles.edit` | P07 | Izin peran dan pencarian | [x] | [x] | [x] |
 | `/verify-email` | `verification.notice` | P02 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
 
 Lihat FINAL-QA untuk408 pemeriksaan render/viewport/theme (324 owner,36 customer,48 guest), pengujian alur dan batas pemeriksaannya.

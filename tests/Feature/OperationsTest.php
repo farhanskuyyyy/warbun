@@ -460,9 +460,15 @@ class OperationsTest extends TestCase
         $u = User::factory()->create();
         $u->givePermissionTo(['users.create', 'users.update', 'permissions.assign']);
         $this->actingAs($u);
+        $this->get(route('users.create'))
+            ->assertOk()
+            ->assertSee('value="customer"', false)
+            ->assertDontSee('value="owner"', false);
+        $this->get(route('users.edit', $this->owner))->assertForbidden();
         $this->post('/users', ['name' => 'Escalation', 'email' => 'escalation@example.com', 'password' => 'long-password', 'role' => 'owner'])->assertForbidden();
         $target = User::factory()->create();
         $target->assignRole('customer');
+        $this->get(route('users.edit', $target))->assertOk()->assertSee($target->email);
         $this->put('/users/'.$target->id, ['role' => 'customer', 'is_active' => false])->assertForbidden();
         $this->assertDatabaseHas('users', ['id' => $target->id, 'is_active' => true]);
     }
