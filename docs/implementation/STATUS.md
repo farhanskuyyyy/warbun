@@ -24,11 +24,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Resume record
 
 - Branch / HEAD saat agent mulai: `feat/warbun-final-ui`, dibuat dari `7338c34`.
-- Last completed task: setup demo portabel dengan katalog, foto, dan denah rak, commit `e302786`.
-- Current task: DONE untuk setup demo pada checkout baru. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
+- Last completed task: perbaikan label jenis pesanan POS, commit `61a2e3e`.
+- Current task: DONE untuk kontras pilihan aktif dan penjajaran label jenis pesanan di POS. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
 - Working tree changes milik pengguna: inspect; saat handoff ada `.DS_Store` modified, jangan ikut commit.
-- Commands/tests actually run during implementation:117 SQLite tests/962 assertions PASS;41 MySQL financial/layout tests/189 assertions PASS at checkpoint; build/Pint PASS;324 owner render checks plus36 customer/48 guest checks PASS; trusted browser interactions and network retry PASS; MySQL final-item race and legacy migration fixture PASS.
-- Next safe action: jalankan `composer setup` lalu `php artisan serve` pada checkout development baru.
+- Commands/tests actually run: 130 tes/1.131 assertion pada SQLite in-memory, build, Pint, serta regresi interaksi Chrome pada fixture SQLite lulus.
+- Next safe action: tinjau pilihan jenis pesanan POS di Safari dan HP fisik.
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -50,6 +50,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Handoff berikutnya
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
+
+### 28 Desember 2026 · Label jenis pesanan POS
+
+Commit teruji `61a2e3e`. `resources/css/app.css` memakai token tema untuk kontras label aktif serta menyejajarkan radio dengan teks di dialog mobile. Regresi di `scripts/qa-final-revamp.cjs` menguji tema terang dan gelap, klik label, keyboard, dan kolom pengiriman. Build, Pint, PHPUnit dan Chrome lulus. Safari dan HP fisik belum diuji. [Hasil QA](../../QA_REPORT.md#label-jenis-pesanan-pos--28-desember-2026).
 
 ### 27 Desember 2026 · Perbaikan pagination dan rencana opsi produk
 

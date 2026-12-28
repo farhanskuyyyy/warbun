@@ -420,3 +420,11 @@ Commit `e302786`. `composer setup` memakai SQLite sebagai konfigurasi bawaan clo
 | `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` | PASS pada SQLite disposable dengan denah baru, termasuk penyimpanan denah, checkout, dan transaksi POS uji. |
 | `php vendor/bin/phpunit --no-progress`, Pint, `composer validate --no-check-publish`, dan `git diff --check` | PASS. PHPUnit 130 tes dan 1.131 assertion pada SQLite in-memory. Tes gambar memeriksa file fixture, atribusi, pengulangan unduhan, dan foto unggahan CMS. |
 | Windows, Linux, dan perangkat HP fisik | NOT RUN. |
+
+## Label jenis pesanan POS · 28 Desember 2026
+
+Commit `61a2e3e`. Opsi Langsung dan Diantar memakai warna tema saat terpilih. Radio sejajar dengan teks di panel desktop dan dialog keranjang HP.
+
+- PASS — `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` pada Chrome dengan SQLite disposable. Label dapat diklik, tombol panah memindahkan fokus, dan kolom pengiriman mengikuti pilihan. Kontras teks pada kedua pilihan terpilih adalah 12,03:1 di tema terang dan 12,69:1 di tema gelap pada 1440 dan 390 px. Screenshot diperiksa. Pengujian tambahan pada 320 dan 360 px memastikan radio dan teks sejajar tanpa overflow di tema gelap.
+- PASS — `npm run build`, `php vendor/bin/phpunit --no-progress` pada SQLite in-memory (130 tes, 1.131 assertion), `vendor/bin/pint --test`, `node --check scripts/qa-final-revamp.cjs`, dan `git diff --check`. Aset CSS hasil build mengembalikan HTTP 200 pada port development 8080.
+- NOT RUN — Safari dan HP fisik.
