@@ -121,9 +121,6 @@ document.querySelector('[data-monitor-close]')?.addEventListener('click',()=>mon
 
 document.addEventListener('keydown',event=>{if(event.key==='Escape'){const dialogs=[...document.querySelectorAll('dialog[open]')];dialogs.at(-1)?.close();}});
 
-const posCheckout=document.getElementById('pos-checkout-dialog');
-document.querySelector('[data-pos-checkout-open]')?.addEventListener('click',()=>posCheckout.showModal());
-document.querySelector('[data-pos-checkout-close]')?.addEventListener('click',()=>posCheckout.close());
 if(!location.pathname.startsWith('/reports'))document.querySelectorAll('.cms-shell table').forEach(table=>{const labels=[...table.querySelectorAll('thead th')].map(h=>h.textContent.trim());if(!labels.length)return;table.classList.add('responsive-records');table.querySelectorAll('tbody tr').forEach(row=>[...row.children].forEach((cell,i)=>{if(cell.colSpan===1)cell.dataset.columnLabel=labels[i]||'';}));});
 
 if (document.querySelector('.cms-shell [data-cms-table]')) import('./cms-tables');

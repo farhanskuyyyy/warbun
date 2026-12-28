@@ -6,6 +6,8 @@ if (configElement) {
     const config = JSON.parse(configElement.textContent);
     const labels = config.text;
     const field = id => document.getElementById(id);
+    const checkout = field('pos-checkout-dialog');
+    const checkoutButton = document.querySelector('[data-pos-checkout-open]');
     const money = value => new Intl.NumberFormat(config.locale, {style: 'currency', currency: 'IDR', maximumFractionDigits: 2}).format(value);
     const cart = [];
     let requestKey = newRequestKey();
@@ -141,6 +143,8 @@ if (configElement) {
         field('customerId').required = isDelivery() || debt;
         field('shippingFee').textContent = deliveryPending ? '…' : money(config.shippingCost);
         field('creditInfo').textContent = debt ? (customer?.eligible ? labels.availableCredit + ': ' + money(customer.available) : labels.notEligible) : '';
+        field('creditInfo').classList.toggle('is-error', debt && !customer?.eligible);
+        field('chooseCreditCustomer').hidden = !debt || Boolean(customer?.eligible);
         field('paidAmountLabel').textContent = debt ? labels.deposit : labels.paidAmount;
         field('depositHelp').hidden = !debt;
         field('debtPreview').hidden = !debt;
@@ -152,12 +156,13 @@ if (configElement) {
         field('total').textContent = field('posDockTotal').textContent = deliveryPending ? '…' : money(total / 100);
         field('paymentTotal').textContent = deliveryPending ? '…' : money(total / 100);
         field('paymentHint').textContent = issue;
+        field('paymentChange').hidden = debt;
         field('changeTotal').textContent = money(debt || deliveryPending ? 0 : Math.max(0, paid - total) / 100);
         field('exactAmount').hidden = debt;
         field('exactAmount').disabled = loading || !cart.length || deliveryPending || total <= 0 || discount > subtotal;
         field('payBtn').disabled = loading || savingCustomer || pendingScans > 0 || !cart.length || !config.activeShift
             || deliveryPending || Boolean(issue) || (debt && (!customer?.eligible || remaining > Math.round(Number(customer.available) * 100)));
-        document.querySelector('[data-pos-checkout-open]').disabled = loading || pendingScans > 0 || !cart.length || !config.activeShift || deliveryPending;
+        checkoutButton.disabled = loading || pendingScans > 0 || !cart.length || !config.activeShift || deliveryPending;
         syncProductActions();
         if (field('newCustomerBtn')) field('newCustomerBtn').disabled = loading || savingCustomer;
         field('barcodeInput').disabled = loading || !config.activeShift;
@@ -321,10 +326,11 @@ if (configElement) {
 
         field('lastReceiptLink').href = receiptUrl;
         field('lastReceiptLink').hidden = false;
-        field('pos-checkout-dialog').close();
+        checkout.close();
         field('pos-cart-dialog').close();
         cart.length = 0;
         field('saleForm').reset();
+        field('posPaymentOptions').open = false;
         field('receiptPaper').value = paper;
         field('customerId').dispatchEvent(new Event('change'));
         checkDelivery();
@@ -378,11 +384,27 @@ if (configElement) {
         }
     });
 
+    function focusPaidAmount() {
+        const input = field('paidAmount');
+        input.focus();
+        input.select();
+    }
+
+    checkoutButton.addEventListener('click', () => {
+        checkout.showModal();
+        focusPaidAmount();
+    });
+    checkout.querySelector('[data-pos-checkout-close]').addEventListener('click', () => checkout.close());
+    field('chooseCreditCustomer').addEventListener('click', () => {
+        checkout.close();
+        field('customerId').focus();
+    });
+
     field('exactAmount').addEventListener('click', () => {
         const input = field('paidAmount');
         input.value = (amounts().total / 100).toFixed(2);
         input.dispatchEvent(new Event('input'));
-        input.focus();
+        focusPaidAmount();
     });
 
     field('productSearch').addEventListener('input', event => {
