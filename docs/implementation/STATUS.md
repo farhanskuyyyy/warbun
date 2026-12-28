@@ -23,11 +23,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 ## Resume record
 
-- Branch awal `main` pada `c37757a`.
-- Pekerjaan terakhir mencakup kotak metode bayar POS (`2389079`), pengelolaan staf dan peran (`d434dc8`), serta checkout POS bertahap (`892cbe4`, `a7b9c57`).
+- Branch awal `main` pada `6ccc10c`.
+- Pekerjaan terakhir adalah aktivasi utang dari form edit pelanggan existing (`56e8c68`).
 - Perubahan pengguna pada `.DS_Store` berada di luar commit.
-- Pemeriksaan mencakup 131 tes dan 1.145 assertion SQLite in-memory, Vite build, Pint, serta `qa-final-revamp.cjs`, `qa-barcode.cjs`, dan `qa-users.cjs` dengan database disposable.
-- Review berikutnya dapat dilakukan pada `/pos` dan `/users` di server development 8080. Safari, keyboard virtual HP, dan printer fisik belum diperiksa.
+- Pemeriksaan mencakup 134 tes dan 1.179 assertion SQLite in-memory, Vite build, Pint, serta `qa-records.cjs` dengan database disposable.
+- Review berikutnya dapat dilakukan lewat `/customers` dan `/pos` di server development 8080. Safari dan HP fisik belum diperiksa.
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -49,6 +49,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Handoff berikutnya
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
+
+### 29 Desember 2026 · Aktifkan utang pelanggan existing
+
+Commit teruji `56e8c68`. `CustomerController` dan form pelanggan memungkinkan staf dengan izin tambah dan ubah pelanggan membuat akun login untuk profil existing dan mengaktifkan utang saat menyimpan. Riwayat memakai ID pelanggan yang sama, dan status kredit `blocked` atau `suspended` dipertahankan. Validator, Blade, terjemahan, dan regresi PHPUnit/Chrome mencakup alur sebelum dan setelah akun ditautkan. [Hasil QA](../../QA_REPORT.md#akun-login-dan-utang-pelanggan-existing--29-desember-2026).
 
 ### 28 Desember 2026 · Checkout POS bertahap dan pengelolaan staf
 

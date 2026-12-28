@@ -499,3 +499,11 @@ Commit `892cbe4` dan `a7b9c57`. Kasir memilih metode pembayaran dan melengkapi p
 | Review tampilan di Chrome | PASS setelah memperbaiki label langkah yang terlalu rapat pada 320 px. Regresi memeriksa lebar label dan screenshot diperiksa ulang. Dialog pembayaran juga diperiksa pada 390 dan 1440 px. |
 | `php vendor/bin/phpunit --no-progress`, Pint, Vite build, sintaks JavaScript, dan `git diff --check` | PASS. 131 tes dan 1.145 assertion SQLite in-memory. Aset JS/CSS hasil build mengembalikan HTTP 200 di port development 8080. |
 | Safari, keyboard virtual HP, scanner dan printer fisik | NOT RUN. |
+
+## Akun login dan utang pelanggan existing · 29 Desember 2026
+
+Commit `56e8c68`. Akun pelanggan dapat dibuat dan ditautkan saat menyimpan form edit. Persetujuan kredit pada profil `restricted` sekarang menghasilkan `eligible`, dengan pembatasan `suspended` dan `blocked` tetap berlaku. Product Design SOP dan Antislop UI dipakai bersama referensi shell CMS FigCraft node `20805`.
+
+- PASS — `node scripts/qa-records.cjs` di Chrome dan SQLite disposable. 132 render regresi, ditambah form akun dan kredit pada 320, 390, 834, serta 1440 px dalam dua tema. Klik dan keyboard, kredit yang terkunci sebelum memilih buat akun, validasi konfirmasi kata sandi, tautan akun setelah simpan, limit dan status layak di POS, serta pemeriksaan visual desktop dan mobile lulus.
+- PASS — PHPUnit 134 tes dan 1.179 assertion pada SQLite in-memory. Tes mencakup izin, email sudah dipakai, kata sandi tidak dikirim balik saat validasi gagal, larangan mengganti akun yang sudah tertaut, riwayat tetap pada profil yang sama, dan transaksi utang aktual setelah aktivasi. Vite build, Pint, sintaks JavaScript, dan `git diff --check` lulus.
+- NOT RUN — Safari dan HP fisik. Pengujian mutasi memakai database disposable dan in-memory.
