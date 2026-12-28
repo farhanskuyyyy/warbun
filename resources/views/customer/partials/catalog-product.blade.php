@@ -1,6 +1,7 @@
 <article class="catalog-product" data-catalog-card>
     <a class="catalog-product-image" href="{{ $product['url'] ?? '' }}" aria-label="{{ $product['name'] ?? '' }}">
         <img loading="lazy" @if(!empty($product['image'])) src="{{ $product['image'] }}" @else hidden @endif alt="">
+        <span class="brand catalog-image-watermark" aria-hidden="true">warbun</span>
         <span class="product-type-placeholder" @if(!empty($product['image'])) hidden @endif>
             <span data-catalog-category>{{ $product['category'] ?? '' }}</span>
             <span data-catalog-unit>{{ $product['unit'] ?? '' }}</span>

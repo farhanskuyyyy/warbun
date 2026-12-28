@@ -6,6 +6,7 @@ use App\Models\Product;
 use Database\Seeders\WarungCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ShoppingFlowTest extends TestCase
@@ -32,6 +33,26 @@ class ShoppingFlowTest extends TestCase
         $this->assertStringNotContainsString('dark:', $pagination);
 
         $this->getJson($url.'?search=Indomie')->assertOk()->assertJsonPath('pagination', '');
+    }
+
+    public function test_catalog_uses_the_public_disk_image_in_initial_and_filtered_cards(): void
+    {
+        $this->seed(WarungCatalogSeeder::class);
+        $product = Product::where('sku', 'IND-001')->firstOrFail();
+        $product->update(['image' => 'products/catalog-photo.webp']);
+        $url = route('customer.shop', ['search' => $product->name]);
+        $photo = Storage::disk('public')->url($product->image);
+
+        $this->get($url)
+            ->assertOk()
+            ->assertSee('src="'.$photo.'"', false)
+            ->assertSee('class="brand catalog-image-watermark"', false);
+        $this->getJson($url)
+            ->assertOk()
+            ->assertJsonPath('products.0.image', $photo);
+        $this->getJson(route('customer.product', $product))
+            ->assertOk()
+            ->assertJsonPath('image', $photo);
     }
 
     public function test_quote_uses_current_prices_and_shipping_without_reserving_stock(): void

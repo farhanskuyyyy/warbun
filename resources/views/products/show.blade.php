@@ -18,6 +18,11 @@
             </div>
         </div>
 
+        @if($product->image)
+            <img class="mb-5 h-40 w-40 rounded-lg border border-[var(--line)] bg-white object-contain"
+                src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($product->image) }}" alt="{{ $product->name }}">
+        @endif
+
         <div class="grid grid-cols-2 gap-4">
             <div>
                 <p class="text-xs text-gray-500 uppercase">{{ __('Category') }}</p>

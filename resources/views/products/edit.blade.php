@@ -9,7 +9,15 @@
     <div class="bg-white rounded-xl p-6 border border-gray-100">
         <form action="{{ route('products.update', $product) }}" method="POST" enctype="multipart/form-data">
             @csrf
-        <label class="field">{{ __('Product image') }}<input type="file" name="image_upload" accept="image/jpeg,image/png,image/webp"></label>
+            @if($product->image)
+                <img class="mb-3 h-28 w-28 rounded-lg border border-[var(--line)] bg-white object-contain"
+                    src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($product->image) }}" alt="{{ $product->name }}">
+            @endif
+            <label class="field mb-4">
+                {{ __('Product image') }}
+                <input type="file" name="image_upload" accept="image/jpeg,image/png,image/webp">
+                @error('image_upload') <span class="field-error">{{ $message }}</span> @enderror
+            </label>
             @method('PUT')
             
             <div class="space-y-4">
