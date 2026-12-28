@@ -8,6 +8,11 @@ if (configElement) {
     const field = id => document.getElementById(id);
     const checkout = field('pos-checkout-dialog');
     const checkoutButton = document.querySelector('[data-pos-checkout-open]');
+    const checkoutNext = checkout.querySelector('[data-pos-checkout-next]');
+    const checkoutBack = checkout.querySelector('[data-pos-checkout-back]');
+    const checkoutClose = checkout.querySelector('[data-pos-checkout-close]');
+    const customerSearch = field('posCustomerSearch');
+    let checkoutStep = 1;
     const money = value => new Intl.NumberFormat(config.locale, {style: 'currency', currency: 'IDR', maximumFractionDigits: 2}).format(value);
     const cart = [];
     let requestKey = newRequestKey();
@@ -36,6 +41,38 @@ if (configElement) {
     function scanStatus(message, error = false) {
         field('scanState').textContent = message;
         field('scanState').classList.toggle('is-error', error);
+    }
+
+    function renderCustomerPicker() {
+        const debt = paymentMethod() === 'debt';
+        const selection = field('customerId').value;
+        const selected = customers.get(selection);
+        const query = customerSearch.value.trim().toLocaleLowerCase();
+        const phoneQuery = /^[+\d().\s-]+$/.test(query) ? query.replace(/\D/g, '') : '';
+        const customerLabel = customer => [customer.name, customer.phone].filter(Boolean).join(' · ');
+        const matches = [...customers.values()].filter(customer => (!debt || customer.eligible) && (
+            customer.name.toLocaleLowerCase().includes(query) ||
+            (phoneQuery && (customer.phone || '').replace(/\D/g, '').includes(phoneQuery))
+        ));
+        const list = field('posCustomerResults');
+        field('posCustomerSelection').textContent = selected ? customerLabel(selected) : debt ? labels.chooseCustomer : labels.walkIn;
+        list.replaceChildren();
+        const options = matches.slice(0, 8).map(customer => ({id: String(customer.id), label: customerLabel(customer)}));
+        if (!debt) options.unshift({id: '', label: labels.walkIn});
+        for (const option of options) {
+            const button = text('button', option.label, 'button-secondary');
+            button.type = 'button';
+            button.setAttribute('aria-pressed', String(selection === option.id));
+            button.addEventListener('click', () => {
+                field('customerId').value = option.id;
+                field('customerId').dispatchEvent(new Event('change', {bubbles: true}));
+                field('posCustomerSelection').focus({preventScroll: true});
+            });
+            list.append(button);
+        }
+        if (matches.length === 0 || matches.length > 8) {
+            list.append(text('p', matches.length ? labels.refineCustomerSearch : labels.noCustomers, 'pos-credit-info'));
+        }
     }
 
     function add(product) {
@@ -134,18 +171,19 @@ if (configElement) {
         const deliveryPending = isDelivery() && (!deliveryReady || !field('shippingAddressId').value || field('shippingAddressId').dataset.busy === 'true');
         let issue = '';
         if (cart.length && !deliveryPending) {
-            if (discount > subtotal) issue = labels.discountAboveSubtotal;
-            else if (total <= 0) issue = labels.zeroTotal;
+            if (total <= 0) issue = labels.zeroTotal;
             else if (debt && customer?.eligible && paid >= total) issue = labels.depositTooHigh;
             else if (!debt && remaining > 0) issue = labels.shortfall.replace(':amount', money(remaining / 100));
         }
-        field('deliveryFields').hidden = !isDelivery();
+        if (field('posDiscountError')) field('posDiscountError').textContent = discount > subtotal ? labels.discountAboveSubtotal : field('discount').validationMessage;
+        field('posDeliveryCustomerRequired').hidden = !isDelivery() || Boolean(customer);
+        field('deliveryFields').hidden = !isDelivery() || !customer;
         field('shippingAddress').required = isDelivery();
-        field('customerId').required = isDelivery() || debt;
         field('shippingFee').textContent = deliveryPending ? '…' : money(config.shippingCost);
         field('creditInfo').textContent = debt ? (customer?.eligible ? labels.availableCredit + ': ' + money(customer.available) : labels.notEligible) : '';
         field('creditInfo').classList.toggle('is-error', debt && !customer?.eligible);
-        field('chooseCreditCustomer').hidden = !debt || Boolean(customer?.eligible);
+        field('paymentCustomerSlot').hidden = !debt;
+        if (field('newCustomerBtn')) field('newCustomerBtn').hidden = debt;
         field('paidAmountLabel').textContent = debt ? labels.deposit : labels.paidAmount;
         field('depositHelp').hidden = !debt;
         field('debtPreview').hidden = !debt;
@@ -155,15 +193,35 @@ if (configElement) {
         if (field('posCartCount').textContent !== count) field('posCartCount').textContent = count;
         field('posDockCount').textContent = '· ' + count;
         field('total').textContent = field('posDockTotal').textContent = deliveryPending ? '…' : money(total / 100);
-        field('paymentTotal').textContent = deliveryPending ? '…' : money(total / 100);
+        field('paymentTotal').textContent = money(subtotal / 100);
         field('paymentHint').textContent = issue;
         field('paymentChange').hidden = debt;
         field('changeTotal').textContent = money(debt || deliveryPending ? 0 : Math.max(0, paid - total) / 100);
         field('exactAmount').hidden = debt;
         field('exactAmount').disabled = loading || !cart.length || deliveryPending || total <= 0 || discount > subtotal;
-        field('payBtn').disabled = loading || savingCustomer || pendingScans > 0 || !cart.length || !config.activeShift
-            || deliveryPending || Boolean(issue) || (debt && (!customer?.eligible || remaining > Math.round(Number(customer.available) * 100)));
-        checkoutButton.disabled = loading || pendingScans > 0 || !cart.length || !config.activeShift || deliveryPending;
+        const creditBlocked = debt && (!customer?.eligible || (!deliveryPending && remaining > Math.round(Number(customer.available) * 100)));
+        const invalidAmount = !field('paidAmount').validity.valid;
+        const invalidDiscount = field('discount') && (!field('discount').validity.valid || discount > subtotal);
+        const blocked = loading || savingCustomer || pendingScans > 0 || !cart.length || !config.activeShift;
+        field('payBtn').disabled = checkoutStep !== 4 || blocked || deliveryPending || Boolean(issue) || creditBlocked || invalidAmount || invalidDiscount;
+        checkoutNext.disabled = blocked
+            || (checkoutStep < 3 && debt && !customer?.eligible)
+            || (checkoutStep === 1 && invalidDiscount)
+            || (checkoutStep === 3 && deliveryPending);
+        checkoutBack.disabled = loading || savingCustomer;
+        checkoutClose.disabled = loading || savingCustomer;
+        checkoutButton.disabled = blocked;
+
+        field('posReviewTotal').textContent = deliveryPending ? '…' : money(total / 100);
+        field('posReviewOrder').textContent = checkout.querySelector('[name="fulfillment_type"]:checked').labels[0].textContent.trim();
+        field('posReviewMethod').textContent = field('paymentMethod').querySelector('input:checked').labels[0].textContent.trim();
+        field('posReviewCustomer').textContent = customer?.name || labels.walkIn;
+        field('posReviewDelivery').hidden = !isDelivery();
+        field('posReviewShipping').textContent = field('shippingFee').textContent;
+        field('posReviewDiscount').hidden = !discount;
+        field('posReviewDiscountAmount').textContent = money(discount / 100);
+        field('posReviewAddress').hidden = !isDelivery();
+        field('posReviewAddress').textContent = field('shippingAddress').value;
         syncProductActions();
         if (field('newCustomerBtn')) field('newCustomerBtn').disabled = loading || savingCustomer;
         field('barcodeInput').disabled = loading || !config.activeShift;
@@ -314,7 +372,7 @@ if (configElement) {
         }
     }
 
-    function finishPrintedSale(receiptTab, receiptUrl, paper) {
+    function finishSale(receiptTab, receiptUrl, paper) {
         let receiptOpened = false;
         if (receiptTab && !receiptTab.closed) {
             try {
@@ -332,7 +390,10 @@ if (configElement) {
         cart.length = 0;
         field('saleForm').reset();
         field('posPaymentOptions').open = false;
+        if (field('posDiscountOptions')) field('posDiscountOptions').open = false;
         field('receiptPaper').value = paper;
+        customerSearch.value = '';
+        showCheckoutStep(1);
         field('customerId').dispatchEvent(new Event('change'));
         checkDelivery();
         loadProducts();
@@ -341,7 +402,7 @@ if (configElement) {
 
     field('saleForm').addEventListener('submit', async event => {
         event.preventDefault();
-        if (field('payBtn').disabled) return;
+        if (checkoutStep !== 4 || field('payBtn').disabled) return;
         const payload = {
             address_id: isDelivery() ? field('shippingAddressId').value || null : null,
             shipping_latitude: isDelivery() ? field('posDelivery-latitude').value || null : null,
@@ -353,7 +414,7 @@ if (configElement) {
             print_receipt: field('printReceipt').checked, receipt_paper: field('receiptPaper').value,
         };
         // Reserve the tab during the submit gesture, before awaiting the sale response.
-        const receiptTab = payload.print_receipt ? reserveReceiptTab() : null;
+        const receiptTab = reserveReceiptTab();
         let receiptUrl;
         loading = true;
         render();
@@ -377,12 +438,8 @@ if (configElement) {
             render();
         }
 
-        if (payload.print_receipt) {
-            finishPrintedSale(receiptTab, receiptUrl, payload.receipt_paper);
-            field('barcodeInput').focus();
-        } else {
-            window.location.assign(receiptUrl);
-        }
+        finishSale(receiptTab, receiptUrl, payload.receipt_paper);
+        field('barcodeInput').focus();
     });
 
     function focusPaidAmount() {
@@ -391,14 +448,50 @@ if (configElement) {
         input.select();
     }
 
+    function placeCustomerPicker() {
+        const customerSlot = field(checkoutStep === 1 && paymentMethod() === 'debt' ? 'paymentCustomerSlot' : 'customerStepSlot');
+        const picker = field('posCustomerPicker');
+        if (picker.parentElement !== customerSlot) customerSlot.append(picker);
+    }
+
+    function showCheckoutStep(step) {
+        checkoutStep = step;
+        checkout.querySelectorAll('[data-pos-checkout-step]').forEach(section => {
+            section.hidden = Number(section.dataset.posCheckoutStep) !== step;
+        });
+        checkout.querySelectorAll('[data-pos-step-indicator]').forEach(indicator => {
+            if (Number(indicator.dataset.posStepIndicator) === step) indicator.setAttribute('aria-current', 'step');
+            else indicator.removeAttribute('aria-current');
+        });
+        checkoutBack.hidden = step === 1;
+        checkoutNext.hidden = step === 4;
+        field('payBtn').hidden = step !== 4;
+        placeCustomerPicker();
+        renderCustomerPicker();
+        render();
+        if (!checkout.open) return;
+
+        checkout.querySelector('.pos-payment-body').scrollTop = 0;
+        if (step === 1) field('paymentMethod').querySelector('input:checked').focus();
+        if (step === 2) (field('customerId').value ? field('posCustomerSelection') : customerSearch).focus();
+        if (step === 3) checkout.querySelector('[name="fulfillment_type"]:checked').focus();
+        if (step === 4) focusPaidAmount();
+    }
+
     checkoutButton.addEventListener('click', () => {
         checkout.showModal();
-        focusPaidAmount();
+        showCheckoutStep(checkoutStep);
     });
-    checkout.querySelector('[data-pos-checkout-close]').addEventListener('click', () => checkout.close());
-    field('chooseCreditCustomer').addEventListener('click', () => {
-        checkout.close();
-        field('customerId').focus();
+    checkoutClose.addEventListener('click', () => checkout.close());
+    checkoutNext.addEventListener('click', () => showCheckoutStep(checkoutStep + 1));
+    checkoutBack.addEventListener('click', () => showCheckoutStep(checkoutStep - 1));
+    checkout.querySelector('[data-pos-choose-delivery-customer]').addEventListener('click', () => showCheckoutStep(2));
+    customerSearch.addEventListener('input', renderCustomerPicker);
+    checkout.addEventListener('cancel', event => {
+        if (checkoutClose.disabled) event.preventDefault();
+    });
+    checkout.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && event.target === customerSearch) event.preventDefault();
     });
 
     field('exactAmount').addEventListener('click', () => {
@@ -418,11 +511,16 @@ if (configElement) {
             if (loading) return;
             requestKey = newRequestKey();
             field('saleError').textContent = '';
+            if (id === 'paymentMethod') {
+                placeCustomerPicker();
+                renderCustomerPicker();
+            }
             render();
         });
     }
     field('customerId').addEventListener('change', () => {
         requestKey = newRequestKey();
+        renderCustomerPicker();
         render();
     });
     document.querySelectorAll('[name="fulfillment_type"]').forEach(input => input.addEventListener('change', () => {

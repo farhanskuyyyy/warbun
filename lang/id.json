@@ -807,7 +807,7 @@
     "View receipt": "Lihat struk",
     "View shop": "Lihat toko",
     "Waiting for camera permission...": "Menunggu izin akses kamera...",
-    "Walk-in customer": "Pelanggan tanpa akun",
+    "Walk-in customer": "Pelanggan umum",
     "Warbun": "Warbun",
     "Warung dekat. Belanja lebih mudah.": "Warung dekat. Belanja lebih mudah.",
     "We could not check your cart. Please try again.": "Keranjang belum bisa dicek. Coba lagi.",
@@ -972,5 +972,17 @@
     "Your account": "Akun Anda",
     "Edit permissions for :role": "Ubah izin :role",
     "Find permission": "Cari izin",
-    "No matching permissions": "Tidak ada izin yang cocok"
+    "No matching permissions": "Tidak ada izin yang cocok",
+    "Checkout steps": "Langkah transaksi",
+    "Review": "Konfirmasi",
+    "Continue": "Lanjut",
+    "Search by name or phone": "Cari nama atau nomor HP",
+    "Customer matches": "Hasil pencarian pelanggan",
+    "No customers match your search.": "Pelanggan tidak ditemukan.",
+    "Search by name or phone to narrow the list.": "Ketik nama atau nomor HP untuk mempersempit hasil.",
+    "Choose a customer before setting up delivery.": "Pilih pelanggan untuk melanjutkan pengiriman.",
+    "Verify the recipient address and phone number.": "Periksa alamat dan nomor HP penerima.",
+    "Open receipt": "Buka struk",
+    "Sale completed. Use Open receipt to view the receipt in a new tab.": "Transaksi selesai. Klik Buka struk untuk melihatnya di tab baru.",
+    "Print automatically when the receipt opens": "Cetak otomatis saat struk dibuka"
 }

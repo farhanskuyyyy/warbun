@@ -10,8 +10,9 @@ Dependency P04/P07. Source `pos/index`, `pos/history`, `pos/receipt`, `resources
 - [x] Search nama/SKU/barcode, category filter, camera + manual fallback, scan keyboard Enter dan error tidak ditemukan. Hapus stale search response; scan tidak masuk ke field qty secara tidak sengaja.
 - [x] Qty/remove/discount sesuai permission, out-of-stock dan changed price, customer selection/create/address book, pickup/delivery sesuai policy P04. Jangan mengubah business rule POS delivery tanpa memeriksa service existing.
 - [x] Open/close shift, cash received/change, noncash/manual channel, debt eligibility dan limit, payment breakdown, submit progress/retry. User tidak boleh menggunakan shift orang lain.
+- [x] Checkout POS berurutan dari metode pembayaran, pelanggan, jenis pesanan, hingga konfirmasi. Utang mewajibkan pelanggan berizin saat memilih metode. Langkah pelanggan menerima pencarian nama dan nomor HP. Pesanan diantar memerlukan alamat tersimpan dan estimasi ongkir sebelum konfirmasi. Fokus otomatis masuk ke jumlah bayar pada konfirmasi.
 - [x] Sale mutation idempotent; klik ganda, timeout atau retry menghasilkan satu sale dan satu mutation stok/ledger/audit. Pertahankan lock order existing.
-- [x] Receipt nyata setelah server success, print 58/80mm sesuai fungsi existing, status/unpaid jika relevan; history filter/detail dan authorization tetap ada. PDF/print tidak ikut sidebar/nav/theme gelap.
+- [x] Setelah server berhasil menyimpan transaksi, struk dibuka di tab baru, dialog ditutup, dan keranjang siap untuk transaksi berikutnya. Cetak otomatis dapat dipilih untuk 58/80 mm. Jika popup diblokir, kasir dapat membuka struk dari tautan di POS. Riwayat mempertahankan detail, status, filter dan otorisasi.
 
 QA: BarcodePosTest/OperationsTest; scripts barcode/camera/POS categories setelah audit environment; camera denied/manual fallback; qty last stock concurrent pada MySQL; credit limit; shift ownership; wrong tender; double submit; receipt totals/print preview. Kamera fisik/printer yang tidak tersedia dicatat NOT RUN, bukan PASS.
 

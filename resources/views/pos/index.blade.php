@@ -42,7 +42,7 @@
         </div>
         <x-barcode-scan-actions target="barcodeInput" submit="barcodeForm" :disabled="!$activeShift" />
         <p id="scanState" class="pos-scan-state" role="status"></p>
-        <a id="lastReceiptLink" class="button-secondary" target="_blank" rel="noopener" hidden>{{ __('Print receipt') }}</a>
+        <a id="lastReceiptLink" class="button-secondary" target="_blank" rel="noopener" hidden>{{ __('Open receipt') }}</a>
         <details class="shelf-overview" aria-labelledby="posShelvesHeading"><summary>{{ __('Choose shelf') }}</summary>
             <div class="shelf-heading"><h2 id="posShelvesHeading">{{ __('Shelf minimap') }}</h2>@can('products.view')<a href="{{ route('shelves.index') }}">{{ __('Product placement') }}</a>@endcan</div>
             <p>{{ __('Choose a shelf, then a product to see details and add it. Numbers identify shelves, not floor positions.') }}</p>
@@ -71,83 +71,11 @@
         </header>
         <div id="cartItems"></div>
         <form id="saleForm" class="space-y-3 mt-4">
-            <fieldset class="pos-fulfillment"><legend>{{ __('Order type') }}</legend><label><input type="radio" name="fulfillment_type" value="in_store" checked><span>{{ __('Direct sale') }}</span></label><label><input type="radio" name="fulfillment_type" value="delivery"><span><x-icon name="truck" />{{ __('Delivery') }}</span></label></fieldset>
-            <div class="pos-customer-heading"><label for="customerId">{{ __('Customer') }}</label>@can('customers.create')<button id="newCustomerBtn" type="button" class="button-secondary"><x-icon name="user-plus" />{{ __('Add customer') }}</button>@endcan</div>
-            <label class="field"><span class="sr-only">{{ __('Customer') }}</span><select id="customerId"><option value="">{{ __('Walk-in customer') }}</option>@foreach($customers as $c)<option value="{{ $c->id }}">{{ $c->name }}{{ $c->phone ? ' · '.$c->phone : '' }}</option>@endforeach</select></label>
-            <div id="deliveryFields" class="pos-delivery-fields" hidden>
-                <x-address-selector address-id="shippingAddress" address-name="shipping_address" point-id="posDelivery" />
-                <p>{{ __('Shipping fee') }}: <strong id="shippingFee"></strong></p>
-                <p>{{ __('Choose a customer and verify the recipient address and phone number.') }}</p>
-                <p id="posDeliveryError" class="pos-inline-error" role="alert"></p>
-                <button id="posDeliveryRetry" type="button" class="button-secondary" hidden>{{ __('Retry shipping estimate') }}</button>
-            </div>
             <div class="pos-cart-total">
                 <p><span>{{ __('Total') }}</span><strong id="total">Rp 0</strong></p>
                 <button type="button" class="button-primary w-full" data-pos-checkout-open aria-haspopup="dialog" aria-controls="pos-checkout-dialog" disabled>{{ __('Payment') }}</button>
             </div>
-            <dialog id="pos-checkout-dialog" class="store-overlay" aria-labelledby="pos-checkout-title">
-                <header>
-                    <h2 id="pos-checkout-title">{{ __('Payment') }}</h2>
-                    <button type="button" data-pos-checkout-close aria-label="{{ __('Close') }}">×</button>
-                </header>
-                <div class="store-overlay-body pos-payment-body">
-                    <div class="pos-payment-total">
-                        <span>{{ __('Total') }}</span>
-                        <strong id="paymentTotal">Rp 0</strong>
-                    </div>
-
-                    <fieldset id="paymentMethod" class="pos-payment-methods">
-                        <legend>{{ __('Payment Method') }}</legend>
-                        @foreach(['cash', 'transfer', 'ewallet', 'qr', 'debt'] as $method)
-                            <label>
-                                <input type="radio" name="payment_method" value="{{ $method }}" @checked($method === 'cash')>
-                                <span>{{ __('status.'.$method) }}</span>
-                            </label>
-                        @endforeach
-                    </fieldset>
-                    <p id="creditInfo" class="pos-credit-info" role="status"></p>
-                    <button id="chooseCreditCustomer" class="button-secondary" type="button" hidden>{{ __('Choose customer') }}</button>
-
-                    <div class="pos-payment-entry">
-                        <label class="field" for="paidAmount">
-                            <span id="paidAmountLabel">{{ __('Paid amount') }}</span>
-                            <span class="pos-payment-amount">
-                                <span aria-hidden="true">Rp</span>
-                                <input id="paidAmount" type="number" inputmode="decimal" min="0" step="0.01" value="0" required autofocus
-                                    aria-describedby="paymentHint depositHelp">
-                            </span>
-                        </label>
-                        <button id="exactAmount" type="button" class="button-secondary">{{ __('Use exact total') }}</button>
-                    </div>
-                    <p id="paymentHint" class="pos-credit-info" role="status"></p>
-                    <p id="depositHelp" class="pos-credit-info" hidden>{{ __('For credit, enter the cash deposit or 0. The remainder becomes debt. For full payment, select another payment method.') }}</p>
-
-                    <p id="paymentChange" class="pos-payment-result">
-                        <span>{{ __('Change') }}</span>
-                        <strong id="changeTotal" aria-live="polite">Rp 0</strong>
-                    </p>
-                    <p id="debtPreview" class="pos-payment-result" role="status" hidden></p>
-
-                    <details id="posPaymentOptions" class="pos-payment-options">
-                        <summary>{{ __('Sale options') }}</summary>
-                        <div class="pos-payment-option-fields">
-                            @can('sales.override-discount')
-                                <label class="field">{{ __('Discount') }}<input id="discount" type="number" inputmode="decimal" min="0" step="0.01" value="0"></label>
-                            @endcan
-                            <label class="field">{{ __('Order notes') }}<input id="saleNotes" maxlength="2000"></label>
-                            <label class="field">
-                                {{ __('Receipt paper') }}
-                                <select id="receiptPaper"><option value="80">80 mm</option><option value="58">58 mm</option></select>
-                            </label>
-                        </div>
-                    </details>
-                    <label class="pos-print-choice"><input id="printReceipt" type="checkbox" checked><span>{{ __('Open receipt in a new tab after payment') }}</span></label>
-                </div>
-                <footer>
-                    <p id="saleError" role="alert"></p>
-                    <button id="payBtn" type="submit" class="button-primary w-full" disabled>{{ __('Complete sale') }}</button>
-                </footer>
-            </dialog>
+            @include('pos.checkout-dialog')
         </form>
     </section>
 </div>
@@ -187,7 +115,10 @@
         'deliveryFailed' => __('Unable to estimate shipping. Check the address and try again.'),
         'pay' => __('Complete sale'), 'failed' => __('Unable to process sale. Retry with the same cart.'),
         'saleComplete' => __('Sale completed!'),
-        'receiptTabBlocked' => __('Sale completed. Use Print receipt to open the receipt in a new tab.'),
+        'receiptTabBlocked' => __('Sale completed. Use Open receipt to view the receipt in a new tab.'),
+        'walkIn' => __('Walk-in customer'), 'chooseCustomer' => __('Choose customer'),
+        'noCustomers' => __('No customers match your search.'),
+        'refineCustomerSearch' => __('Search by name or phone to narrow the list.'),
         'shortfall' => __('Payment is short by :amount.'),
         'discountAboveSubtotal' => __('The discount cannot exceed the subtotal.'),
         'zeroTotal' => __('The sale total must be greater than zero. Check the discount.'),

@@ -43,7 +43,7 @@ Halaman bertanda **Adaptasi** tidak punya frame khusus yang diverifikasi dalam p
 | `/payments` | `payments.index` | P09 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
 | `/payments/create` | `payments.create` | P09 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
 | `/payments/{payment}` | `payments.show` | P09 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
-| `/pos` | `pos.index` | P08 | POS final + dialogs | [x] | [x] | [x] |
+| `/pos` | `pos.index` | P08 | Pembayaran → Pelanggan → Jenis pesanan → Konfirmasi dan struk tab baru | [x] | [x] | [x] |
 | `/pos/history` | `pos.history` | P08 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
 | `/pos/receipt/{sale}` | `pos.receipt` | P08 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
 | `/product-types` | `product-types.index` | P07 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |

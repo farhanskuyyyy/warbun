@@ -41,6 +41,15 @@ fs.mkdirSync(output, { recursive: true });
     async function quantity(expected) {
         await page.waitForFunction(value => document.querySelector('[data-pos-quantity]')?.textContent === String(value), expected);
     }
+    const next = page.locator('[data-pos-checkout-next]');
+    async function openPayment() {
+        await page.locator('[data-pos-checkout-open]').click();
+    }
+    async function openReview() {
+        await next.click();
+        await next.click();
+        await next.click();
+    }
     try {
         await login('owner@warbun.local');
         await go('/products/1/edit');
@@ -107,7 +116,8 @@ fs.mkdirSync(output, { recursive: true });
         await page.setViewportSize({width: 1440, height: 1000});
         await page.evaluate(() => new Promise(resolve => { window.scrollTo(0, 0); requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
         await page.screenshot({path: path.join(output, 'barcode-pos-desktop.png'), fullPage: true});
-        await page.locator('[data-pos-checkout-open]').click();
+        await openPayment();
+        await openReview();
         await page.locator('#paidAmount').fill('1');
         assert.match(await page.locator('#paymentHint').textContent(), /Payment is short/);
         assert(await page.locator('#payBtn').isDisabled());
@@ -131,6 +141,8 @@ fs.mkdirSync(output, { recursive: true });
             context.waitForEvent('page'),
             page.locator('#payBtn').click(),
         ]);
+        await page.keyboard.press('Escape');
+        assert(await page.locator('#pos-checkout-dialog').evaluate(dialog => dialog.open));
         const closed = failedTab.waitForEvent('close');
         releaseFailure();
         await closed;
@@ -185,22 +197,24 @@ fs.mkdirSync(output, { recursive: true });
         await scan(); await quantity(1);
         await page.setViewportSize({width: 390, height: 844});
         await page.locator('[data-pos-cart-toggle]').click();
-        await page.locator('[data-pos-checkout-open]').click();
-        assert(await page.locator('#paidAmount').evaluate(input => document.activeElement === input));
-        await page.keyboard.type('5000');
-        assert.equal(await page.locator('#paidAmount').inputValue(), '5000');
+        await openPayment();
         const methods = page.locator('#paymentMethod');
         await methods.locator('label:has(input[value=qr]) span').click();
         assert(await methods.locator('input[value=qr]').isChecked());
         await methods.locator('label:has(input[value=cash]) span').click();
         assert(await methods.locator('input[value=cash]').isChecked());
+        await openReview();
+        assert(await page.locator('#paidAmount').evaluate(input => document.activeElement === input));
+        await page.keyboard.type('5000');
+        assert.equal(await page.locator('#paidAmount').inputValue(), '5000');
         const paymentSheet = await page.locator('#pos-checkout-dialog').boundingBox();
         assert(Math.abs(paymentSheet.width - 390) <= 1 && Math.abs(paymentSheet.y + paymentSheet.height - 844) <= 1);
         await page.screenshot({ path: path.join(output, 'pos-payment-mobile.png') });
         await page.locator('#exactAmount').click();
+        const originalOpen = await page.evaluateHandle(() => window.open);
         await page.evaluate(() => { window.open = () => null; });
         await page.locator('#payBtn').click();
-        await page.waitForFunction(() => document.getElementById('scanState').textContent.includes('Use Print receipt'));
+        await page.waitForFunction(() => document.getElementById('scanState').textContent.includes('Use Open receipt'));
         assert.equal(new URL(page.url()).pathname, '/pos');
         assert.equal(await page.locator('[data-pos-quantity]').count(), 0);
         const [fallback] = await Promise.all([
@@ -218,13 +232,16 @@ fs.mkdirSync(output, { recursive: true });
         assert.equal(await page.locator('[data-pos-quantity]').count(), 0);
         assert.ok(await page.locator('#payBtn').isDisabled());
         await scan(); await quantity(1);
-        await page.locator('[data-pos-checkout-open]').click();
+        await page.evaluate(open => { window.open = open; }, originalOpen);
+        await openPayment();
+        await openReview();
         await page.locator('#paidAmount').fill('5000');
         await page.locator('#printReceipt').uncheck();
-        await page.locator('#payBtn').click();
-        await page.waitForURL(/pos\/receipt\/\d+/);
-        assert.equal(new URL(page.url()).searchParams.has('print'), false);
-        assert.equal(await page.evaluate(() => window.__printCalls || 0), 0);
+        const [preview] = await Promise.all([context.waitForEvent('page'), page.locator('#payBtn').click()]);
+        await preview.waitForURL(/pos\/receipt\/\d+/);
+        assert.equal(new URL(preview.url()).searchParams.has('print'), false);
+        assert.equal(await preview.evaluate(() => window.__printCalls || 0), 0);
+        assert.equal(await page.locator('[data-pos-quantity]').count(), 0);
         results.push('Receipt preview remains available with automatic printing unchecked');
         assert.deepEqual(errors, []);
         fs.writeFileSync(path.join(output, 'barcode-results.json'), JSON.stringify({status: 'PASS', results, errors}, null, 2) + '\n');
