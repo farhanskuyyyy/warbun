@@ -443,3 +443,17 @@ Pola pencarian, perubahan kuantitas di keranjang, dan tahap persetujuan opname m
 | Review tampilan Chrome | PASS untuk 12 screenshot POS/opname pada 390, 834, dan 1440 px, tema terang dan gelap. Kolom alasan dipindah ke area kirim, dan lokasi panjang dipindah ke dialog produk setelah review. Kontras contoh untuk teks tombol tambah 12,03:1 dan 12,69:1. |
 | `php vendor/bin/phpunit --no-progress`, `vendor/bin/pint --test`, `npm run build`, sintaks JS dan `git diff --check` | PASS. PHPUnit 131 tes dan 1.139 assertion pada SQLite in-memory. |
 | Safari, HP fisik, scanner dan printer fisik | NOT RUN. Struk diuji lewat preview/PDF dan perilaku tab di Chrome. |
+
+## Data master dan pelanggan & piutang · 28 Desember 2026
+
+Commit `d0a9c85`. Delapan tujuan sidebar dan layar turunannya memakai tabel dengan pemisah baris, status teks, serta form dengan label dan aksi konsisten. Ringkasan piutang memakai tiga nilai dari data yang sudah ada. Tabel tetap menggunakan DataTables. Product Design SOP dan Antislop UI dipakai bersama acuan shell CMS Warbun di FigCraft pada node `20805`.
+
+Form edit pelanggan sekarang memuat data existing dan mengirim PUT. Daftar dan rincian menampilkan aksi sesuai izin. Filter lewat jatuh tempo memakai tanggal dan sisa tagihan positif. Dialog pembayaran mempertahankan input dan terbuka kembali saat validasi gagal. Tunai tersedia ketika shift kasir aktif.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `node scripts/qa-records.cjs` pada Chrome dan SQLite disposable | PASS. 132 render dari 22 route × 3 ukuran × 2 tema. Pembuatan, pencarian DataTables, dan edit lima data master, edit pelanggan, filter lewat jatuh tempo, fokus/Escape dialog, koreksi nominal pembayaran setelah penolakan, dan batas izin kasir lulus. |
+| `node scripts/qa-cms-tables.cjs` | PASS untuk 24 route dan 28 tabel, termasuk pengurutan, pagination, retry, dan regresi stok opname. |
+| Pemeriksaan visual dan interaksi tambahan | PASS. Screenshot desktop dan mobile dari seluruh 22 route diperiksa. Penjajaran aksi diuji pada 320 dan 390 px. Ringkasan piutang diperiksa pada 390, 834, dan 1440 px di dua tema setelah memastikan nominal dan status terbaca. Enam belas render berbahasa Inggris pada 320 px dan pilihan tunai dengan shift aktif lulus. |
+| PHPUnit, build, Pint, sintaks JavaScript, dan `git diff --check` | PASS. PHPUnit 131 tes dan 1.139 assertion pada SQLite in-memory. |
+| Safari dan HP fisik | NOT RUN. |

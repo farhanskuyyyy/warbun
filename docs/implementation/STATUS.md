@@ -24,11 +24,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Resume record
 
 - Branch / HEAD saat agent mulai: `feat/warbun-final-ui`, dibuat dari `7338c34`.
-- Last completed task: penyederhanaan alur POS dan stok opname, commit `a15b7cb`.
-- Current task: DONE untuk katalog dan keranjang POS serta alur catat, tinjau, dan setujui stok opname. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
+- Last completed task: penyederhanaan Data master dan Pelanggan & piutang, commit `d0a9c85`.
+- Current task: DONE untuk delapan menu serta layar tambah, edit, rincian, dan pembayaran dalam dua grup CMS tersebut.
 - Working tree changes milik pengguna: inspect; saat handoff ada `.DS_Store` modified, jangan ikut commit.
-- Commands/tests actually run: 131 tes/1.139 assertion pada SQLite in-memory, build, Pint, serta regresi Chrome untuk POS, barcode, kategori dan DataTables/opname pada fixture disposable lulus.
-- Next safe action: tinjau ukuran HP fisik serta uji scanner dan printer dari perangkat toko.
+- Commands/tests actually run: 131 tes/1.139 assertion SQLite in-memory, build, Pint, `scripts/qa-records.cjs`, dan `scripts/qa-cms-tables.cjs` lulus.
+- Next safe action: tinjau tabel dan dialog pembayaran di Safari dan HP fisik dalam lingkungan development.
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -50,6 +50,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Handoff berikutnya
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
+
+### 28 Desember 2026 · Data master dan pelanggan & piutang
+
+Commit teruji `d0a9c85`. Lima daftar dan form data master berbagi partial Blade. Pelanggan memakai form tambah/edit, daftar, dan rincian dengan komponen yang sama. Piutang memakai ledger, ringkasan, filter jatuh tempo, dan form pembayaran yang mengikuti shift aktif. Aksi tampil sesuai izin route. CSS dan DataTables ditinjau di 390, 834, dan 1440 px. Build, Pint, PHPUnit, dan regresi Chrome lulus. Safari dan HP fisik belum diperiksa. [Hasil QA](../../QA_REPORT.md#data-master-dan-pelanggan--piutang--28-desember-2026).
 
 ### 28 Desember 2026 · Alur kasir dan stok opname
 
