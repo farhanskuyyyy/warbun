@@ -23,6 +23,7 @@ if (configElement) {
     let dialogProduct;
     const customers = new Map(config.customers.map(customer => [String(customer.id), customer]));
     const isDelivery = () => field('saleForm').querySelector('[name="fulfillment_type"]:checked').value === 'delivery';
+    const paymentMethod = () => field('paymentMethod').querySelector('input:checked').value;
     let savingCustomer = false;
 
     function text(tag, value, classes = '') {
@@ -128,7 +129,7 @@ if (configElement) {
         }
         const { subtotal, discount, total, paid } = amounts();
         const customer = customers.get(field('customerId').value);
-        const debt = field('paymentMethod').value === 'debt';
+        const debt = paymentMethod() === 'debt';
         const remaining = Math.max(0, total - paid);
         const deliveryPending = isDelivery() && (!deliveryReady || !field('shippingAddressId').value || field('shippingAddressId').dataset.busy === 'true');
         let issue = '';
@@ -347,7 +348,7 @@ if (configElement) {
             shipping_longitude: isDelivery() ? field('posDelivery-longitude').value || null : null,
             fulfillment_type: isDelivery() ? 'delivery' : 'in_store', shipping_address: isDelivery() ? field('shippingAddress').value : null, notes: field('saleNotes').value,
             request_key: requestKey, items: cart.map(({product_id, quantity}) => ({product_id, quantity})),
-            customer_id: field('customerId').value || null, payment_method: field('paymentMethod').value,
+            customer_id: field('customerId').value || null, payment_method: paymentMethod(),
             paid_amount: field('paidAmount').value, discount: field('discount')?.value || 0,
             print_receipt: field('printReceipt').checked, receipt_paper: field('receiptPaper').value,
         };

@@ -96,14 +96,15 @@
                         <strong id="paymentTotal">Rp 0</strong>
                     </div>
 
-                    <label class="field">
-                        {{ __('Payment Method') }}
-                        <select id="paymentMethod">
-                            @foreach(['cash', 'transfer', 'ewallet', 'qr', 'debt'] as $method)
-                                <option value="{{ $method }}">{{ __('status.'.$method) }}</option>
-                            @endforeach
-                        </select>
-                    </label>
+                    <fieldset id="paymentMethod" class="pos-payment-methods">
+                        <legend>{{ __('Payment Method') }}</legend>
+                        @foreach(['cash', 'transfer', 'ewallet', 'qr', 'debt'] as $method)
+                            <label>
+                                <input type="radio" name="payment_method" value="{{ $method }}" @checked($method === 'cash')>
+                                <span>{{ __('status.'.$method) }}</span>
+                            </label>
+                        @endforeach
+                    </fieldset>
                     <p id="creditInfo" class="pos-credit-info" role="status"></p>
                     <button id="chooseCreditCustomer" class="button-secondary" type="button" hidden>{{ __('Choose customer') }}</button>
 

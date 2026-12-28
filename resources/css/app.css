@@ -789,6 +789,22 @@ html:has(.store-cart-dock:not([hidden])) { --store-fixed-clearance: 88px; }
 .pos-payment-total strong,.pos-payment-result strong { font-weight:750; font-variant-numeric:tabular-nums; }
 .pos-payment-total strong { font-size:clamp(20px,5vw,28px); }
 .pos-payment-result strong { color:var(--secondary); }
+.pos-payment-methods { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.pos-payment-methods legend { margin-bottom:6px; font-size:14px; font-weight:650; }
+#pos-checkout-dialog .pos-payment-methods label {
+    display:flex;
+    align-items:center;
+    gap:6px;
+    min-height:44px;
+    padding:6px 8px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-size:13px;
+    cursor:pointer;
+}
+.pos-payment-methods span { min-width:0; overflow-wrap:anywhere; }
+.pos-payment-methods label:hover { border-color:var(--secondary); }
+.pos-payment-methods label:has(input:disabled) { cursor:not-allowed; opacity:.55; }
 .pos-payment-entry { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:8px; }
 .pos-payment-amount { display:flex; align-items:center; gap:8px; }
 .pos-payment-amount > span { color:var(--muted); }
@@ -814,10 +830,10 @@ html:has(.store-cart-dock:not([hidden])) { --store-fixed-clearance: 88px; }
 .pos-fulfillment { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 .pos-fulfillment legend { font-size:14px; font-weight:600; margin-bottom:10px; }
 .pos-customer-dialog input[type="checkbox"] { accent-color:var(--wine); }
-.pos-fulfillment input[type="radio"] { appearance:auto; accent-color:var(--secondary); flex-shrink:0; }
-:root[data-theme="dark"] .pos-fulfillment input[type="radio"] { color-scheme:dark; }
+:is(.pos-fulfillment,.pos-payment-methods) input[type="radio"] { appearance:auto; accent-color:var(--secondary); flex-shrink:0; }
+:root[data-theme="dark"] :is(.pos-fulfillment,.pos-payment-methods) input[type="radio"] { color-scheme:dark; }
 .pos-cart-panel .pos-fulfillment label { display:flex; align-items:center; gap:8px; margin-top:0; padding:12px; min-height:48px; border:1px solid var(--line); border-radius:6px; cursor:pointer; }
-.pos-fulfillment label:has(input:checked) { border-color:var(--secondary); background:var(--cream); color:var(--ink); }
+.pos-fulfillment label:has(input:checked),#pos-checkout-dialog .pos-payment-methods label:has(input:checked) { border-color:var(--secondary); background:var(--cream); color:var(--ink); }
 .pos-fulfillment span { display:inline-flex; align-items:center; gap:8px; }
 .pos-customer-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .pos-customer-heading h2 { font:26px/1.2 Georgia,serif; }
