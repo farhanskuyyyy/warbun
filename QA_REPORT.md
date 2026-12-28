@@ -428,3 +428,18 @@ Commit `61a2e3e`. Opsi Langsung dan Diantar memakai warna tema saat terpilih. Ra
 - PASS — `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` pada Chrome dengan SQLite disposable. Label dapat diklik, tombol panah memindahkan fokus, dan kolom pengiriman mengikuti pilihan. Kontras teks pada kedua pilihan terpilih adalah 12,03:1 di tema terang dan 12,69:1 di tema gelap pada 1440 dan 390 px. Screenshot diperiksa. Pengujian tambahan pada 320 dan 360 px memastikan radio dan teks sejajar tanpa overflow di tema gelap.
 - PASS — `npm run build`, `php vendor/bin/phpunit --no-progress` pada SQLite in-memory (130 tes, 1.131 assertion), `vendor/bin/pint --test`, `node --check scripts/qa-final-revamp.cjs`, dan `git diff --check`. Aset CSS hasil build mengembalikan HTTP 200 pada port development 8080.
 - NOT RUN — Safari dan HP fisik.
+
+## Alur kasir dan stok opname · 28 Desember 2026
+
+Commit `a15b7cb`. POS menempatkan pencarian dan scanner di atas katalog, lalu memindahkan tutup shift ke panel yang bisa dibuka. Kartu produk memiliki aksi tambah langsung dan akses ke detail rak. Keranjang memperbarui jumlah dan total pada panel serta tombol mobile. Stok opname menyediakan pencarian nama, SKU atau barcode, filter status hitung, selisih langsung, dan riwayat dengan persetujuan. Input kosong dikecualikan dari pengiriman dan angka 0 tetap dihitung.
+
+Pola pencarian, perubahan kuantitas di keranjang, dan tahap persetujuan opname merujuk pada panduan Shopify. Product Design SOP dan Antislop UI diterapkan pada layout Warbun. Frame POS `25060` diperiksa lewat FigCraft sebelum implementasi. [Pencarian POS](https://help.shopify.com/en/manual/sell-in-person/shopify-pos/inventory-management/searching-for-products), [perubahan keranjang](https://help.shopify.com/en/manual/sell-in-person/shopify-pos/order-management/edit-remove-item), [stok opname](https://help.shopify.com/en/manual/inventory-and-locations/inventory-counts).
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` | PASS pada Chrome dan SQLite disposable. Aksi langsung dengan keyboard, fokus stepper, jumlah dan total mobile, pemulihan katalog/estimasi ongkir, serta pembayaran sampai struk lulus. |
+| `node scripts/qa-cms-tables.cjs` | PASS. 24 route dan 28 tabel. Opname mempertahankan nilai saat diurutkan atau difilter, mengirim satu hitungan nol, membuka rincian historis, dan menerapkan perubahan hanya setelah persetujuan. |
+| `node scripts/qa-barcode.cjs` dan `node scripts/qa-pos-categories.cjs` | PASS. Antrean scan, batas stok, retry pembayaran, struk tab baru, kategori dan pencarian gabungan, serta keyboard lulus. Runner kategori dijalankan dari salinan sementara dengan URL fixture QA. |
+| Review tampilan Chrome | PASS untuk 12 screenshot POS/opname pada 390, 834, dan 1440 px, tema terang dan gelap. Kolom alasan dipindah ke area kirim, dan lokasi panjang dipindah ke dialog produk setelah review. Kontras contoh untuk teks tombol tambah 12,03:1 dan 12,69:1. |
+| `php vendor/bin/phpunit --no-progress`, `vendor/bin/pint --test`, `npm run build`, sintaks JS dan `git diff --check` | PASS. PHPUnit 131 tes dan 1.139 assertion pada SQLite in-memory. |
+| Safari, HP fisik, scanner dan printer fisik | NOT RUN. Struk diuji lewat preview/PDF dan perilaku tab di Chrome. |

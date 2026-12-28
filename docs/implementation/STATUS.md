@@ -24,11 +24,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Resume record
 
 - Branch / HEAD saat agent mulai: `feat/warbun-final-ui`, dibuat dari `7338c34`.
-- Last completed task: perbaikan label jenis pesanan POS, commit `61a2e3e`.
-- Current task: DONE untuk kontras pilihan aktif dan penjajaran label jenis pesanan di POS. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
+- Last completed task: penyederhanaan alur POS dan stok opname, commit `a15b7cb`.
+- Current task: DONE untuk katalog dan keranjang POS serta alur catat, tinjau, dan setujui stok opname. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
 - Working tree changes milik pengguna: inspect; saat handoff ada `.DS_Store` modified, jangan ikut commit.
-- Commands/tests actually run: 130 tes/1.131 assertion pada SQLite in-memory, build, Pint, serta regresi interaksi Chrome pada fixture SQLite lulus.
-- Next safe action: tinjau pilihan jenis pesanan POS di Safari dan HP fisik.
+- Commands/tests actually run: 131 tes/1.139 assertion pada SQLite in-memory, build, Pint, serta regresi Chrome untuk POS, barcode, kategori dan DataTables/opname pada fixture disposable lulus.
+- Next safe action: tinjau ukuran HP fisik serta uji scanner dan printer dari perangkat toko.
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -50,6 +50,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Handoff berikutnya
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
+
+### 28 Desember 2026 · Alur kasir dan stok opname
+
+Commit teruji `a15b7cb`. POS mendapat pencarian di atas katalog, tambah langsung, ringkasan keranjang mobile dan pemulihan estimasi ongkir. Opname menampilkan pencarian dan filter, selisih langsung, pengiriman parsial dan riwayat persetujuan. Implementasi memakai Blade POS/opname, `pos.js`, `opname.js`, `app.css`, dan normalisasi input di `OperationsController`. Regresi PHP dan Chrome lulus pada SQLite terpisah. Safari dan perangkat fisik belum diperiksa. [Hasil QA](../../QA_REPORT.md#alur-kasir-dan-stok-opname--28-desember-2026).
 
 ### 28 Desember 2026 · Label jenis pesanan POS
 
