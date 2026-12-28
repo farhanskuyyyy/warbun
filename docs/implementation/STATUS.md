@@ -24,11 +24,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Resume record
 
 - Branch / HEAD saat agent mulai: `feat/warbun-final-ui`, dibuat dari `7338c34`.
-- Last completed task: pencarian bawaan DataTables untuk Data master dan Pelanggan, commit `7be984a`.
-- Current task: DONE untuk pencarian di dalam tabel dan kombinasi pencarian dengan filter Pelanggan/Piutang.
+- Last completed task: posisi pencarian DataTables, commit `2af05f3`, dan dialog pembayaran POS, commit `84e6d3f`.
+- Current task: DONE untuk pencarian kanan atas serta fokus awal nominal dan opsi transaksi di pembayaran POS.
 - Working tree changes milik pengguna: inspect; saat handoff ada `.DS_Store` modified, jangan ikut commit.
-- Commands/tests actually run: 131 tes/1.139 assertion SQLite in-memory, build, Pint, `scripts/qa-records.cjs`, dan `scripts/qa-cms-tables.cjs` lulus.
-- Next safe action: tinjau tabel dan dialog pembayaran di Safari dan HP fisik dalam lingkungan development.
+- Commands/tests actually run: 131 tes/1.139 assertion SQLite in-memory, build, Pint, `qa-records.cjs`, `qa-final-revamp.cjs`, dan `qa-barcode.cjs` lulus.
+- Next safe action: tinjau keyboard virtual HP dan printer fisik pada pembayaran POS di lingkungan development.
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -50,6 +50,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Handoff berikutnya
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
+
+### 28 Desember 2026 · Posisi pencarian dan dialog pembayaran POS
+
+Commit teruji `2af05f3` dan `84e6d3f`. `app.css` mengembalikan tata letak pencarian ke kanan atas. Blade POS serta `pos.js` membuka dialog dengan fokus di nominal, menampilkan kembalian atau sisa piutang, dan menaruh pengaturan transaksi di disclosure. Browser Chrome, PHPUnit, build dan Pint lulus. Keyboard virtual HP dan printer fisik belum diperiksa. [Hasil QA](../../QA_REPORT.md#posisi-pencarian-dan-dialog-pembayaran-pos--28-desember-2026).
 
 ### 28 Desember 2026 · Pencarian bawaan DataTables
 

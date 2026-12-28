@@ -465,3 +465,13 @@ Form edit pelanggan sekarang memuat data existing dan mengirim PUT. Daftar dan r
 | Pemeriksaan visual dan interaksi tambahan | PASS. Screenshot desktop dan mobile dari seluruh 22 route diperiksa. Penjajaran aksi diuji pada 320 dan 390 px. Ringkasan piutang diperiksa pada 390, 834, dan 1440 px di dua tema setelah memastikan nominal dan status terbaca. Enam belas render berbahasa Inggris pada 320 px dan pilihan tunai dengan shift aktif lulus. |
 | PHPUnit, build, Pint, sintaks JavaScript, dan `git diff --check` | PASS. PHPUnit 131 tes dan 1.139 assertion pada SQLite in-memory. |
 | Safari dan HP fisik | NOT RUN. |
+
+## Posisi pencarian dan dialog pembayaran POS · 28 Desember 2026
+
+Commit `2af05f3` menempatkan kontrol pencarian bawaan DataTables di kanan atas pada desktop dan tablet. Commit `84e6d3f` memfokuskan dan menyeleksi nominal saat dialog POS dibuka, mendekatkan tombol isi sesuai total, dan melipat diskon, catatan, serta ukuran struk ke Opsi transaksi. Dialog tampil di tengah pada desktop dan menempel di bawah pada HP.
+
+- PASS — `node scripts/qa-records.cjs` pada Chrome dengan SQLite disposable. 132 render, termasuk posisi kanan pada 834/1440 px dan satu input di dalam panel tabel. Screenshot Jenis produk tema gelap diperiksa.
+- PASS — `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs`. Fokus nominal, ketik langsung, buka ulang dengan seleksi nominal, pilih pelanggan untuk pembelian utang, isi sesuai total, kembalian, dan penyelesaian pembayaran lulus.
+- PASS — `node scripts/qa-barcode.cjs`. Fokus input dan posisi dialog di HP, retry transaksi, pencetakan struk 58/80 mm di tab baru, dan pemulihan saat popup diblokir lulus. Dialog tema gelap diperiksa pada 1440×900, 390×844, dan 320×480 px.
+- PASS — PHPUnit pada SQLite in-memory, 131 tes dan 1.139 assertion. Build, Pint, sintaks JavaScript, dan `git diff --check` lulus.
+- NOT RUN — Safari, keyboard virtual HP fisik, dan printer fisik.
