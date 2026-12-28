@@ -383,3 +383,17 @@ Commit `797f759`. Di Riwayat Penjualan, hover dark mode sebelumnya memakai latar
 - PASS — Chrome di server development port 8080. Hover Riwayat Penjualan dark mode memakai latar `rgb(48, 45, 40)` pada 1440 dan 390 px.
 - PASS — `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` pada fixture SQLite. Regresi baru memeriksa hover Riwayat Penjualan dan Audit pada dua tema. Alur checkout, pembayaran POS, dan struk juga lulus.
 - PASS — `php vendor/bin/phpunit --no-progress` pada SQLite in-memory, 126 tes dan 1.096 assertion. `npm run build`, `vendor/bin/pint --test`, `node --check scripts/qa-final-revamp.cjs`, dan `git diff --check` lulus.
+
+## DataTables untuk seluruh tabel CMS · 28 Desember 2026
+
+Commit `25d8d0d`. Ada 28 tabel di 24 halaman CMS. Sebanyak 18 tabel berpaginasi menjalankan pencarian, pengurutan, dan pengambilan halaman melalui kueri server yang mempertahankan filter serta akses route. Tabel ringkasan dan laporan yang sudah dimuat bekerja langsung di browser. Form stok opname bisa diurutkan dan menjaga semua baris input di dalam formulir.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `node scripts/qa-cms-tables.cjs` pada Chrome dan fixture SQLite | PASS. Seluruh 24 halaman dan 28 tabel berpindah antara viewport 1440 dan 390 px tanpa overflow dokumen. Pagination server, pengurutan nominal lewat keyboard, pencarian melewati halaman awal, pemulihan saat jaringan gagal, tautan edit, fallback tanpa JavaScript, dan isi form opname setelah pengurutan lulus. Screenshot Produk desktop terang dan HP gelap ditinjau. |
+| Pemeriksaan tambahan endpoint tabel | PASS. 90 kueri pengurutan di 18 tabel server, pencarian status berbahasa Indonesia, dan navigasi fallback ke halaman 2 diperiksa pada SQLite disposable. |
+| `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` | PASS pada fixture SQLite terpisah. Termasuk filter Produk, hover dua tema, keranjang, checkout, struk, dan transaksi POS uji. |
+| Pemeriksaan baca saja di development | PASS. Riwayat Penjualan dapat mencari pembayaran Tunai di port 8080. MySQL lokal mengembalikan hasil pencarian Produk dan pengurutan berdasarkan relasi kategori. |
+| `php vendor/bin/phpunit --no-progress` | PASS, 128 tes dan 1.110 assertion pada SQLite in-memory. Regresi mencakup pencarian dan pengurutan lintas halaman, izin, serta validasi parameter. |
+| `npm run build`, Pint, sintaks JavaScript, dan `git diff --check` | PASS. |
+| Safari dan perangkat HP fisik | NOT RUN. |

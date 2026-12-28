@@ -24,11 +24,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Resume record
 
 - Branch / HEAD saat agent mulai: `feat/warbun-final-ui`, dibuat dari `7338c34`.
-- Last completed task: perbaiki warna hover tabel CMS di tema gelap dan terang, commit `797f759`.
-- Current task: DONE untuk warna hover tabel CMS. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
+- Last completed task: DataTables pada 28 tabel CMS di 24 halaman, commit `25d8d0d`.
+- Current task: DONE untuk DataTables CMS. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
 - Working tree changes milik pengguna: inspect; saat handoff ada `.DS_Store` modified, jangan ikut commit.
 - Commands/tests actually run during implementation:117 SQLite tests/962 assertions PASS;41 MySQL financial/layout tests/189 assertions PASS at checkpoint; build/Pint PASS;324 owner render checks plus36 customer/48 guest checks PASS; trusted browser interactions and network retry PASS; MySQL final-item race and legacy migration fixture PASS.
-- Next safe action: tinjau Riwayat Penjualan di `http://127.0.0.1:8080/pos/history`.
+- Next safe action: tinjau tabel Produk atau Riwayat Penjualan pada server development port 8080.
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -56,6 +56,10 @@ Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, ha
 Perbaikan teruji `ccde5e8`. Render awal `/shop` menampilkan tautan pagination, dan Back/Forward cepat tetap memuat detail produk. File utama mencakup `CustomerFrontController.php`, Blade katalog, `store-overlays.js` dan regresi PHP/Playwright. [Bukti QA](../../QA_REPORT.md#pagination-katalog-dan-riwayat-panel-produk--27-desember-2026).
 
 Pekerjaan opsi produk dilanjutkan pada entri di bawah. Safari dan HP fisik belum diuji untuk perbaikan pagination.
+
+### 28 Desember 2026 · DataTables CMS
+
+Commit teruji `25d8d0d`. Komponen Blade CMS dan modul DataTables dipakai oleh 28 tabel. Helper `CmsTable` memvalidasi pencarian dan pengurutan dari tabel server lalu merender fragmen dengan izin route yang sama. Form stok opname mempertahankan semua input saat diurutkan. PHPUnit 128/1.110, build, Pint, regresi Chrome, serta pemeriksaan baca saja di MySQL development lulus. Safari dan HP fisik belum diuji. [Hasil QA](../../QA_REPORT.md#datatables-untuk-seluruh-tabel-cms--28-desember-2026).
 
 ### 28 Desember 2026 · Warna hover baris tabel CMS
 
