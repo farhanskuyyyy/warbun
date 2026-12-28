@@ -1637,6 +1637,108 @@ fieldset { min-width:0; } .checkout-layout>* { min-width:0; } .payment-accordion
 .cart-configuration { font-size: .875rem; color: var(--muted); overflow-wrap: anywhere; }
 .cart-line-actions { display: flex; justify-content: end; flex-wrap: wrap; gap: .4rem; }
 .cart-line-actions .button-secondary { padding: .55rem .75rem; }
+
+.record-register { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; }
+.page-heading:has(.record-heading-action) { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 16px; margin-bottom:16px; }
+.record-toolbar,.record-toolbar-actions,.record-filters { display:flex; align-items:end; flex-wrap:wrap; gap:8px 12px; }
+.record-toolbar { justify-content:space-between; }
+.record-toolbar-actions { margin-inline-start:auto; }
+.record-toolbar > .button-primary { margin-inline-start:auto; }
+.record-toolbar > .record-filters { flex:1 1 auto; }
+.record-filters .field { flex:0 1 auto; min-width:0; }
+.record-filters .field > :is(select,input) { width:100%; }
+.record-filters .record-search { flex:1 1 220px; max-width:27rem; }
+.record-toolbar .record-search input::placeholder { color:var(--muted); opacity:1; }
+.record-toolbar .field,.record-filters .field,.record-form-fields .field { font-size:13px; font-weight:650; }
+.record-filters :is(input, select),.record-form-fields :is(input, select, textarea) { font-weight:400; }
+.record-table-frame { min-width:0; overflow:auto; border:1px solid var(--line); border-radius:8px; background:var(--surface); }
+.cms-shell .record-table { width:100%; min-width:0; }
+.record-table :is(th,td) { padding:10px 14px; overflow-wrap:anywhere; }
+.record-table thead th { background:var(--cream); color:var(--muted); font-weight:650; }
+.record-table tbody tr { border-top:1px solid var(--line); }
+.record-table .record-name { font-weight:680; }
+.record-table .record-action-cell,.record-table .record-number { text-align:end; }
+.record-number,.record-emphasis,.debt-balances dd { font-variant-numeric:tabular-nums; }
+.record-emphasis { font-weight:700; }
+.record-reference { color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
+.record-row-actions { display:flex; justify-content:end; align-items:center; gap:4px; }
+.record-table .crud-action { border-color:transparent; background:transparent; }
+.record-table .crud-action:hover { background:var(--cream); }
+.record-table .crud-action:focus-visible,.record-link:focus-visible,.debt-correction summary:focus-visible { outline-color:var(--secondary); }
+.record-table .record-empty { color:var(--muted); text-align:center; }
+.record-table-frame .dt-layout-row:not(.dt-layout-table) { gap:6px 12px; padding:8px 12px; }
+.record-table-frame .dt-layout-start:has(.dt-length) { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; }
+.record-table-frame .cms-table-sort { padding-block:8px; }
+.record-status { color:var(--muted); font-size:13px; font-weight:650; }
+.record-status--active,.record-link { color:var(--secondary); }
+.record-status--negative,.record-negative,.debt-payment-form .record-dialog-errors { color:#a92332; }
+:root[data-theme=dark] :is(.record-status--negative,.record-negative,.debt-payment-form .record-dialog-errors) { color:#ffb6be; }
+.record-link { display:inline-flex; align-items:center; min-height:44px; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+.record-section { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
+.record-section h2,.customer-record-overview h2,.debt-dialog-heading h2 { font-size:17px; font-weight:700; }
+
+.record-form { max-width:700px; padding:20px; border:1px solid var(--line); border-radius:8px; background:var(--surface); }
+.record-form-fields,.record-fieldset { display:grid; gap:14px; }
+.record-form-fields :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) { width:100%; max-width:100%; }
+.record-form-fields select { padding-inline-end:34px; }
+.record-form-fields :is(input,select,textarea)[aria-invalid=true] { border-color:#a92332; }
+:root[data-theme=dark] .record-form-fields :is(input,select,textarea)[aria-invalid=true] { border-color:#ffb6be; }
+.record-fields-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.record-form-footer { display:flex; justify-content:end; flex-wrap:wrap; gap:8px; margin-top:18px; padding-top:14px; border-top:1px solid var(--line); }
+.record-check { display:flex; align-items:center; gap:8px; width:fit-content; min-height:44px; font-size:14px; cursor:pointer; }
+.record-check input[type="checkbox"] { appearance:auto; width:18px; height:18px; flex:0 0 18px; accent-color:var(--secondary); }
+:root[data-theme=dark] .record-check input[type="checkbox"] { color-scheme:dark; }
+.record-fieldset { padding:10px 0 0; border-top:1px solid var(--line); }
+.record-fieldset legend { padding-inline-end:8px; font-size:14px; font-weight:700; }
+.record-hint,.record-account dt,.record-facts dt,.debt-balances dt { color:var(--muted); font-size:13px; }
+.record-account dd,.record-facts dd { overflow-wrap:anywhere; }
+.record-hint { margin:0; }
+
+.customer-record-overview { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 24px; border-block:1px solid var(--line); }
+.customer-record-overview section { min-width:0; padding-block:14px; }
+.customer-record-overview section + section { padding-inline-start:20px; border-inline-start:1px solid var(--line); }
+.record-facts { display:grid; gap:10px; margin-top:10px; }
+.record-facts > div { display:grid; grid-template-columns:minmax(100px,1fr) minmax(0,2fr); align-items:baseline; gap:8px; }
+.debt-balances { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; padding:14px; border-block:1px solid var(--line); }
+.debt-balances dd { margin-top:2px; font-size:clamp(16px,2.3vw,24px); font-weight:700; overflow-wrap:anywhere; }
+.debt-filters { margin-bottom:4px; }
+.debt-overdue { display:block; font-size:12px; }
+.cms-shell .debt-ledger { min-width:940px; }
+.debt-ledger :is(th, td.record-number, .record-status) { white-space:nowrap; }
+.debt-ledger td:nth-child(3) { overflow-wrap:normal; }
+.debt-ledger td.record-reference { min-width:124px; }
+.debt-payment-dialog { --dialog-width:540px; }
+.debt-dialog-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; border-bottom:1px solid var(--line); }
+.debt-payment-form { padding:16px; }
+.debt-correction { border-top:1px solid var(--line); }
+.debt-correction summary { padding:10px 0; font-weight:650; cursor:pointer; }
+
+@media(max-width:599px) {
+    .record-register { gap:16px; }
+    .record-filters .record-search { flex-basis:180px; }
+    .record-filters .field:not(.record-search) { flex:1 1 120px; }
+    .customer-filters .record-search { flex-basis:100%; }
+    .customer-filters .field:not(.record-search) { flex-basis:105px; }
+    .record-toolbar .button-primary { margin-inline-start:0; }
+    .record-toolbar-actions { margin-inline-start:0; }
+    .record-form { padding:14px; }
+    .record-fields-pair,.customer-record-overview { grid-template-columns:minmax(0,1fr); }
+    .customer-record-overview section + section { padding-inline-start:0; border-inline-start:0; border-top:1px solid var(--line); }
+    .debt-balances { grid-template-columns:1fr 1fr; padding:10px 0; }
+    .debt-balances > div:first-child { grid-column:1/-1; }
+    .debt-balances > div:first-child dd { font-size:22px; }
+    .record-table.responsive-records tbody tr { border:0; border-top:1px solid var(--line); border-radius:0; margin:0; padding:8px 12px; }
+    .record-table.responsive-records tbody tr:not(:has(td[colspan])) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 10px; }
+    .record-table.responsive-records tbody td { align-items:start; flex-direction:column; justify-content:start; gap:2px; padding:3px 0; text-align:start; }
+    .record-table.responsive-records td[data-column-label]::before { flex:0 0 auto; }
+    .record-table.responsive-records td.record-name { grid-column:1/-1; grid-row:1; }
+    .record-table.responsive-records tr:has(td.record-action-cell) td.record-name { grid-column:1; align-self:center; }
+    .record-table.responsive-records td.record-action-cell { grid-column:2; grid-row:1; align-items:end; justify-content:center; padding:0; }
+    .debt-ledger th,.debt-ledger td.record-number { white-space:normal; }
+    .debt-ledger td.record-reference { min-width:0; }
+    .record-table.responsive-records td:is(.record-name,.record-action-cell)::before { display:none; }
+    .record-table.responsive-records td.record-empty,.record-table.responsive-records td.dt-empty { display:block; text-align:center; }
+}
 @media (max-width: 479px) {
     .cart-item .cart-line-actions { grid-column: 1 / -1; grid-row: 4; }
 }

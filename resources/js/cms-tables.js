@@ -121,6 +121,7 @@ function enhance(table) {
     const pageLength = paginated ? Number(table.dataset.tableLength) : 10;
     const columns = headers.map(({ orderable }) => ({ orderable, searchable: orderable }));
     const lengthMenu = paginated ? [10, 15, 20, 25, 30, 50, 100] : [10, 25, 50, 100];
+    const compactLayout = table.classList.contains('record-table');
     const failure = document.createElement('div');
     failure.className = 'cms-table-error';
     failure.hidden = true;
@@ -152,6 +153,7 @@ function enhance(table) {
         info: !editable,
         language: { ...labels, emptyTable: empty?.textContent.trim() || labels.emptyTable || 'No records' },
         layout: editable ? { topStart: null, topEnd: null, bottomStart: null, bottomEnd: null } : {
+            ...(compactLayout && { topStart: null, bottomStart: ['info', 'pageLength'] }),
             topEnd: externalSearch ? null : 'search',
             bottomEnd: { paging: { type: 'simple_numbers' } },
         },

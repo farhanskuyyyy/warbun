@@ -1,0 +1,140 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+
+const baseURL = process.env.QA_BASE_URL;
+const output = process.env.QA_OUTPUT;
+assert(baseURL && ['127.0.0.1', 'localhost'].includes(new URL(baseURL).hostname));
+assert(process.env.APP_ENV === 'testing' && process.env.DB_DATABASE?.includes('warbun-qa-'));
+assert(output?.includes('warbun-qa-'));
+
+const masters = ['categories', 'product-types', 'brands', 'units', 'suppliers'];
+const indexes = [...masters, 'customers', 'debt', 'debt/dashboard'];
+const routes = [
+    ...masters.flatMap(resource => [resource, resource + '/create', resource + '/1/edit']),
+    'customers', 'customers/create', 'customers/1', 'customers/1/edit', 'debt', 'debt/create', 'debt/dashboard',
+];
+
+async function login(page, email) {
+    await page.goto('/login');
+    await page.locator('[name=email]').fill(email);
+    await page.locator('[name=password]').fill('password');
+    await page.locator('form[action$="/login"] button[type=submit]').click();
+    await page.waitForURL('**/dashboard');
+}
+
+(async () => {
+    fs.mkdirSync(output, { recursive: true });
+    const browser = await chromium.launch({ channel: 'chrome' });
+    try {
+        const page = await browser.newPage({ baseURL });
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.message));
+        await login(page, 'owner@warbun.local');
+        for (const theme of ['light', 'dark']) {
+            await page.evaluate(theme => localStorage.setItem('warbun_theme', theme), theme);
+            for (const width of [390, 834, 1440]) {
+                await page.setViewportSize({ width, height: 900 });
+                for (const route of routes) {
+                    assert.equal((await page.goto('/' + route)).status(), 200, route);
+                    assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+                    if (indexes.includes(route) || route === 'customers/1') {
+                        await page.locator('.record-table-frame .dt-container').first().waitFor();
+                    }
+                    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${route} overflows at ${width}px`);
+                    if (route === 'debt' && width === 834) {
+                        assert.equal(await page.locator('.debt-ledger tbody td.record-number').first()
+                            .evaluate(cell => getComputedStyle(cell).whiteSpace), 'nowrap');
+                    }
+                    await page.screenshot({ path: path.join(output, `${route.replaceAll('/', '-')}-${theme}-${width}.png`) });
+                }
+            }
+        }
+
+        for (const resource of masters) {
+            const name = 'QA record ' + resource;
+            await page.goto('/' + resource);
+            await page.locator(`main a[href$="/${resource}/create"]`).click();
+            const form = page.locator('.record-form');
+            await form.locator('[name=name]').fill(name);
+            await form.locator('input[type=checkbox][name=is_active]').uncheck();
+            await form.locator('button[type=submit]').click();
+            await page.waitForURL('**/' + resource);
+            const row = page.locator('.record-table tbody tr').filter({ hasText: name });
+            assert(await row.locator('.record-status--muted').isVisible());
+            const search = page.locator('input[name=search]');
+            await search.fill(name);
+            await page.waitForURL(url => url.searchParams.get('table_search') === name);
+            await row.locator('.crud-action-edit').press('Enter');
+            assert.equal(await form.locator('[name=name]').inputValue(), name);
+            await form.locator('[name=name]').fill(name + ' revised');
+            await form.locator('input[type=checkbox][name=is_active]').check();
+            await form.locator('button[type=submit]').click();
+            await page.waitForURL('**/' + resource);
+            assert(await row.locator('.record-status--active').isVisible());
+        }
+
+        await page.setViewportSize({ width: 390, height: 900 });
+        await page.goto('/customers/1/edit');
+        const edit = page.locator('[data-customer-form]');
+        assert.equal(await edit.locator('input[name=_method]').getAttribute('value'), 'PUT');
+        assert.notEqual(await edit.locator('[name=name]').inputValue(), '');
+        await edit.locator('[name=name]').fill('QA existing customer');
+        await edit.locator('button[type=submit]').click();
+        await page.waitForURL('**/customers');
+        await page.goto('/customers/1');
+        assert.equal(await page.locator('h1').innerText(), 'QA existing customer');
+
+        await page.goto('/debt/dashboard');
+        assert(await page.locator('.debt-balances').isVisible());
+        await page.locator('select[name=status]').selectOption('overdue');
+        await page.locator('.debt-filters button[type=submit]').click();
+        await page.waitForURL(url => url.searchParams.get('status') === 'overdue');
+        const overdue = page.locator('.debt-ledger tbody tr');
+        assert(await overdue.count() > 0);
+        assert.equal(await overdue.locator('.debt-overdue').count(), await overdue.count());
+        const payment = page.locator('#paymentModal');
+        const open = page.locator('[data-open-named-modal=debt-payment]');
+        await open.press('Enter');
+        await payment.waitFor();
+        assert(await payment.locator('[name=customer_id]').evaluate(select => select === document.activeElement));
+        await page.keyboard.press('Escape');
+        assert(await payment.isHidden());
+        assert(await open.evaluate(button => button === document.activeElement));
+        await open.click();
+        const pay = payment.locator('button[type=submit]');
+        assert.equal(await payment.locator('[name=payment_method]').inputValue(), 'transfer');
+        assert(await payment.locator('option[value=cash]').isDisabled());
+        await payment.locator('[name=customer_id]').selectOption({ index: 1 });
+        await payment.locator('[name=amount]').fill('999999999');
+        await pay.click();
+        await payment.locator('.record-dialog-errors').waitFor();
+        assert.equal(await payment.locator('[name=amount]').inputValue(), '999999999');
+        await payment.locator('[name=amount]').fill('500.25');
+        const saved = page.waitForResponse(response => new URL(response.url()).pathname === '/debt/payment' && response.request().method() === 'POST');
+        await pay.click();
+        assert.equal((await saved).status(), 302);
+        await payment.waitFor({ state: 'hidden' });
+        await page.locator('main > p[role=status]').waitFor();
+        await page.locator('.debt-correction summary').press('Enter');
+        assert(await page.locator('.debt-correction input[name=reason]').isVisible());
+
+        const cashier = await browser.newPage({ baseURL });
+        await login(cashier, 'kasir@warbun.local');
+        await cashier.goto('/categories');
+        assert.equal(await cashier.locator('main a[href$="/categories/create"], main .crud-action').count(), 0);
+        assert.equal((await cashier.request.get('/categories/create')).status(), 403);
+        await cashier.goto('/customers/1');
+        assert.equal(await cashier.locator('main a[href$="/edit"]').count(), 0);
+        assert.equal((await cashier.request.get('/customers/1/edit')).status(), 403);
+        await cashier.goto('/debt');
+        assert.equal(await cashier.locator('.debt-correction').count(), 0);
+        assert(await cashier.locator('[data-open-named-modal=debt-payment]').isVisible());
+
+        assert.deepEqual(errors, []);
+        console.log(`PASS: ${routes.length * 6} renders, master create/edit/search, customer update, overdue filtering, payment retry and cashier permissions.`);
+    } finally {
+        await browser.close();
+    }
+})().catch(error => { console.error(error); process.exitCode = 1; });

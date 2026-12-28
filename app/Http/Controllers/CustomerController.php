@@ -47,7 +47,9 @@ class CustomerController extends Controller
 
     public function create()
     {
-        return view('customers.create');
+        $accounts = User::whereDoesntHave('customer')->orderBy('name')->get(['id', 'name', 'email']);
+
+        return view('customers.create', compact('accounts'));
     }
 
     public function store(Request $request)

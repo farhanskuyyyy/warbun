@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CashierShift;
 use App\Models\Customer;
 use App\Models\DebtTransaction;
 use App\Services\DebtService;
@@ -16,7 +17,9 @@ class DebtController extends Controller
     {
         $query = DebtTransaction::with('customer', 'user');
 
-        if ($request->status) {
+        if ($request->status === 'overdue') {
+            $query->whereDate('due_date', '<', today())->where('remaining_amount', '>', 0);
+        } elseif ($request->status) {
             $query->where('status', $request->status);
         }
 
@@ -43,13 +46,15 @@ class DebtController extends Controller
         $totalOutstanding = Customer::sum('outstanding_balance');
         $totalOverdue = DebtTransaction::where('due_date', '<', today())->sum('remaining_amount');
         $customersWithDebt = Customer::where('outstanding_balance', '>', 0)->count();
+        $payableCustomers = Customer::where('outstanding_balance', '>', 0)->orderBy('name')->get(['id', 'name', 'outstanding_balance']);
+        $canTakeCash = auth()->user()->can('debt.pay') && CashierShift::where('active_user_id', auth()->id())->exists();
 
-        return CmsTable::view('debt.index', compact('transactions', 'totalOutstanding', 'totalOverdue', 'customersWithDebt'));
+        return CmsTable::view('debt.index', compact('transactions', 'totalOutstanding', 'totalOverdue', 'customersWithDebt', 'payableCustomers', 'canTakeCash'));
     }
 
     public function create()
     {
-        $customers = Customer::where('is_active', true)->where('can_use_debt', true)->get();
+        $customers = Customer::with('debtAccount')->where('is_active', true)->where('can_use_debt', true)->orderBy('name')->get();
 
         return view('debt.create', compact('customers'));
     }
