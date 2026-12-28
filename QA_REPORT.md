@@ -406,3 +406,17 @@ Commit `a2f221d`. Dasbor dan POS menjadi tautan langsung. Operasional, Katalog &
 - PASS — `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` pada fixture SQLite, termasuk submenu Laporan, hover tabel, navigasi, checkout, dan pembayaran POS.
 - PASS — `php vendor/bin/phpunit --no-progress` pada SQLite in-memory, 129 tes dan 1.120 assertion. Regresi memeriksa grup terbuka pada route aktif dan hak akses pengguna yang hanya bisa membuka satu laporan. Build, Pint, sintaks JavaScript, serta `git diff --check` lulus.
 - NOT RUN — Safari dan HP fisik.
+
+## Setup demo di checkout baru · 28 Desember 2026
+
+Commit `e302786`. `composer setup` memakai SQLite sebagai konfigurasi bawaan clone baru. `warbun:setup` membuat app key bila kosong, menyiapkan symlink storage, menjalankan migrasi, serta mengisi data demo. Seeder menambahkan denah sembilan rak dan foto berdasarkan SKU. Dua foto fixture disertakan setelah sumber aslinya gagal pada percobaan awal. Foto lain mengikuti manifest sumber.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `composer setup` dari salinan repo yang belum memiliki `.env`, vendor, node_modules, atau database | PASS. Instalasi, migrasi, seeder, storage link, dan Vite build selesai. Ada 53 foto dengan URL publik HTTP 200 serta sembilan posisi rak tersimpan. |
+| Setup ulang serta pengecekan perlindungan database | PASS. App key dan jumlah baris tetap sama saat setup diulang. `--skip-photos` mengisi 53 SKU tanpa foto. Database berisi pengguna tanpa penanda demo dan environment production ditolak. |
+| MySQL pada schema disposable | PASS. Setup dengan `--skip-photos` menghasilkan 53 SKU dan sembilan rak. Schema sementara dibersihkan. |
+| Chrome dari checkout baru | PASS. Foto dimuat di landing, katalog, dan POS. Etalase langsung menampilkan rak, isi rak bisa dibuka, dan akun kasir demo memiliki shift aktif. |
+| `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` | PASS pada SQLite disposable dengan denah baru, termasuk penyimpanan denah, checkout, dan transaksi POS uji. |
+| `php vendor/bin/phpunit --no-progress`, Pint, `composer validate --no-check-publish`, dan `git diff --check` | PASS. PHPUnit 130 tes dan 1.131 assertion pada SQLite in-memory. Tes gambar memeriksa file fixture, atribusi, pengulangan unduhan, dan foto unggahan CMS. |
+| Windows, Linux, dan perangkat HP fisik | NOT RUN. |

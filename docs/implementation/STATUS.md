@@ -24,11 +24,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Resume record
 
 - Branch / HEAD saat agent mulai: `feat/warbun-final-ui`, dibuat dari `7338c34`.
-- Last completed task: sidebar CMS dengan enam grup yang bisa dibuka dan ditutup, commit `a2f221d`.
-- Current task: DONE untuk pengelompokan sidebar CMS. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
+- Last completed task: setup demo portabel dengan katalog, foto, dan denah rak, commit `e302786`.
+- Current task: DONE untuk setup demo pada checkout baru. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
 - Working tree changes milik pengguna: inspect; saat handoff ada `.DS_Store` modified, jangan ikut commit.
 - Commands/tests actually run during implementation:117 SQLite tests/962 assertions PASS;41 MySQL financial/layout tests/189 assertions PASS at checkpoint; build/Pint PASS;324 owner render checks plus36 customer/48 guest checks PASS; trusted browser interactions and network retry PASS; MySQL final-item race and legacy migration fixture PASS.
-- Next safe action: tinjau sidebar CMS dari Dasbor atau Laporan pada server development port 8080.
+- Next safe action: jalankan `composer setup` lalu `php artisan serve` pada checkout development baru.
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -56,6 +56,10 @@ Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, ha
 Perbaikan teruji `ccde5e8`. Render awal `/shop` menampilkan tautan pagination, dan Back/Forward cepat tetap memuat detail produk. File utama mencakup `CustomerFrontController.php`, Blade katalog, `store-overlays.js` dan regresi PHP/Playwright. [Bukti QA](../../QA_REPORT.md#pagination-katalog-dan-riwayat-panel-produk--27-desember-2026).
 
 Pekerjaan opsi produk dilanjutkan pada entri di bawah. Safari dan HP fisik belum diuji untuk perbaikan pagination.
+
+### 28 Desember 2026 · Setup demo di checkout baru
+
+Commit teruji `e302786`. Composer, konfigurasi contoh, perintah Artisan, dan seeder menyiapkan database demo serta penyimpanan publik. Foto mengikuti manifest SKU dan dua fixture lokal. Denah sembilan rak tersedia langsung setelah seed. Setup bersih, setup ulang, mode tanpa foto, guard database existing, MySQL disposable, Chrome, dan PHPUnit 130/1.131 lulus. Windows dan Linux belum diuji. [Hasil QA](../../QA_REPORT.md#setup-demo-di-checkout-baru--28-desember-2026).
 
 ### 28 Desember 2026 · Grup menu sidebar CMS
 
