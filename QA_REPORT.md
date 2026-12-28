@@ -366,3 +366,11 @@ Commit `d29a5ca`. Etalase landing membaca foto dari disk publik CMS dan menampil
 | `npm run build`, `vendor/bin/pint --test`, `node --check` untuk modul terkait, dan `git diff --check` | PASS. |
 | Landing di server localhost | PASS. Respons HTTP 200 memuat URL foto dari database development. |
 | Safari, HP fisik, dan scanner fisik | NOT RUN. |
+
+## Foto produk di port development 8080 · 28 Desember 2026
+
+Commit `6163d67`. Sebelum perbaikan, HTML dari port 8080 masih membentuk URL foto ke port 8000 dari `APP_URL`. Disk publik sekarang memakai path `/storage` pada environment local dan testing, sehingga browser mengambil foto dari port yang sedang dibuka.
+
+- PASS — Pemeriksaan HTTP pada server pengguna di port 8080. Landing dan katalog memakai path relatif ke host yang sama. Semua 53 file gambar mengembalikan HTTP 200 dengan tipe WebP.
+- PASS — Chrome memuat foto dari port 8080 di landing, keranjang, daftar produk POS, dan preview edit CMS.
+- PASS — `php vendor/bin/phpunit --no-progress` pada SQLite in-memory, 126 tes dan 1.096 assertion. URL foto landing dan katalog diperiksa dengan nilai `/storage/...` yang eksplisit. Pint dan `git diff --check` lulus.
