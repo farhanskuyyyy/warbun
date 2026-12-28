@@ -6,7 +6,6 @@ use App\Models\Product;
 use Database\Seeders\WarungCatalogSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ShoppingFlowTest extends TestCase
@@ -41,7 +40,7 @@ class ShoppingFlowTest extends TestCase
         $product = Product::where('sku', 'IND-001')->firstOrFail();
         $product->update(['image' => 'products/catalog-photo.webp', 'current_stock' => 10000]);
         $url = route('customer.shop', ['search' => $product->name]);
-        $photo = Storage::disk('public')->url($product->image);
+        $photo = '/storage/products/catalog-photo.webp';
 
         $this->get(route('landing'))->assertOk()->assertSee('src="'.$photo.'"', false);
         $this->get($url)
