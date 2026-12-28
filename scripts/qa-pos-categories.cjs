@@ -11,11 +11,12 @@ const base = 'http://127.0.0.1:8765';
     page.on('pageerror', error => errors.push(error.message));
     async function ready() { await page.waitForFunction(() => document.getElementById('productList').getAttribute('aria-busy') === 'false'); }
     async function choose(id) { await page.locator(`[data-pos-category="${id}"]`).click(); await ready(); }
-    const names = () => page.locator('#productList strong').allTextContents();
+    const names = () => page.locator('[data-pos-product-details] strong').allTextContents();
     try {
         await page.goto(base + '/login');
-        await page.locator('[name=locale]').selectOption('en');
-        await page.locator('form[action$="/locale"] button').click();
+        await page.locator('.account-menu > summary').click();
+        await page.locator('.locale-switcher > summary').click();
+        await page.locator('button[name="locale"][value="en"]').click();
         await page.waitForLoadState('networkidle');
         await page.locator('[name=email]').fill('kasir@warbun.local');
         await page.locator('[name=password]').fill('password');
@@ -41,13 +42,13 @@ const base = 'http://127.0.0.1:8765';
         assert.deepEqual(await names(), first.products.map(product => product.name));
         assert.equal(await page.locator('[data-pos-category][aria-pressed="true"]').count(), 1);
         await page.locator('#productSearch').fill(first.products[0].sku);
-        await page.waitForFunction(() => document.querySelectorAll('#productList button').length === 1);
+        await page.waitForFunction(() => document.querySelectorAll('#productList [data-pos-product-details]').length === 1);
         await choose(other.id);
-        assert.equal(await page.locator('#productList button').count(), 0);
+        assert.equal(await page.locator('#productList [data-pos-product-details]').count(), 0);
         assert.equal(await page.locator('#productState').textContent(), 'No products found');
         await choose('');
         assert.deepEqual(await names(), [first.products[0].name]);
-        await page.locator('#productList button').click();
+        await page.locator('#productList [data-pos-product-details]').click();
         await page.locator('#addProductBtn').click();
         await choose(other.id);
         assert.equal(await page.locator('[data-pos-quantity]').textContent(), '1');

@@ -59,10 +59,20 @@ if (configElement) {
         return { subtotal, discount, total: subtotal - discount + shipping, paid };
     }
 
+    function syncProductActions() {
+        for (const button of field('productList').querySelectorAll('[data-pos-quick-add]')) {
+            const quantity = cart.find(item => item.product_id === Number(button.dataset.posQuickAdd))?.quantity || 0;
+            button.querySelector('[data-pos-in-cart]').textContent = quantity ? labels.inCart.replace(':count', quantity) : '';
+            button.disabled = loading || !config.activeShift || quantity >= Number(button.dataset.stock);
+        }
+    }
+
     function render() {
         const list = field('cartItems');
+        const focusedControl = list.contains(document.activeElement) ? document.activeElement : null;
+        const focusedProduct = focusedControl?.closest('[data-product-id]')?.dataset.productId;
         list.replaceChildren();
-        if (!cart.length) list.append(text('p', labels.emptyCart));
+        if (!cart.length) list.append(text('p', labels.emptyCart, 'pos-empty-cart'));
         for (const [index, item] of cart.entries()) {
             const row = text('div', '', 'pos-cart-item');
             row.dataset.productId = item.product_id;
@@ -71,12 +81,17 @@ if (configElement) {
             details.append(text('strong', item.name, 'block'), text('span', money(item.unit_price), 'block text-sm'));
             summary.append(productThumbnail(item.image), details);
             row.append(summary);
-            const controls = text('div', '', 'flex flex-wrap items-center gap-3');
+            const actions = text('div', '', 'pos-line-actions');
+            const controls = text('div', '', 'pos-stepper');
+            const quantity = text('span', item.quantity);
+            quantity.dataset.posQuantity = '';
             for (const delta of [-1, 1]) {
-                const button = text('button', delta === 1 ? '+' : '−', 'px-4 border rounded');
+                const action = delta === 1 ? 'increase' : 'decrease';
+                const button = text('button', delta === 1 ? '+' : '−');
                 button.type = 'button';
-                button.disabled = loading;
-                button.setAttribute('aria-label', (delta === 1 ? labels.increase : labels.decrease) + ' ' + item.name);
+                button.dataset.posAction = action;
+                button.disabled = loading || item.quantity + delta < 1 || item.quantity + delta > item.max;
+                button.setAttribute('aria-label', labels[action] + ' ' + item.name);
                 button.addEventListener('click', () => {
                     if (loading) return;
                     if (item.quantity + delta <= 0 || item.quantity + delta > item.max) return;
@@ -85,22 +100,29 @@ if (configElement) {
                     render();
                 });
                 controls.append(button);
+                if (delta === -1) controls.append(quantity);
             }
-            const quantity = text('span', item.quantity);
-            quantity.dataset.posQuantity = '';
-            controls.append(quantity);
-            const remove = text('button', labels.remove, 'text-red-700 px-2');
+            const remove = text('button', labels.remove, 'pos-remove-line');
             remove.type = 'button';
             remove.disabled = loading;
+            remove.dataset.posAction = 'remove';
+            remove.setAttribute('aria-label', labels.remove + ' ' + item.name);
             remove.addEventListener('click', () => {
                 if (loading) return;
                 cart.splice(index, 1);
                 requestKey = newRequestKey();
                 render();
             });
-            controls.append(remove);
-            row.append(controls);
+            actions.append(controls, remove);
+            const lineTotal = Math.round(Number(item.unit_price) * 100) * item.quantity;
+            row.append(actions, text('strong', money(lineTotal / 100), 'pos-line-total'));
             list.append(row);
+        }
+        if (focusedProduct) {
+            const row = [...list.children].find(element => element.dataset.productId === focusedProduct);
+            const target = row?.querySelector(`[data-pos-action="${focusedControl.dataset.posAction}"]:enabled`)
+                || row?.querySelector('button:enabled') || list.querySelector('button:enabled');
+            (target || document.querySelector('#pos-cart-dialog[open] [data-pos-cart-close]') || field('productSearch')).focus({preventScroll: true});
         }
         const { subtotal, discount, total, paid } = amounts();
         const customer = customers.get(field('customerId').value);
@@ -117,13 +139,17 @@ if (configElement) {
         field('deliveryFields').hidden = !isDelivery();
         field('shippingAddress').required = isDelivery();
         field('customerId').required = isDelivery() || debt;
-        field('shippingFee').textContent = money(config.shippingCost);
+        field('shippingFee').textContent = deliveryPending ? '…' : money(config.shippingCost);
         field('creditInfo').textContent = debt ? (customer?.eligible ? labels.availableCredit + ': ' + money(customer.available) : labels.notEligible) : '';
         field('paidAmountLabel').textContent = debt ? labels.deposit : labels.paidAmount;
         field('depositHelp').hidden = !debt;
         field('debtPreview').hidden = !debt;
         field('debtPreview').textContent = labels.debtRemaining + ': ' + money(remaining / 100) + (customer?.eligible && remaining > Math.round(Number(customer.available) * 100) ? ' · ' + labels.creditExceeded : '');
-        field('total').textContent = money(total / 100);
+        const units = cart.reduce((quantity, item) => quantity + item.quantity, 0);
+        const count = (units === 1 ? labels.singleItemCount : labels.itemCount).replace(':count', units);
+        if (field('posCartCount').textContent !== count) field('posCartCount').textContent = count;
+        field('posDockCount').textContent = '· ' + count;
+        field('total').textContent = field('posDockTotal').textContent = deliveryPending ? '…' : money(total / 100);
         field('paymentTotal').textContent = deliveryPending ? '…' : money(total / 100);
         field('paymentHint').textContent = issue;
         field('changeTotal').textContent = money(debt || deliveryPending ? 0 : Math.max(0, paid - total) / 100);
@@ -131,6 +157,8 @@ if (configElement) {
         field('exactAmount').disabled = loading || !cart.length || deliveryPending || total <= 0 || discount > subtotal;
         field('payBtn').disabled = loading || savingCustomer || pendingScans > 0 || !cart.length || !config.activeShift
             || deliveryPending || Boolean(issue) || (debt && (!customer?.eligible || remaining > Math.round(Number(customer.available) * 100)));
+        document.querySelector('[data-pos-checkout-open]').disabled = loading || pendingScans > 0 || !cart.length || !config.activeShift || deliveryPending;
+        syncProductActions();
         if (field('newCustomerBtn')) field('newCustomerBtn').disabled = loading || savingCustomer;
         field('barcodeInput').disabled = loading || !config.activeShift;
         field('scanBtn').disabled = loading || !config.activeShift;
@@ -170,6 +198,7 @@ if (configElement) {
         field('productState').textContent = labels.loading;
         field('productList').setAttribute('aria-busy', 'true');
         field('moreProductsBtn').disabled = true;
+        field('retryProductsBtn').hidden = true;
         if (!append) { productsPage = 1; field('productList').replaceChildren(); field('moreProductsBtn').hidden = true; }
         try {
             const query = new URLSearchParams({search, category_id: selectedCategory, page: append ? productsPage + 1 : 1});
@@ -182,21 +211,41 @@ if (configElement) {
             if (controller !== productsController) return;
             if (append) productsPage++;
             for (const product of products) {
-                const button = text('button', '', 'panel text-left hover:border-primary');
+                const card = text('article', '', 'pos-product-card');
+                const button = text('button', '', 'pos-product-details');
                 button.type = 'button';
+                button.dataset.posProductDetails = '';
                 const summary = text('span', '', 'product-with-thumbnail');
                 const details = text('span', '');
-                details.append(text('strong', product.name, 'block'), text('span', product.sku, 'block text-sm'));
+                details.append(text('strong', product.name), text('span', product.sku, 'pos-product-meta'));
                 summary.append(productThumbnail(product.image), details);
-                button.append(summary, text('span', money(product.selling_price), 'block font-semibold'), text('span', labels.stock + ': ' + product.current_stock, 'block text-sm'));
-                button.append(text('span', product.location || labels.unassigned, 'product-location'), text('span', labels.viewDetails, 'product-detail-link'));
+                const meta = text('span', '', 'pos-product-meta');
+                meta.append(text('span', labels.stock + ': ' + product.current_stock), text('span', labels.viewDetails, 'pos-product-detail-link'));
+                button.append(summary, meta);
                 button.addEventListener('click', () => showProduct(product));
-                list.append(button);
+                const footer = text('div', '', 'pos-product-footer');
+                const addButton = text('button', '+ ' + labels.add, 'button-secondary');
+                addButton.type = 'button';
+                addButton.dataset.posQuickAdd = product.id;
+                addButton.dataset.stock = product.current_stock;
+                const inCart = text('small', '', 'pos-product-in-cart');
+                inCart.dataset.posInCart = '';
+                addButton.append(inCart);
+                addButton.setAttribute('aria-label', labels.addProduct.replace(':product', product.name));
+                addButton.addEventListener('click', () => add(product));
+                footer.append(text('strong', money(product.selling_price)), addButton);
+                card.append(button, footer);
+                list.append(card);
             }
+            syncProductActions();
             field('productState').textContent = list.children.length ? '' : labels.empty;
             field('moreProductsBtn').hidden = response.headers.get('X-Has-More') !== '1';
         } catch (error) {
-            if (error.name !== 'AbortError' && controller === productsController) field('productState').textContent = labels.error;
+            if (error.name !== 'AbortError' && controller === productsController) {
+                field('productState').textContent = labels.error;
+                field('retryProductsBtn').hidden = false;
+                field('retryProductsBtn').onclick = () => loadProducts(search, append);
+            }
         } finally {
             if (controller === productsController) { field('productList').setAttribute('aria-busy', 'false'); field('moreProductsBtn').disabled = false; }
         }
@@ -413,14 +462,49 @@ if (configElement) {
     });
     scanStatus(config.activeShift ? labels.scanReady : labels.shift);
     render();
-    async function checkDelivery(){
+    async function checkDelivery() {
         deliveryController?.abort();
-        if(!isDelivery()){deliveryReady=true;render();return;}
-        deliveryReady=false;render();
-        if(!field('shippingAddressId').value||!field('customerId').value)return;
-        deliveryController=new AbortController();const signal=deliveryController.signal;
-        try{const response=await fetch(config.deliveryQuoteUrl,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json','X-CSRF-TOKEN':config.csrf},body:JSON.stringify({customer_id:field('customerId').value,address_id:field('shippingAddressId').value}),signal});const quote=await response.json();if(!response.ok)throw Error(Object.values(quote.errors||{}).flat().join(' ')||labels.error);if(signal.aborted)return;config.shippingCost=quote.shipping;deliveryReady=true;field('saleError').textContent='';}catch(error){if(error.name==='AbortError')return;field('saleError').textContent=error.message;}render();
+        const errorMessage = field('posDeliveryError');
+        const retry = field('posDeliveryRetry');
+        const customer = field('customerId').value;
+        const address = field('shippingAddressId').value;
+        errorMessage.textContent = '';
+        retry.hidden = true;
+        deliveryReady = !isDelivery();
+        render();
+        if (deliveryReady || !customer || !address) return;
+        deliveryController = new AbortController();
+        const controller = deliveryController;
+        const { signal } = controller;
+        let timedOut = false;
+        const timeout = setTimeout(() => {
+            timedOut = true;
+            controller.abort();
+        }, 10000);
+        try {
+            const response = await fetch(config.deliveryQuoteUrl, {
+                method: 'POST', signal,
+                headers: {'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': config.csrf},
+                body: JSON.stringify({customer_id: customer, address_id: address}),
+            });
+            const quote = await response.json();
+            if (signal.aborted) return;
+            if (!response.ok) {
+                errorMessage.textContent = Object.values(quote.errors || {}).flat().join(' ') || labels.deliveryFailed;
+            } else {
+                config.shippingCost = quote.shipping;
+                deliveryReady = true;
+            }
+        } catch {
+            if (signal.aborted && !timedOut) return;
+            errorMessage.textContent = labels.deliveryFailed;
+        } finally {
+            clearTimeout(timeout);
+        }
+        retry.hidden = !errorMessage.textContent;
+        render();
     }
+    field('posDeliveryRetry').addEventListener('click', checkDelivery);
     window.addEventListener('addressbook:change', () => { if (!loading) {requestKey = newRequestKey(); checkDelivery();} });
     document.querySelectorAll('[name="fulfillment_type"]').forEach(input=>input.addEventListener('change',checkDelivery));
 

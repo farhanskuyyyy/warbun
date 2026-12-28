@@ -27,17 +27,28 @@ class OperationsController extends Controller
 
     public function createOpname(Request $request)
     {
-        $v = $request->validate(['reason' => 'required|string|max:255', 'items' => 'required|array|min:1|max:1000', 'items.*.product_id' => 'required|integer|distinct|exists:products,id', 'items.*.physical_stock' => 'required|integer|min:0|max:1000000']);
+        $items = $request->input('items');
+        if (is_array($items)) {
+            $request->merge(['items' => array_filter($items, fn ($item) => ! is_array($item)
+                || ! array_key_exists('physical_stock', $item)
+                || ! in_array($item['physical_stock'], [null, ''], true))]);
+        }
+        $v = $request->validate(
+            ['reason' => 'required|string|max:255', 'items' => 'required|array|min:1|max:1000', 'items.*.product_id' => 'required|integer|distinct|exists:products,id', 'items.*.physical_stock' => 'required|integer|min:0|max:1000000'],
+            ['items.required' => __('Enter a physical count for at least one product.')],
+        );
         app(OpnameService::class)->create($v);
 
-        return back()->with('success', __('Stock count submitted'));
+        return redirect(route('opnames.index').'#opname-history')->with('success', __('Stock count submitted'));
     }
 
     public function approveOpname(StockOpname $opname)
     {
         app(OpnameService::class)->approve($opname);
 
-        return back()->with('success', __('Stock count approved'));
+        return redirect(route('opnames.index', request()->only('page')).'#opname-'.$opname->id)
+            ->with('success', __('Stock count approved'))
+            ->with('approved_opname', $opname->id);
     }
 
     public function refunds()

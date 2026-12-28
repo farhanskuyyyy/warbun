@@ -89,12 +89,47 @@ const routes = {
         const stockTable = page.locator('.dt-container');
         const form = page.locator('form').filter({ has: stockTable });
         const payload = () => form.evaluate(form => Array.from(new FormData(form).entries()).sort());
-        const physicalStock = stockTable.locator('input[name$="[physical_stock]"]').first();
-        await physicalStock.fill('17');
+        const row = stockTable.locator('[data-opname-row]').filter({hasText: 'Indomie Goreng'});
+        const physicalStock = row.locator('[data-opname-quantity]');
+        const productSku = await row.locator('.opname-product small').innerText();
+        const recordedStock = Number(await row.getAttribute('data-expected'));
+        const findProduct = form.locator('[data-opname-search]');
+        const submit = form.locator('[data-opname-submit]');
+        assert.equal(await physicalStock.inputValue(), '');
+        assert(await submit.isDisabled());
+        await findProduct.fill('no-stocktake-match');
+        assert(await form.locator('[data-opname-empty]').isVisible());
+        await findProduct.fill(productSku);
+        assert.equal(await stockTable.locator('[data-opname-row]:visible').count(), 1);
+        await physicalStock.fill('0');
+        assert.equal(Number(await row.locator('[data-opname-difference]').textContent()), -recordedStock);
+        await findProduct.clear();
         const beforeSort = await payload();
+        assert.equal(beforeSort.filter(([name]) => name.endsWith('[physical_stock]')).length, 1);
         await stockTable.locator('thead th').first().click();
         assert.deepEqual(await payload(), beforeSort);
         assert.equal(await stockTable.locator('.dt-search, .dt-paging').count(), 0);
+
+        await page.setViewportSize({ width: 390, height: 844 });
+        await form.locator('[data-opname-filter]').selectOption('different');
+        assert.equal(await stockTable.locator('[data-opname-row]:visible').count(), 1);
+        await physicalStock.press('Enter');
+        const reason = form.locator('[name=reason]');
+        assert(await reason.evaluate(input => input === document.activeElement));
+        await page.screenshot({ path: path.join(output, 'stock-opname-mobile-dark.png') });
+        await reason.fill('QA partial stock count');
+        await submit.click();
+        await page.waitForURL('**/stock-opnames#opname-history');
+        const record = page.locator('.opname-record').filter({hasText: 'QA partial stock count'});
+        assert.equal(await record.getAttribute('open'), null);
+        await record.locator('summary').click();
+        assert.equal(await record.locator('.opname-record-lines li').count(), 1);
+        assert.match(await record.locator('.opname-record-lines li').innerText(), /Indomie Goreng/);
+        assert.equal(Number(await row.getAttribute('data-expected')), recordedStock);
+        await record.locator('form button').click();
+        await page.waitForURL('**/stock-opnames?*#opname-*');
+        assert.equal(Number(await row.getAttribute('data-expected')), 0);
+        assert(await record.locator('[data-transaction-status=completed]').isVisible());
 
         const noScript = await browser.newContext({
             baseURL, javaScriptEnabled: false, storageState: await page.context().storageState(),
@@ -106,7 +141,7 @@ const routes = {
         assert.equal(await fallback.locator('table[data-table-page="2"]').count(), 1);
         assert.deepEqual(errors, []);
         const tableCount = Object.values(routes).reduce((total, count) => total + count, 0);
-        console.log(`PASS: ${Object.keys(routes).length} CMS routes, ${tableCount} DataTables, server search and sorting, mobile ordering, error recovery, edit action, and stock opname form data.`);
+        console.log(`PASS: ${Object.keys(routes).length} CMS routes, ${tableCount} DataTables, server search and sorting, mobile ordering, error recovery, and partial stock count search, keyboard, submission, and approval.`);
     } finally {
         await browser.close();
     }

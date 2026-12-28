@@ -249,6 +249,27 @@ class OperationsTest extends TestCase
         $this->assertEquals(19, $this->product->fresh()->current_stock);
     }
 
+    public function test_stock_count_submits_only_counted_products_and_accepts_zero(): void
+    {
+        $uncounted = $this->product->replicate();
+        $uncounted->sku = 'UNCOUNTED';
+        $uncounted->save();
+        $empty = ['product_id' => $uncounted->id, 'physical_stock' => ''];
+
+        $this->from(route('opnames.index'))
+            ->post(route('opnames.store'), ['reason' => 'Shelf count', 'items' => [$empty]])
+            ->assertSessionHasErrors('items');
+        $this->assertDatabaseCount('stock_opnames', 0);
+
+        $this->post(route('opnames.store'), [
+            'reason' => 'Shelf count',
+            'items' => [$uncounted->id => $empty, $this->product->id => ['product_id' => $this->product->id, 'physical_stock' => '0']],
+        ])->assertRedirect(route('opnames.index').'#opname-history');
+        $this->assertDatabaseCount('stock_opname_items', 1);
+        $this->assertDatabaseHas('stock_opname_items', ['product_id' => $this->product->id, 'expected_stock' => 20, 'physical_stock' => 0]);
+        $this->assertEquals(20, $this->product->fresh()->current_stock);
+    }
+
     public function test_customer_order_reserves_stock_and_enforces_ownership(): void
     {
         $c = $this->customer();

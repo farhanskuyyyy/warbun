@@ -126,7 +126,7 @@ const tile = '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><
         await admin.locator('#customerId').selectOption(String(qaCustomer));await admin.waitForFunction(()=>document.getElementById('shippingAddressId').dataset.busy==='false');assert.deepEqual(await point(admin,'posDelivery'),['','']);
         await admin.locator('#customerId').selectOption(newCustomer);await admin.waitForFunction(()=>document.getElementById('shippingAddressId').dataset.busy==='false');assert.deepEqual(await point(admin,'posDelivery'),['-6.3000000','107.8000000']);
         results.push('Nested map dialog creates a customer with a pin, restores customer modal and carries saved point into delivery; changing customers clears/replaces stale point');
-        await admin.locator('#productList button').first().click();await admin.locator('#addProductBtn').click();
+        await admin.locator('#productList [data-pos-product-details]').first().click();await admin.locator('#addProductBtn').click();
         await admin.locator('#paidAmount').fill('50000');await admin.locator('#printReceipt').uncheck();
         await admin.locator('#payBtn').click();await admin.waitForURL(/\/pos\/receipt\/\d+/);
         assert.match(await admin.locator('.delivery-point-link').getAttribute('href'),/mlat=-6.3000000.*mlon=107.8000000/);

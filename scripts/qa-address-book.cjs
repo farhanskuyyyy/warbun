@@ -166,7 +166,7 @@ const tile = '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><
         await admin.waitForFunction(()=>document.getElementById('shippingAddressId').dataset.busy==='false'&&document.getElementById('shippingAddressId').value!=='');
         await admin.unroute('**/pos/customers/*/addresses');
         await admin.locator('#shippingAddressId').selectOption(posOffice);
-        await admin.locator('#productList button').first().click(); await admin.locator('#addProductBtn').click();
+        await admin.locator('#productList [data-pos-product-details]').first().click(); await admin.locator('#addProductBtn').click();
         await admin.locator('#paidAmount').fill('50000'); await admin.locator('#printReceipt').uncheck();
         await admin.locator('#payBtn').click(); await admin.waitForURL(/\/pos\/receipt\/\d+/);
         assert.match(await admin.locator('body').textContent(),/POS office 55/);

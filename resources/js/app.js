@@ -6,6 +6,7 @@ import './checkout';
 import './catalog';
 import './product-options';
 import './pos';
+import './opname';
 import './receipt';
 import './barcode-camera';
 import './delivery-map';
@@ -111,8 +112,6 @@ if(posCartPanel&&posCartDialog){
     posCartDialog.addEventListener('close',()=>{originalParent.append(posCartPanel);posCartPanel.classList.remove('is-mobile-open');posCartToggle.setAttribute('aria-expanded','false');});
     document.querySelector('[data-pos-cart-close]').addEventListener('click',()=>posCartDialog.close());
     matchMedia('(min-width:768px)').addEventListener('change',event=>{if(event.matches&&posCartDialog.open)posCartDialog.close();});
-    const observer=new MutationObserver(()=>{posCartToggle.textContent=document.querySelector('#total')?.textContent+' · '+document.querySelector('#pos-cart-title')?.textContent;});
-    observer.observe(document.getElementById('total'),{childList:true,subtree:true});
 }
 const monitorDialog=document.getElementById('monitor-detail');
 function selectMonitorOrder(article,open=false){const copy=article.cloneNode(true);copy.querySelector('[data-monitor-select]')?.remove();copy.classList.add('is-detail');const selected=document.querySelector('[data-monitor-selected]');selected?.replaceChildren(copy.cloneNode(true));if(open&&innerWidth<1200){document.querySelector('[data-monitor-dialog-body]').replaceChildren(copy);monitorDialog.showModal();}}

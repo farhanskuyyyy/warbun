@@ -4,21 +4,45 @@
 @section('content')
 <x-barcode-camera />
 @if(!$activeShift)
-<div class="panel mb-4"><p>{{ __('Open a shift before making sales.') }}</p><form action="{{ route('pos.open-shift') }}" method="POST" class="flex flex-wrap gap-3 mt-3">@csrf<label class="field">{{ __('Opening cash') }}<input name="opening_cash" type="number" min="0" step="0.01" required></label><button class="button-primary">{{ __('Open Shift') }}</button></form></div>
+<section class="panel pos-shift">
+    <p>{{ __('Open a shift before making sales.') }}</p>
+    <form action="{{ route('pos.open-shift') }}" method="POST" class="pos-shift-form">
+        @csrf
+        <label class="field">{{ __('Opening cash') }}<input name="opening_cash" type="number" min="0" step="0.01" inputmode="decimal" value="{{ old('opening_cash') }}" required></label>
+        <button class="button-primary">{{ __('Open Shift') }}</button>
+    </form>
+</section>
 @else
-<div class="panel mb-4"><p>{{ __('Active Shift') }} · {{ $activeShift->opened_at->translatedFormat('d M Y H:i') }}</p><form action="{{ route('pos.close-shift') }}" method="POST" class="flex flex-wrap gap-3 mt-3">@csrf<label class="field">{{ __('Closing cash') }}<input name="closing_cash" type="number" min="0" step="0.01" required></label><button class="button-primary">{{ __('Close Shift') }}</button></form></div>
+<details class="panel pos-shift" @if($errors->has('closing_cash')) open @endif>
+    <summary>
+        <span><strong>{{ __('Active Shift') }}</strong> <time datetime="{{ $activeShift->opened_at->toAtomString() }}">{{ $activeShift->opened_at->translatedFormat('d M Y H:i') }}</time></span>
+        <span class="pos-shift-action">{{ __('Close Shift') }}</span>
+    </summary>
+    <form action="{{ route('pos.close-shift') }}" method="POST" class="pos-shift-form">
+        @csrf
+        <label class="field">{{ __('Closing cash') }}<input name="closing_cash" type="number" min="0" step="0.01" inputmode="decimal" value="{{ old('closing_cash') }}" required></label>
+        <button class="button-primary">{{ __('Confirm shift closure') }}</button>
+    </form>
+</details>
 @endif
-<button type="button" class="button-primary pos-mobile-cart" aria-expanded="false" aria-controls="pos-cart-panel" data-pos-cart-toggle>{{ __('Cart') }}</button>
+<button type="button" class="button-primary pos-mobile-cart" aria-expanded="false" aria-controls="pos-cart-dialog" data-pos-cart-toggle>
+    <span><x-icon name="cart-shopping" /> {{ __('Cart') }} <span id="posDockCount"></span></span>
+    <strong id="posDockTotal">Rp 0</strong>
+</button>
 <div class="pos-workbench">
-    <section class="panel pos-products">
-        <form id="barcodeForm" class="pos-scanner">
-            <label class="field" for="barcodeInput">{{ __('Scan barcode') }}<input id="barcodeInput" type="text" maxlength="50" autocomplete="off" spellcheck="false" aria-describedby="scannerHelp" @disabled(!$activeShift) @if($activeShift) autofocus @endif></label>
-            <button id="scanBtn" type="submit" class="button-primary" @disabled(!$activeShift)>{{ __('Add scanned item') }}</button>
-            <p id="scannerHelp">{{ __('Use a USB or Bluetooth keyboard scanner with an Enter suffix. Click this field before scanning.') }}</p>
-        </form>
-        <p id="scanState" class="pos-scan-state" role="status" aria-live="polite"></p>
-        <a id="lastReceiptLink" class="button-secondary mb-3" target="_blank" rel="noopener" hidden>{{ __('Print receipt') }}</a>
+    <section class="panel pos-products" aria-labelledby="posProductsHeading">
+        <h2 id="posProductsHeading" class="pos-section-title">{{ __('Products') }}</h2>
+        <div class="pos-lookup">
+            <label class="field pos-search-field">{{ __('Search product or barcode') }}<input id="productSearch" type="search" maxlength="255" autocomplete="off" placeholder="{{ __('Name, SKU, or barcode') }}" aria-controls="productList"></label>
+            <form id="barcodeForm" class="pos-scanner">
+                <label class="field" for="barcodeInput"><span class="sr-only">{{ __('Scan barcode') }}</span><input id="barcodeInput" type="text" maxlength="50" autocomplete="off" spellcheck="false" placeholder="{{ __('Scan barcode') }}" aria-describedby="scannerHelp" @disabled(!$activeShift)></label>
+                <button id="scanBtn" type="submit" class="button-secondary" @disabled(!$activeShift)>{{ __('Add scanned item') }}</button>
+                <p id="scannerHelp" class="sr-only">{{ __('Use a USB or Bluetooth keyboard scanner with an Enter suffix. Click this field before scanning.') }}</p>
+            </form>
+        </div>
         <x-barcode-scan-actions target="barcodeInput" submit="barcodeForm" :disabled="!$activeShift" />
+        <p id="scanState" class="pos-scan-state" role="status"></p>
+        <a id="lastReceiptLink" class="button-secondary" target="_blank" rel="noopener" hidden>{{ __('Print receipt') }}</a>
         <details class="shelf-overview" aria-labelledby="posShelvesHeading"><summary>{{ __('Choose shelf') }}</summary>
             <div class="shelf-heading"><h2 id="posShelvesHeading">{{ __('Shelf minimap') }}</h2>@can('products.view')<a href="{{ route('shelves.index') }}">{{ __('Product placement') }}</a>@endcan</div>
             <p>{{ __('Choose a shelf, then a product to see details and add it. Numbers identify shelves, not floor positions.') }}</p>
@@ -29,27 +53,38 @@
             </div>
             @if($shelves->isEmpty())<p class="mt-3">{{ __('No shelves yet. Create shelves in Product placement; products remain available below.') }}</p>@endif
         </details>
-        <label class="field">{{ __('Search product or barcode') }}<input id="productSearch" type="search" autocomplete="off"></label>
         <div class="pos-category-filter">
-            <p>{{ __('Category') }}</p>
             <div class="pos-categories" role="group" aria-label="{{ __('Filter by category') }}">
                 <button type="button" class="pos-category-button" data-pos-category="" aria-pressed="true" aria-controls="productList">{{ __('All categories') }}</button>
                 @foreach($categories as $category)<button type="button" class="pos-category-button" data-pos-category="{{ $category->id }}" aria-pressed="false" aria-controls="productList">{{ $category->name }}</button>@endforeach
             </div>
         </div>
-        <p id="productState" role="status" class="my-3"></p>
-        <div id="productList" class="max-h-[60vh] overflow-y-auto grid sm:grid-cols-2 xl:grid-cols-3 gap-3 mt-3"></div>
-        <button id="moreProductsBtn" type="button" class="button-secondary mt-3" hidden>{{ __('Load more products') }}</button>
+        <p id="productState" role="status"></p>
+        <button id="retryProductsBtn" type="button" class="button-secondary" hidden>{{ __('Try again') }}</button>
+        <div id="productList" class="pos-product-grid"></div>
+        <button id="moreProductsBtn" type="button" class="button-secondary" hidden>{{ __('Load more products') }}</button>
     </section>
     <section class="panel pos-cart-panel" id="pos-cart-panel">
-        <h2 class="text-xl font-semibold mb-3">{{ __('Cart') }}</h2><div id="cartItems" class="space-y-3"></div>
+        <header class="pos-cart-heading">
+            <h2 class="pos-section-title">{{ __('Cart') }}</h2>
+            <span id="posCartCount" role="status"></span>
+        </header>
+        <div id="cartItems"></div>
         <form id="saleForm" class="space-y-3 mt-4">
             <fieldset class="pos-fulfillment"><legend>{{ __('Order type') }}</legend><label><input type="radio" name="fulfillment_type" value="in_store" checked><span>{{ __('Direct sale') }}</span></label><label><input type="radio" name="fulfillment_type" value="delivery"><span><x-icon name="truck" />{{ __('Delivery') }}</span></label></fieldset>
             <div class="pos-customer-heading"><label for="customerId">{{ __('Customer') }}</label>@can('customers.create')<button id="newCustomerBtn" type="button" class="button-secondary"><x-icon name="user-plus" />{{ __('Add customer') }}</button>@endcan</div>
             <label class="field"><span class="sr-only">{{ __('Customer') }}</span><select id="customerId"><option value="">{{ __('Walk-in customer') }}</option>@foreach($customers as $c)<option value="{{ $c->id }}">{{ $c->name }}{{ $c->phone ? ' · '.$c->phone : '' }}</option>@endforeach</select></label>
-            <div id="deliveryFields" class="pos-delivery-fields" hidden><x-address-selector address-id="shippingAddress" address-name="shipping_address" point-id="posDelivery" /><p>{{ __('Shipping fee') }}: <strong id="shippingFee"></strong></p><p>{{ __('Choose a customer and verify the recipient address and phone number.') }}</p></div>
-            <p class="flex justify-between font-semibold text-xl"><span>{{ __('Total') }}</span><span id="total">Rp 0</span></p>
-            <button type="button" class="button-primary w-full" data-pos-checkout-open>{{ __('Payment') }}</button>
+            <div id="deliveryFields" class="pos-delivery-fields" hidden>
+                <x-address-selector address-id="shippingAddress" address-name="shipping_address" point-id="posDelivery" />
+                <p>{{ __('Shipping fee') }}: <strong id="shippingFee"></strong></p>
+                <p>{{ __('Choose a customer and verify the recipient address and phone number.') }}</p>
+                <p id="posDeliveryError" class="pos-inline-error" role="alert"></p>
+                <button id="posDeliveryRetry" type="button" class="button-secondary" hidden>{{ __('Retry shipping estimate') }}</button>
+            </div>
+            <div class="pos-cart-total">
+                <p><span>{{ __('Total') }}</span><strong id="total">Rp 0</strong></p>
+                <button type="button" class="button-primary w-full" data-pos-checkout-open disabled>{{ __('Payment') }}</button>
+            </div>
             <dialog id="pos-checkout-dialog" class="store-overlay" aria-labelledby="pos-checkout-title"><header><h2 id="pos-checkout-title">{{ __('Payment') }}</h2><button type="button" data-pos-checkout-close aria-label="{{ __('Close') }}">×</button></header><div class="store-overlay-body space-y-3">
             <p class="flex justify-between gap-3 font-semibold text-xl"><span>{{ __('Total') }}</span><strong id="paymentTotal">Rp 0</strong></p>
             <label class="field">{{ __('Payment Method') }}<select id="paymentMethod">@foreach(['cash','transfer','ewallet','qr','debt'] as $method)<option value="{{ $method }}">{{ __('status.'.$method) }}</option>@endforeach</select></label>
@@ -103,7 +138,9 @@
     'text' => ['loading' => __('Loading products...'), 'empty' => __('No products found'), 'error' => __('Unable to load products. Try searching again.'),
         'availableCredit'=>__('Available credit'), 'notEligible'=>__('Credit is unavailable. Select a registered customer with approved credit.'), 'debtRemaining'=>__('Debt remaining'), 'creditExceeded'=>__('Debt exceeds available credit.'), 'savedCustomer'=>__('Customer saved and selected.'), 'saveCustomer'=>__('Save and select customer'), 'customerFailed'=>__('Unable to save customer. Check the details and retry.'),
         'deposit'=>__('Cash deposit'), 'paidAmount'=>__('Paid amount'), 'unassigned'=>__('Location not assigned'), 'viewDetails'=>__('View product details'), 'unavailable'=>__('Not provided'),
-        'emptyCart' => __('No items in cart'), 'stock' => __('Stock'), 'remove' => __('Remove'), 'processing' => __('Processing...'),
+        'emptyCart' => __('Find or scan a product to start a sale.'), 'stock' => __('Stock'), 'remove' => __('Remove'), 'processing' => __('Processing...'),
+        'add' => __('Add'), 'addProduct' => __('Add :product to cart'), 'inCart' => __(':count in cart'), 'singleItemCount' => __(':count item'), 'itemCount' => __(':count items'),
+        'deliveryFailed' => __('Unable to estimate shipping. Check the address and try again.'),
         'pay' => __('Complete sale'), 'failed' => __('Unable to process sale. Retry with the same cart.'),
         'saleComplete' => __('Sale completed!'),
         'receiptTabBlocked' => __('Sale completed. Use Print receipt to open the receipt in a new tab.'),
