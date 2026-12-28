@@ -358,6 +358,32 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
 
         await login('owner@warbun.local');
         await page.setViewportSize({ width: 1440, height: 960 });
+        await go('/dashboard');
+        const desktopReports = page.locator('.desktop-sidebar [data-nav-group="reports"]');
+        const desktopReportSummary = desktopReports.locator('summary');
+        const reportLink = desktopReports.locator('a[href$="/reports/sales"]');
+        assert(!(await reportLink.isVisible()));
+        await desktopReportSummary.press('Enter');
+        assert(await reportLink.isVisible());
+        await desktopReportSummary.press('Space');
+        assert(!(await reportLink.isVisible()));
+        await desktopReportSummary.click();
+        await reportLink.click();
+        await page.waitForURL('**/reports/sales');
+        assert(await desktopReports.evaluate(group => group.open));
+        assert.equal(await reportLink.getAttribute('aria-current'), 'page');
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.locator('[data-open-menu]').click();
+        const mobileReports = page.locator('#workspace-menu [data-nav-group="reports"]');
+        assert(await mobileReports.evaluate(group => group.open));
+        await mobileReports.locator('summary').click();
+        assert(!(await mobileReports.locator('a').first().isVisible()));
+        await page.keyboard.press('Escape');
+        await page.locator('#workspace-menu').waitFor({ state: 'hidden' });
+        assert(await page.locator('[data-open-menu]').evaluate(element => element === document.activeElement));
+        results.push('Report menu expands by keyboard on desktop, follows the active route, and collapses in the mobile drawer');
+
+        await page.setViewportSize({ width: 1440, height: 960 });
         const previousTableTheme = await page.evaluate(() => localStorage.getItem('warbun_theme'));
         for (const theme of ['light', 'dark']) {
             await page.evaluate(theme => localStorage.setItem('warbun_theme', theme), theme);

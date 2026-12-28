@@ -47,10 +47,12 @@ const fs = require('node:fs');
             await go('/dashboard');
             const navigation = page.locator(width < 1024 ? '#workspace-menu' : '.desktop-sidebar');
             if (width < 1024) await page.locator('[data-open-menu]').click();
-            await navigation.locator('.master-navigation summary').click();
+            for (const summary of await navigation.locator('[data-nav-group]:not([open]) > summary').all()) {
+                await summary.click();
+            }
             const links = navigation.locator('.nav-link');
-            assert.equal(await links.count(), 21);
-            assert.equal(await links.locator('.ui-icon').count(), 21);
+            assert.equal(await links.count(), 29);
+            assert.equal(await links.locator('.ui-icon').count(), 29);
             await iconsRender();
             if ([375,1440].includes(width)) await page.screenshot({path: `docs/qa/screenshots/icons-cms-${width}.png`, fullPage: true});
             if (width < 1024) {
@@ -58,7 +60,7 @@ const fs = require('node:fs');
                 assert.ok(await page.locator('[data-open-menu]').evaluate(element => element === document.activeElement));
             }
         }
-        results.push('All 21 CMS destinations plus master-data disclosure have rendered icons and retained labels; mobile close restores focus');
+        results.push('All 29 CMS destinations and the collapsible groups have rendered icons; mobile close restores focus');
         await page.locator('.account-menu summary').click();
         await page.locator('[name=locale]').selectOption('en');
         await page.getByRole('button', {name: 'Terapkan bahasa'}).click();

@@ -68,26 +68,28 @@ assert(['localhost', '127.0.0.1'].includes(new URL(base).hostname));
                 assert(!(await page.locator('#workspace-menu').evaluate(e => e.open)));
                 assert(await page.locator('[data-open-menu]').evaluate(e => e === document.activeElement));
                 await page.locator('[data-open-menu]').click();
+                await page.locator('#workspace-menu [data-nav-group="catalog"] > summary').click();
                 await page.locator('#workspace-menu a[href$="/products"]').click();
                 await page.waitForURL(/products$/);
                 assert(!(await page.locator('#workspace-menu').evaluate(e => e.open)));
             } else {
                 assert(await sidebar.isVisible());
-                assert.equal(await sidebar.locator('.nav-group').count(), 5);
+                assert.equal(await sidebar.locator('[data-nav-group]').count(), 6);
             }
             await go('/dashboard');
             if ([375,1440].includes(width)) await page.screenshot({path: `docs/qa/screenshots/cms-redesign-${width === 375 ? 'mobile' : 'desktop'}.png`, fullPage: true});
         }
         await go('/categories');
-        assert(await page.locator('.desktop-sidebar .master-navigation').evaluate(e => e.open));
+        assert(await page.locator('.desktop-sidebar [data-nav-group="master-data"]').evaluate(e => e.open));
         assert.equal(await page.locator('.desktop-sidebar a[aria-current=page]').count(), 1);
         results.push('CMS responsive layout, grouped sidebar, master-data disclosure, active route, mobile navigation and Escape focus restoration');
-        await page.locator('.desktop-sidebar .master-navigation').evaluate(e => {e.open = true;});
         const workspaceLinks = await page.locator('.desktop-sidebar a').evaluateAll(elements => [...new Set(elements.map(e => e.getAttribute('href')))]);
         for (const href of workspaceLinks) {
             await go('/dashboard');
-            await page.locator('.desktop-sidebar .master-navigation summary').click();
-            await page.locator(`.desktop-sidebar a[href="${href}"]`).first().click();
+            const link = page.locator(`.desktop-sidebar a[href="${href}"]`).first();
+            const group = await link.evaluate(element => element.closest('details')?.dataset.navGroup);
+            if (group) await page.locator(`.desktop-sidebar [data-nav-group="${group}"] > summary`).click();
+            await link.click();
             await page.waitForLoadState('networkidle');
             assert(!(await page.locator('body').innerText()).includes('Server Error'), href);
         }

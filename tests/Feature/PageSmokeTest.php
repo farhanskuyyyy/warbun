@@ -6,6 +6,7 @@ use App\Models\Brand;
 use App\Models\Product;
 use App\Models\Supplier;
 use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -38,5 +39,30 @@ class PageSmokeTest extends TestCase
         $this->get('/shop/'.$product->id)->assertOk();
         $product->update(['is_active' => false]);
         $this->get('/shop/'.$product->id)->assertNotFound();
+    }
+
+    public function test_report_navigation_opens_only_for_the_active_group_and_respects_permissions(): void
+    {
+        $this->seed(RolesAndPermissionsSeeder::class);
+        $staff = User::factory()->create(['is_active' => true])
+            ->givePermissionTo('dashboard.view', 'reports.sales');
+        $this->actingAs($staff);
+
+        $openReports = '/data-nav-group="reports"\s+open\b/';
+        $dashboard = $this->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('data-nav-group="reports"', false)
+            ->assertDontSee('data-nav-group="master-data"', false)
+            ->assertDontSee('href="'.route('reports.index').'"', false)
+            ->assertDontSee('href="'.route('reports.inventory').'"', false);
+        $this->assertDoesNotMatchRegularExpression($openReports, $dashboard->getContent());
+
+        $sales = $this->get(route('reports.sales'))->assertOk();
+        $this->assertMatchesRegularExpression($openReports, $sales->getContent());
+        $this->assertMatchesRegularExpression(
+            '/href="'.preg_quote(route('reports.sales'), '/').'"\s+aria-current="page"/',
+            $sales->getContent(),
+        );
+        $this->get(route('reports.inventory'))->assertForbidden();
     }
 }

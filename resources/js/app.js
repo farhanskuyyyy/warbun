@@ -39,8 +39,9 @@ drawerTrigger?.addEventListener('click', () => {
 });
 document.querySelector('[data-close-menu]')?.addEventListener('click', () => drawer.close());
 drawer?.addEventListener('close', () => {
+    const current = document.querySelector('.desktop-sidebar [aria-current="page"]');
     const focusTarget = desktopWorkspace.matches
-        ? document.querySelector('.desktop-sidebar [aria-current="page"]') ?? document.querySelector('.desktop-sidebar .workspace-brand')
+        ? current?.closest('details:not([open])')?.querySelector('summary') ?? current ?? document.querySelector('.desktop-sidebar .workspace-brand')
         : drawerTrigger;
     focusTarget?.focus();
 });
