@@ -62,32 +62,22 @@ Aplikasi operasional warung: katalog pelanggan, POS, pesanan online, stok, piuta
 
 ## Development lokal
 
-Lingkungan QA menggunakan PHP 8.3.26, Composer 2.8.11, Node 22.19, MySQL 9.4, dan Chrome. Gunakan versi Node yang memenuhi engines dependencies di package-lock.json.
+Untuk clone baru, siapkan PHP 8.3 atau lebih baru dengan ekstensi `pdo_sqlite`, Composer, serta Node 22.12 atau lebih baru.
 
 ```sh
-composer install
-npm ci
-npm run build
-```
-
-Pertahankan `.env` yang sudah ada. Untuk checkout baru, buat `.env` dari `.env.example`, atur koneksi database development sendiri, lalu jalankan `php artisan key:generate`.
-
-```sh
-php artisan migrate
+composer setup
 php artisan serve
 ```
 
-Migrasi baru bersifat tambahan. Jalankan migrasi pada salinan database existing terlebih dahulu. Migrasi menolak identitas pelanggan atau shift aktif yang duplikat sebelum perubahan schema dimulai; data tersebut perlu direkonsiliasi, bukan dihapus otomatis. Riwayat transaksi lama yang kurang lengkap memerlukan pemeriksaan terhadap bukti pembayaran dan shift sebelum dipakai untuk rekonsiliasi.
+Setup membuat `.env`, app key, dan database SQLite bila belum ada. Perintah yang sama menjalankan migrasi, menyiapkan akun serta transaksi contoh, mengisi denah sembilan rak, menautkan penyimpanan publik, dan membangun aset frontend.
 
-Untuk database development terpisah, isi 53 SKU dan dataset seluruh tabel aplikasi. Dasar riset, asumsi harga dan cakupan tabel: [SEED_DATA.md](SEED_DATA.md).
+Masuk dengan `owner@warbun.local` dan password `password`. Akun demo lain mencakup `admin@warbun.local`, `manager@warbun.local`, `kasir@warbun.local`, dan `customer@warbun.local`. Akun `demo.cashier@warbun.local` punya shift contoh yang sudah terbuka. [Cakupan data demo](SEED_DATA.md)
 
-```sh
-php artisan db:seed
-```
+Untuk MySQL, buat database development kosong dan isi koneksinya di `.env` sebelum menjalankan `composer setup`. Pengulangan setup mempertahankan app key, transaksi, dan foto unggahan yang sudah tersimpan. Setup demo menolak database yang sudah berisi pengguna atau produk tanpa penanda dataset demo.
 
-Akun demo: `owner@warbun.local`, `admin@warbun.local`, `manager@warbun.local`, `kasir@warbun.local`, `customer@warbun.local`; password `password`. Dataset lengkap hanya menerima APP_ENV=local/testing dan aman diulang setelah sukses. Katalog saja: `php artisan db:seed --class=WarungCatalogSeeder`. Jangan gunakan akun demo sebagai akun toko sungguhan.
+Setup memasang foto contoh dari [daftar sumber per SKU](database/seeders/data/product-images.json). Dua foto disertakan di repositori karena sumbernya tidak stabil. Jika sumber lain sedang tidak tersedia, jalankan `php artisan db:seed --class=DemoProductImageSeeder` untuk mengulang foto yang masih kosong. Untuk setup tanpa foto, jalankan `php artisan warbun:setup --skip-photos` setelah dependensi dan `.env` tersedia, lalu `npm ci` dan `npm run build`.
 
-Gambar produk memakai disk public Laravel. Jika link storage belum tersedia, jalankan `php artisan storage:link` di checkout development.
+Untuk database toko yang sudah ada, jalankan migrasi pada salinan database terlebih dahulu. Data pelanggan atau shift yang duplikat perlu direkonsiliasi sebelum migrasi. Gunakan akun demo hanya pada database development.
 
 ## Cara memakai alur utama
 

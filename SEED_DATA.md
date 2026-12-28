@@ -1,6 +1,6 @@
 # Data demo warung UMKM
 
-Dataset development: **53 SKU, 9 kategori dan 31 tabel aplikasi terisi**. Komposisi menggambarkan warung lingkungan dengan kebutuhan harian, kemasan kecil dan sachet. Ini keputusan contoh, bukan survei penjualan atau klaim produk terlaris.
+Dataset development mengisi **53 SKU, sembilan kategori, dan sembilan rak contoh**. Komposisi menggambarkan warung lingkungan dengan kebutuhan harian, kemasan kecil, dan sachet.
 
 ## Dasar riset
 
@@ -16,7 +16,7 @@ Riset: 1 Oktober 2026. Referensi digunakan untuk kategori dan keluarga produk. H
 | [Unilever Indonesia](https://www.unilever.co.id/brands/) | Lifebuoy, Pepsodent, Rinso, Sunlight. |
 | [Kapal Api Store](https://www.kapalapistore.com/products/2865-good-day-latte-original) | Contoh Good Day Latte Original. |
 
-Beras, gula, garam, telur dan produk tanpa merek melengkapi contoh berdasarkan penilaian praktis. Kemasan kecil menyediakan variasi keranjang murah. Sepuluh SKU sebelumnya tetap tersedia; gambar produk tidak dibuat atau diambil dari situs lain.
+Beras, gula, garam, telur dan produk tanpa merek melengkapi katalog. Kemasan kecil menyediakan variasi keranjang murah. Foto demo mengikuti [manifest sumber per SKU](database/seeders/data/product-images.json), termasuk atribusi untuk foto beras dari Wikimedia Commons. Katalog generik memakai foto referensi.
 
 ## Cakupan tabel
 
@@ -38,22 +38,23 @@ Kategori: Makanan, Minuman, Sembako, Rokok, Kebutuhan Rumah, Personal Care, Kopi
 | stock_opnames, stock_opname_items | Satu approved dan satu pending. |
 | store_settings | Nama toko, termin, ongkir, petunjuk pembayaran demo, marker dataset selesai. |
 | notifications, audit_logs | Event asli dari service, terkait entitas fixture yang dibuat. |
+| shelves, shelf_layouts | Sembilan rak dengan posisi produk dan denah yang bisa dibuka di Etalase. |
 
 Tabel internal Laravel (`migrations`, `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `password_reset_tokens`) mengikuti lifecycle framework. Seeder tidak membuat session, job palsu atau token reset aktif untuk memaksa jumlah barisnya tidak nol.
 
 ## Menjalankan
 
-Gunakan database development yang sudah dimigrasi dan terpisah dari data toko:
+Untuk clone baru, jalankan `composer setup` dari direktori proyek. Untuk database development terpisah yang sudah dimigrasi, pilih seeder sesuai kebutuhan.
 
 ```sh
 php artisan db:seed
-# Dataset yang sama, eksplisit:
-php artisan db:seed --class=DemoOperationsSeeder
 # Katalog saja, tanpa transaksi demo:
 php artisan db:seed --class=WarungCatalogSeeder
+# Ulangi foto demo yang belum terisi:
+php artisan db:seed --class=DemoProductImageSeeder
 ```
 
-Dataset lengkap/katalog tambahan hanya menerima APP_ENV=local/testing. Pengujian tugas ini memakai database sementara; database server pengguna pada port 8080 tidak di-seed. Perintah menambah data dan tidak membutuhkan migrate:fresh pada database existing.
+Dataset lengkap dan katalog tambahan hanya menerima `APP_ENV=local/testing`. Pada environment `local`, seeder utama memasang foto untuk SKU yang belum memiliki foto dan menyimpannya ke disk `public`. Foto baterai dan Royco disertakan di folder fixture karena sumbernya tidak stabil. Foto lain diunduh sesuai manifest. Foto unggahan CMS dipertahankan. Jika unduhan gagal, SKU tetap tampil dengan placeholder dan bisa dicoba lagi. Suite pengujian memakai respons HTTP buatan untuk tes gambar.
 
 Seeder lengkap memakai satu transaksi dan marker `demo_dataset_v2`: pengulangan setelah sukses tidak menambah transaksi, notifikasi, shift atau stok. Katalog memakai SKU dan tidak mereset harga/stok yang sudah ada. Auth user dan waktu untuk membuat histori dipulihkan setelah proses. Untuk contoh baru, gunakan database terpisah; jangan menghapus marker pada dataset terisi.
 

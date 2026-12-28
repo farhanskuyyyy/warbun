@@ -12,6 +12,9 @@ class DatabaseSeeder extends Seeder
             $this->call(DemoOperationsSeeder::class);
             $this->call(ShelfSeeder::class);
             $this->call(CustomerAddressSeeder::class);
+            if (config('warbun.seed_demo_photos', app()->environment('local'))) {
+                $this->call(DemoProductImageSeeder::class);
+            }
 
             return;
         }

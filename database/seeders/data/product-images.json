@@ -1,0 +1,271 @@
+{
+    "AQU-001": {
+        "source_page": "https://shopee.co.id/AQUA-BOTOL-600-ML-i.12731970.25917434071",
+        "source_image": "https://down-id.img.susercontent.com/file/id-11134207-7r98w-lslxayzonp3h10",
+        "kind": "packaging reference"
+    },
+    "AST-001": {
+        "source_page": "https://raisa.aeonstore.id/shop/snacks-confectionery/biscuits-cookies-snacks-confectionery/astor-pack-40gr/",
+        "source_image": "https://i0.wp.com/raisa.aeonstore.id/wp-content/uploads/2023/04/1384239.jpg?fit=800%2C800&ssl=1",
+        "kind": "packaging reference"
+    },
+    "BAT-001": {
+        "source_page": "https://descubrelaenergia.fundaciondescubre.es/sobre-la-energia/preguntas-y-respuestas/produccion-distribucion-y-consumo-de-energia/que-son-las-celulas-o-pilas-de-combustible/",
+        "source_image": "https://descubrelaenergia.fundaciondescubre.es/files/2013/09/pilas.jpg",
+        "kind": "generic reference",
+        "file": "bat-001.webp"
+    },
+    "BEN-001": {
+        "source_page": "https://www.blibli.com/p/beng-beng-cokelat-22g/ps--ALI-60051-08144",
+        "source_image": "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/99/MTA-15890633/beng-beng_beng-beng-cokelat-22g_full01.jpg",
+        "kind": "packaging reference"
+    },
+    "BER-001": {
+        "source_page": "https://commons.wikimedia.org/wiki/File:Raw_rice_(white).jpg",
+        "source_image": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Raw_rice_%28white%29.jpg",
+        "kind": "generic reference",
+        "credit": "Vimkay, Raw rice (white), Wikimedia Commons",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+    },
+    "BER-002": {
+        "source_page": "https://shopee.co.id/BERAS-1KG-i.125849825.18386968873",
+        "source_image": "https://down-id.img.susercontent.com/file/id-11134207-7r98v-lp93iofzk7ei40",
+        "kind": "generic reference"
+    },
+    "BIM-001": {
+        "source_page": "https://raisa.aeonstore.id/shop/pantry-cooking-essentials/cooking-oils-vinegars/bimoli-minyak-goreng-pouch-1000-ml/",
+        "source_image": "https://i0.wp.com/raisa.aeonstore.id/wp-content/uploads/2023/04/1219364.jpg?fit=253%2C352&ssl=1",
+        "kind": "packaging reference"
+    },
+    "BUM-001": {
+        "source_page": "https://www.royco.co.id/p/kaldu-ayam-sachet.html/08999999502393",
+        "source_image": "https://assets.unileversolutions.com/v2/w600/ch-retailer/web/s6obrdu4jUa4h78th0yqvA/114993727.jpeg",
+        "kind": "packaging reference",
+        "file": "bum-001.webp"
+    },
+    "CHI-001": {
+        "source_page": "https://shopee.co.id/Chitato-Sapi-Panggang-68gram-chitato-sapi-panggang-68gr-i.67714771.9489698880",
+        "source_image": "https://cf.shopee.co.id/file/d9a95ce231125ab41db0a8f68a6f881b",
+        "kind": "packaging reference"
+    },
+    "DAI-001": {
+        "source_page": "https://www.monotaro.id/s013974237.html",
+        "source_image": "https://media.monotaro.id/mid01/big/Alat%20%26%20Kebutuhan%20Kebersihan/Deterjen/Deterjen%2FSabun%20Cuci%20Baju/Daia%20Detergent%20Deterjen%20Bubuk%20Putih/Daia%20Detergent%20Deterjen%20Bubuk%20Putih%20Sachet%20White%2025g%201box%28120pcs%29/6lS013974237-2.jpg",
+        "kind": "packaging reference"
+    },
+    "DET-001": {
+        "source_page": "https://www.ralali.com/RINSO-Anti-Noda-Detergen-Big-Sachet-120X46G-us-dus",
+        "source_image": "https://cdn.ralali.id/assets/img/Libraries/RINSO-Anti-Noda-Detergen-Big-Sachet-120X46G-us-dus_eYYvDfVyH5Uer2p3_1573253331.png",
+        "kind": "packaging reference"
+    },
+    "ENE-001": {
+        "source_page": "https://shopee.co.id/energen-coklat-sachet-1pcs-i.55200674.8937709791",
+        "source_image": "https://down-id.img.susercontent.com/file/fb81251a97d8365c9ca76fa8979fb8bb",
+        "kind": "packaging reference"
+    },
+    "GAR-001": {
+        "source_page": "https://gayahidup.rri.co.id/purwokerto/kesehatan/2302480/tiga-cara-membatasi-konsumsi-garam-ala-kemenkes",
+        "source_image": "https://rri-portal-app-assets.obs.ap-southeast-4.myhuaweicloud.com/upload/berita/image/purwokerto/1774965190412268_9f59edcb86_berita_purwokerto.webp",
+        "kind": "generic reference"
+    },
+    "GUL-001": {
+        "source_page": "https://raisa.aeonstore.id/shop/pantry-cooking-essentials/sugar-salt-pantry-cooking-essentials/sus-gula-pasir-lokal-1-kg/",
+        "source_image": "https://i0.wp.com/raisa.aeonstore.id/wp-content/uploads/2023/04/5647873.jpg?fit=800%2C800&ssl=1",
+        "kind": "generic reference"
+    },
+    "GUL-002": {
+        "source_page": "https://www.blibli.com/p/gula-pasir-500gr/ps--PLS-70099-00446",
+        "source_image": "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/103/MTA-168270059/no-brand_gula-pasir-500gr_full01.jpg",
+        "kind": "generic reference"
+    },
+    "IND-001": {
+        "source_page": "https://mart.grab.com/id/id/merchant/alfamart-bakti-j222/6-C4A3T66VRU5FFE/indomie-mi-instan-goreng-84-g/IDITE20230509064933869995",
+        "source_image": "https://huawei-food-cms.grab.com/compressed_webp/items/IDITE20230509064933869995/detail/ecbf3337_124153006863.webp",
+        "kind": "packaging reference"
+    },
+    "IND-002": {
+        "source_page": "https://shopee.co.id/Indomie-Mi-Instan-Soto-Mie-70G-Indomie-Instant-Noodle-Soto-Mie-70G-i.41090338.24324121469",
+        "source_image": "https://down-id.img.susercontent.com/file/id-11134207-7r992-lu4cmhszpzm343",
+        "kind": "packaging reference"
+    },
+    "IND-003": {
+        "source_page": "https://raisa.aeonstore.id/shop/pantry-cooking-essentials/instant-noodles-and-pasta-pantry-cooking-essentials/indomie-ayam-bawang-69-gr/",
+        "source_image": "https://i0.wp.com/raisa.aeonstore.id/wp-content/uploads/2023/04/2077673.jpg?fit=800%2C800&ssl=1",
+        "kind": "packaging reference"
+    },
+    "IND-004": {
+        "source_page": "https://shopee.co.id/Indomie-Mi-Instan-Kari-Ayam-72g-i.64006911.26737051299",
+        "source_image": "https://down-id.img.susercontent.com/file/id-11134207-7rbkd-maddwc0a6yz674",
+        "kind": "packaging reference"
+    },
+    "KEC-001": {
+        "source_page": "https://dewiana-store.id/products-details/kecap-abc-rp-500-30x12/2436",
+        "source_image": "https://pos.dewiana-store.id/upload_files/products/img/thumbnail-500-285cd35bfafb6d17447ec9981e3112db.png",
+        "kind": "packaging reference"
+    },
+    "KOP-001": {
+        "source_page": "https://www.monotaro.id/s030357617.html",
+        "source_image": "https://media.monotaro.id/mid01/big/Perlengkapan%20Dapur%20%26%20Horeka/Minuman/Kopi/Kapal%20Api%20Kopi%20Bubuk%20Special%20Mix/Kapal%20Api%20Kopi%20Bubuk%20Special%20Mix%20Renteng%2023g%201carton%2812x10pcs%29/h5S030357617-2.jpg",
+        "kind": "packaging reference"
+    },
+    "KOP-002": {
+        "source_page": "https://tastysnack.id/products/good-day-the-original-20gr-120-carton",
+        "source_image": "https://tastysnack.id/cdn/shop/files/8_21a323cf-d2a8-4972-94f4-381b0b68928c_1024x.png?v=1708488568",
+        "kind": "packaging reference"
+    },
+    "KOP-003": {
+        "source_page": "https://raisa.aeonstore.id/shop/snacks-confectionery/chocolates-candies-snacks-confectionery/kopiko-zip-lock-105gr/",
+        "source_image": "https://i0.wp.com/raisa.aeonstore.id/wp-content/uploads/2023/04/1384680.jpg?fit=534%2C800&ssl=1",
+        "kind": "packaging reference"
+    },
+    "LIF-001": {
+        "source_page": "https://www.blibli.com/p/lifebuoy-total-10-sabun-batang-75-g/ps--MOP-70038-01305",
+        "source_image": "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/97/MTA-180721752/lifebuoy_lifebuoy_total_10_sabun_batang_-75_g-_full01_k9va4out.jpg",
+        "kind": "packaging reference"
+    },
+    "MIN-001": {
+        "source_page": "https://shopee.co.id/Minyak-Goreng-Rizki-BKP-Minyak-Resto-Minyak-Fitri-dan-Kemasan-Botol-1-Liter-atau-1000-ml-i.27169517.24275059187",
+        "source_image": "https://down-id.img.susercontent.com/file/id-11134207-7r98u-lsq41z497i9322",
+        "kind": "generic reference"
+    },
+    "MIN-002": {
+        "source_page": "https://raisa.aeonstore.id/shop/drinks-coffee-tea/water-drinks-coffee-tea/le-minerale-air-mineral-600ml/",
+        "source_image": "https://i0.wp.com/raisa.aeonstore.id/wp-content/uploads/2023/04/2541402.jpg?fit=800%2C800&ssl=1",
+        "kind": "packaging reference"
+    },
+    "MIN-003": {
+        "source_page": "https://raisa.aeonstore.id/shop/drinks-coffee-tea/soft-drinks/coca-cola-pet-250ml/",
+        "source_image": "https://i0.wp.com/raisa.aeonstore.id/wp-content/uploads/2023/05/7701924.jpg?fit=800%2C1100&ssl=1",
+        "kind": "packaging reference"
+    },
+    "MOL-001": {
+        "source_page": "https://www.blibli.com/p/molto-pelembut-dan-pewangi-konsentrat-kemasan-sachet-12-x-11-ml/is--ARP-60109-01086-00005",
+        "source_image": "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/105/MTA-150189269/br-m036969-05128_molto-pelembut-dan-pewangi-konsentrat-kemasan-sachet-12-x-11-ml_full01-25d31441.jpg",
+        "kind": "packaging reference"
+    },
+    "MYB-001": {
+        "source_page": "https://www.kompasiana.com/amrinafauziah1488/60d0dc14bb448608c72c82f2/minyak-telon-rumahan-dengan-efek-menenangkan-serta-terbukti-mengatasi-perut-kembung",
+        "source_image": "https://assets-a1.kompasiana.com/items/album/2021/06/22/minyak-telon-diambil-dari-gambar-pribadi-60d0d7e4bb448646102f3032.jpg",
+        "kind": "generic reference"
+    },
+    "PAN-001": {
+        "source_page": "https://tokomiring.id/product/pantene-shampoo-rambut-rontok-160-ml-7501",
+        "source_image": "https://pos.tokomiring.id/uploads/img/1708761676_pantene_pantene_shampo_perawatan_rambut_rontok_160ml_full01_fde942a3.webp",
+        "kind": "packaging reference"
+    },
+    "PEP-001": {
+        "source_page": "https://www.blibli.com/p/pepsodent-action-123-original-pasta-gigi-75-g/ps--ALI-60051-00050",
+        "source_image": "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/88/MTA-3921343/pepsodent_pepsodent-pasta-gigi-action-123-original-75g_full02.jpg",
+        "kind": "packaging reference"
+    },
+    "POC-001": {
+        "source_page": "https://raisa.aeonstore.id/shop/drinks-coffee-tea/energy-isotonic-drinks/pocari-sweat-pet-350ml/",
+        "source_image": "https://i0.wp.com/raisa.aeonstore.id/wp-content/uploads/2023/04/1001921.jpg?fit=800%2C800&ssl=1",
+        "kind": "packaging reference"
+    },
+    "POP-001": {
+        "source_page": "https://www.astronauts.id/p/pop-mie-lapeer-kuah-soto-ayam-mie-instan-cup-75gram",
+        "source_image": "https://image.astronauts.cloud/product-images/2025/5/PopMieRasaSotoAyamPopmie75gram_65f3dd73-551c-42f9-9626-9552506758d3_900x900.jpg",
+        "kind": "packaging reference"
+    },
+    "POP-002": {
+        "source_page": "https://www.aldi.co.uk/products/baby-toddler/baby-formula/k/1588161416978057003",
+        "source_image": "https://dm.emea.cms.aldi.cx/is/image/aldiprodeu/Nappies?wid=400",
+        "kind": "generic reference"
+    },
+    "QTE-001": {
+        "source_page": "https://www.tokopoint.com/products/qtele-singkong-original-60gr?variant=39844949950542",
+        "source_image": "https://www.tokopoint.com/cdn/shop/products/b2935334531abe6cb7b397ac9a41fa27.jpg?v=1654352370",
+        "kind": "packaging reference"
+    },
+    "RIN-001": {
+        "source_page": "https://www.blibli.com/p/smg-jog-solo-rinso-matic-top-load-polybag-deterjen-bubuk-800-g/ps--BLG-60039-01012",
+        "source_image": "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/MTA-4024914/rinso_smg-jog-solo---rinso-matic-top-load-polybag-deterjen-bubuk--800-g-_full10.jpg",
+        "kind": "packaging reference"
+    },
+    "ROK-001": {
+        "source_page": "https://raisa.aeonstore.id/shop/21/cigarette-accessories-21-21/21-gudang-garam-surya-filter-coklat-12s/",
+        "source_image": "https://i0.wp.com/raisa.aeonstore.id/wp-content/uploads/2024/05/5880393.jpg?fit=788%2C788&ssl=1",
+        "kind": "packaging reference"
+    },
+    "ROM-001": {
+        "source_page": "https://www.blibli.com/p/paket-roma-kelapa-300-gram-karton/ps--MAO-60033-01900",
+        "source_image": "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/95/MTA-182254180/br-m036969-08303_paket-roma-kelapa-300-gram-karton_full03-fbaa8167.jpg",
+        "kind": "packaging reference"
+    },
+    "SAM-001": {
+        "source_page": "https://shopee.co.id/Indofood-Sambal-Pedas-24-sachet-x-10gr-i.279889511.25964639989",
+        "source_image": "https://down-id.img.susercontent.com/file/id-11134207-7r98r-ls12kg9g8o5le5",
+        "kind": "packaging reference"
+    },
+    "SAR-001": {
+        "source_page": "https://renyswalayanku.membercard.id/web/products/38bb5f62-b672-4862-9407-9e49de11a1c4",
+        "source_image": "https://arti-assets.sgp1.cdn.digitaloceanspaces.com/renyswalayanku/products/c9edfbdf-05fb-4ce6-acf5-ea44fd550eb0.jpg",
+        "kind": "packaging reference"
+    },
+    "SED-001": {
+        "source_page": "https://raisa.aeonstore.id/shop/pantry-cooking-essentials/instant-noodles-and-pasta-pantry-cooking-essentials/sedaap-mie-instant-goreng-91gr/",
+        "source_image": "https://i0.wp.com/raisa.aeonstore.id/wp-content/uploads/2023/04/1058802.jpg?fit=800%2C800&ssl=1",
+        "kind": "packaging reference"
+    },
+    "SOF-001": {
+        "source_page": "https://shopee.co.id/Softex-Daun-Sirih-Wing-Isi-8-Pembalut-Wanita-Softex-Daun-Sirih-Wing-8-i.36908613.17402816118",
+        "source_image": "https://down-id.img.susercontent.com/file/id-11134207-7r98o-ll0tajxmr6g071",
+        "kind": "packaging reference"
+    },
+    "SOK-001": {
+        "source_page": "https://www.blibli.com/p/so-klin-cair-liquid-22ml-1-dus-isi-130-sacheet/ps--SH0-70010-00050",
+        "source_image": "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/108/MTA-56680955/so_klin_so_klin_cair_liquid_22ml_1_dus_isi_130_sacheet_full03_isxt3szp.jpg",
+        "kind": "packaging reference"
+    },
+    "SUN-001": {
+        "source_page": "https://shopee.co.id/Sunlight-Lime-New-Pouch-210-ml-i.262939125.24526985674",
+        "source_image": "https://down-id.img.susercontent.com/file/id-11134207-7r991-lulw5dmes5k758",
+        "kind": "packaging reference"
+    },
+    "SUS-001": {
+        "source_page": "https://www.blibli.com/p/indomilk-cokelat-susu-uht-190-ml/ps--ALI-60051-06778",
+        "source_image": "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/109/MTA-6790689/indomilk_indomilk_full01.jpg",
+        "kind": "packaging reference"
+    },
+    "SUS-002": {
+        "source_page": "https://analisis.republika.co.id/berita/pbjzz8409/heboh-susu-kental-manis-mengapa-baru-sekarang",
+        "source_image": "https://static.republika.co.id/uploads/images/headline_slide/susu-kental-manis-ilustrasi-_180505104343-312.jpg",
+        "kind": "generic reference"
+    },
+    "TEB-001": {
+        "source_page": "https://food-aficionado.github.io/post/2023-02-09-black_tea_bag/",
+        "source_image": "https://food-aficionado.github.io/assets/images/c37d5fab-10bc-4751-b949-59b03d6bebdd.png",
+        "kind": "generic reference"
+    },
+    "TEH-001": {
+        "source_page": "https://www.blibli.com/p/mayora-teh-pucuk-harum-350ml-rtd/ps--CEU-60023-01865",
+        "source_image": "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/MTA-11205924/pucuk_harum_mayora_-_teh_pucuk_harum_-_350ml_rtd_full01_vom3hsbb.webp",
+        "kind": "packaging reference"
+    },
+    "TEL-001": {
+        "source_page": "https://blog.esh-derevenskoe.ru/prodlikbez-pochemu-fermerskie-yajjca-luchshe-magazinnykh/",
+        "source_image": "https://avatars.dzeninfra.ru/get-zen_doc/2442582/pub_63e23eccec73765ec6b25f1f_63e23ed940253a32bcaceb0b/scale_1200",
+        "kind": "generic reference"
+    },
+    "TER-001": {
+        "source_page": "https://gomart.co.id/id/products/segitiga-biru-tepung-terigu-1-kg-2188",
+        "source_image": "https://i.gojekapi.com/darkroom/gomart-public-production/v2/images/public/images/554774dd-a1ca-4d0c-a866-11dd7bbcaa7f_Segitiga-Biru-Tepung-Terigu-1-kg.jpg",
+        "kind": "packaging reference"
+    },
+    "TIS-001": {
+        "source_page": "https://gdnuokang.en.made-in-china.com/product/MJNRxYLOgCkn/China-Factory-Paper-Tissue-Soft-Pack-Virgin-Wood-3-Ply-Tissue-Packs-Facial-Paper-Tissue-with-OEM-ODM-Custom-Nuokang.html",
+        "source_image": "https://image.made-in-china.com/2f0j00UjpqeYKGbDbS/Factory-Paper-Tissue-Soft-Pack-Virgin-Wood-3-Ply-Tissue-Packs-Facial-Paper-Tissue-with-OEM-ODM-Custom-Nuokang.jpg",
+        "kind": "generic reference"
+    },
+    "TOR-001": {
+        "source_page": "https://shopee.co.id/Torabika-Cappuccino-Sachet-i.22889760.29992671004",
+        "source_image": "https://down-id.img.susercontent.com/file/id-11134207-81ztn-mfksr7k5m9sc5f",
+        "kind": "packaging reference"
+    },
+    "WIP-001": {
+        "source_page": "https://www.blibli.com/p/wipol-karbol-cemara-sachet-36ml-1-renceng-6-sachet/ps--TON-70284-01050",
+        "source_image": "https://www.static-src.com/wcsstore/Indraprastha/images/catalog/full/catalog-image/107/MTA-183245993/wipol_wipol_karbol_cemara_sachet_36ml_-1_renceng-6_sachet-_full01_de2c0dcc.webp",
+        "kind": "packaging reference"
+    }
+}
