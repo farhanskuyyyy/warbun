@@ -304,6 +304,14 @@ Commit `4bdc023`. CMS menyimpan grup opsi dengan ID stabil. Varian memilih SKU y
 | Database development LAN | PASS. Backup dibuat sebelum migrasi aditif. Migrasi opsi diterapkan dan jumlah produk serta rak diperiksa ulang. `/shop` mengembalikan HTTP 200 pada alamat LAN. |
 | Safari dan HP fisik | NOT RUN. |
 
+## Pencarian bawaan DataTables · 28 Desember 2026
+
+Commit `7be984a`. Kolom pencarian lima daftar Data master dan Pelanggan berada di dalam DataTables. Form filter Pelanggan dan Piutang membawa kata kunci saat filter diterapkan. Tautan lama dengan parameter `search` dibaca saat halaman dimuat.
+
+- PASS — `node scripts/qa-records.cjs` pada Chrome dan SQLite disposable. Delapan daftar memiliki satu input pencarian di dalam tabel pada 390, 834, dan 1440 px, dalam dua tema. Pencarian lima data master, penghapusan kata kunci dari URL lama, serta penerapan filter Pelanggan dan Piutang bersama kata kunci lulus. Screenshot Jenis produk desktop gelap dan Pelanggan HP gelap diperiksa.
+- PASS — `node scripts/qa-cms-tables.cjs` pada Chrome dan SQLite disposable, 24 route dan 28 tabel. PHPUnit 131 tes dan 1.139 assertion pada SQLite in-memory. Build, Pint, sintaks JavaScript, dan `git diff --check` lulus.
+- NOT RUN — Safari dan HP fisik.
+
 Pada percobaan awal, browser menemukan payload quote mengacu pada variabel yang salah. Setelah payload memakai representasi yang sama dengan checkout, kedua rangkaian browser lulus. Pengujian MySQL memakai schema disposable pada server yang sama karena proses MySQL kedua gagal dimulai akibat library Homebrew yang hilang.
 
 ## Validasi pembayaran POS · 28 Desember 2026

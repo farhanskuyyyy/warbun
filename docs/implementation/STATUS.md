@@ -24,8 +24,8 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Resume record
 
 - Branch / HEAD saat agent mulai: `feat/warbun-final-ui`, dibuat dari `7338c34`.
-- Last completed task: penyederhanaan Data master dan Pelanggan & piutang, commit `d0a9c85`.
-- Current task: DONE untuk delapan menu serta layar tambah, edit, rincian, dan pembayaran dalam dua grup CMS tersebut.
+- Last completed task: pencarian bawaan DataTables untuk Data master dan Pelanggan, commit `7be984a`.
+- Current task: DONE untuk pencarian di dalam tabel dan kombinasi pencarian dengan filter Pelanggan/Piutang.
 - Working tree changes milik pengguna: inspect; saat handoff ada `.DS_Store` modified, jangan ikut commit.
 - Commands/tests actually run: 131 tes/1.139 assertion SQLite in-memory, build, Pint, `scripts/qa-records.cjs`, dan `scripts/qa-cms-tables.cjs` lulus.
 - Next safe action: tinjau tabel dan dialog pembayaran di Safari dan HP fisik dalam lingkungan development.
@@ -50,6 +50,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Handoff berikutnya
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
+
+### 28 Desember 2026 · Pencarian bawaan DataTables
+
+Commit teruji `7be984a`. Partial daftar master serta Blade Pelanggan/Piutang memakai kolom bawaan DataTables di dalam panel. `cms-tables.js` mempertahankan kata kunci ketika filter diterapkan dan membaca tautan pencarian lama. Regresi Chrome, PHPUnit, build dan Pint lulus. [Hasil QA](../../QA_REPORT.md#pencarian-bawaan-datatables--28-desember-2026).
 
 ### 28 Desember 2026 · Data master dan pelanggan & piutang
 
