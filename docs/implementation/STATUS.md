@@ -24,11 +24,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Resume record
 
 - Branch / HEAD saat agent mulai: `feat/warbun-final-ui`, dibuat dari `7338c34`.
-- Last completed task: impor 53 foto produk, preview CMS, dan watermark katalog, commit `ba27545`.
-- Current task: DONE untuk foto produk di database development dan kartu katalog. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
+- Last completed task: tampilkan foto produk CMS di landing, dua tampilan keranjang pelanggan dan POS, commit `d29a5ca`.
+- Current task: DONE untuk foto produk. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
 - Working tree changes milik pengguna: inspect; saat handoff ada `.DS_Store` modified, jangan ikut commit.
 - Commands/tests actually run during implementation:117 SQLite tests/962 assertions PASS;41 MySQL financial/layout tests/189 assertions PASS at checkpoint; build/Pint PASS;324 owner render checks plus36 customer/48 guest checks PASS; trusted browser interactions and network retry PASS; MySQL final-item race and legacy migration fixture PASS.
-- Next safe action: tinjau foto di `http://localhost:8000/shop`. File WebP dan pemetaan gambar berada pada disk publik dan database development lokal.
+- Next safe action: tinjau foto di `http://localhost:8000/`, `/cart`, atau `/pos`. File WebP dan pemetaan gambar berada pada disk publik dan database development lokal.
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -56,6 +56,10 @@ Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, ha
 Perbaikan teruji `ccde5e8`. Render awal `/shop` menampilkan tautan pagination, dan Back/Forward cepat tetap memuat detail produk. File utama mencakup `CustomerFrontController.php`, Blade katalog, `store-overlays.js` dan regresi PHP/Playwright. [Bukti QA](../../QA_REPORT.md#pagination-katalog-dan-riwayat-panel-produk--27-desember-2026).
 
 Pekerjaan opsi produk dilanjutkan pada entri di bawah. Safari dan HP fisik belum diuji untuk perbaikan pagination.
+
+### 28 Desember 2026 · Foto produk di landing, keranjang, dan POS
+
+Commit teruji `d29a5ca`. Komponen thumbnail Blade dan JavaScript dipakai landing, keranjang storefront, dan POS. Model produk menyediakan URL disk publik. Controller storefront, quote, serta katalog dan barcode POS menyediakan foto terkini sesuai cakupan masing-masing. PHPUnit 126/1.096, build, Pint, Playwright desktop dan emulasi HP 360 px, serta regresi checkout dan pembayaran POS lulus. Safari, HP dan scanner fisik belum diuji. [Hasil QA](../../QA_REPORT.md#foto-produk-di-landing-keranjang-dan-pos--28-desember-2026).
 
 ### 28 Desember 2026 · Foto produk dan watermark katalog
 

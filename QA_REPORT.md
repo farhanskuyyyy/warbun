@@ -353,3 +353,16 @@ Watermark warbun tampil di kanan atas foto kartu katalog. Halaman detail dan edi
 | `php vendor/bin/phpunit --no-progress` | PASS, 124 tes dan 1.077 assertion pada SQLite in-memory, termasuk URL foto di katalog dan panel produk. |
 | `npm run build`, `vendor/bin/pint --test`, dan `git diff --check` | PASS. |
 | Safari dan HP fisik | NOT RUN. |
+
+## Foto produk di landing, keranjang, dan POS · 28 Desember 2026
+
+Commit `d29a5ca`. Etalase landing membaca foto dari disk publik CMS dan menampilkan watermark Warbun. Panel ringkas dan halaman keranjang memuat foto terbaru berdasarkan ID produk, termasuk untuk keranjang lama yang belum menyimpan foto. Di POS, foto muncul di kartu, dialog produk, dan daftar keranjang, termasuk saat produk dimasukkan lewat barcode. Produk tanpa foto memakai ikon.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `php vendor/bin/phpunit --no-progress` | PASS, 126 tes dan 1.096 assertion di SQLite in-memory. Termasuk sumber foto landing, perubahan foto di quote, produk offline di storefront, serta respons katalog dan barcode POS. |
+| Playwright Chrome pada SQLite disposable | PASS pada desktop 1440 px dan emulasi HP 360 px. Foto dan ikon fallback diperiksa di landing, panel dan halaman keranjang, SKU hasil pencarian POS, dialog, dan keranjang POS. Mengubah foto di fixture memperbarui keranjang tanpa mengubah jumlah. Hasil screenshot ditinjau setelah memperbaiki foto landing yang terpotong dan kontrol keranjang yang bertumpuk di HP. |
+| `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` | PASS pada uji ulang dengan database disposable. Mencakup landing, tema dan bahasa, interaksi keranjang, checkout, pembayaran POS, dan struk. Percobaan awal gagal pada satu pemeriksaan penggantian bahasa di login. Kegagalan tersebut tidak muncul pada uji ulang. |
+| `npm run build`, `vendor/bin/pint --test`, `node --check` untuk modul terkait, dan `git diff --check` | PASS. |
+| Landing di server localhost | PASS. Respons HTTP 200 memuat URL foto dari database development. |
+| Safari, HP fisik, dan scanner fisik | NOT RUN. |
