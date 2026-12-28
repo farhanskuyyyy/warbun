@@ -24,11 +24,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Resume record
 
 - Branch / HEAD saat agent mulai: `feat/warbun-final-ui`, dibuat dari `7338c34`.
-- Last completed task: pagination katalog mengikuti tema Warbun, commit `a7a1262`.
-- Current task: DONE untuk tema pagination katalog. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
+- Last completed task: impor 53 foto produk, preview CMS, dan watermark katalog, commit `ba27545`.
+- Current task: DONE untuk foto produk di database development dan kartu katalog. Pilihan produk di POS dan stok komponen tercatat sebagai pekerjaan lanjutan.
 - Working tree changes milik pengguna: inspect; saat handoff ada `.DS_Store` modified, jangan ikut commit.
 - Commands/tests actually run during implementation:117 SQLite tests/962 assertions PASS;41 MySQL financial/layout tests/189 assertions PASS at checkpoint; build/Pint PASS;324 owner render checks plus36 customer/48 guest checks PASS; trusted browser interactions and network retry PASS; MySQL final-item race and legacy migration fixture PASS.
-- Next safe action: muat ulang katalog di `http://localhost:8000/shop` untuk mengambil aset terbaru. Lingkungan lain memerlukan build aset.
+- Next safe action: tinjau foto di `http://localhost:8000/shop`. File WebP dan pemetaan gambar berada pada disk publik dan database development lokal.
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -56,6 +56,10 @@ Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, ha
 Perbaikan teruji `ccde5e8`. Render awal `/shop` menampilkan tautan pagination, dan Back/Forward cepat tetap memuat detail produk. File utama mencakup `CustomerFrontController.php`, Blade katalog, `store-overlays.js` dan regresi PHP/Playwright. [Bukti QA](../../QA_REPORT.md#pagination-katalog-dan-riwayat-panel-produk--27-desember-2026).
 
 Pekerjaan opsi produk dilanjutkan pada entri di bawah. Safari dan HP fisik belum diuji untuk perbaikan pagination.
+
+### 28 Desember 2026 · Foto produk dan watermark katalog
+
+Commit teruji `ba27545`. Partial kartu dan CSS katalog menampilkan watermark pada foto produk. Blade detail serta edit produk menampilkan preview CMS. `public/storage` tertaut ke disk publik checkout aktif dan 53 foto sudah disimpan di database development lokal. Manifest sumber per SKU ada di `storage/app/private/product-image-sources.json` dan disimpan di luar Git. Semua URL foto, Chrome desktop dan emulasi mobile 360 px, PHPUnit 124/1.077, build, dan Pint lulus. Safari dan HP fisik belum diuji. [Hasil QA](../../QA_REPORT.md#foto-produk-dan-watermark-katalog--28-desember-2026).
 
 ### 28 Desember 2026 · Tema pagination katalog
 

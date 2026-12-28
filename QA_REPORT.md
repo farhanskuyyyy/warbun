@@ -339,3 +339,17 @@ Commit `a7a1262`. Pagination bawaan mengikuti preferensi gelap sistem. Pada Chro
 - PASS — `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` pada fixture SQLite disposable. Termasuk tema pagination, pencarian, pagination tanpa reload, katalog, checkout, dan POS.
 - PASS — `php vendor/bin/phpunit --no-progress` pada SQLite in-memory, 123 tes dan 1.070 assertion. `npm run build`, Pint, pemeriksaan sintaks skrip browser, dan `git diff --check` juga lulus.
 - NOT RUN — Safari dan HP fisik.
+
+## Foto produk dan watermark katalog · 28 Desember 2026
+
+Commit `ba27545`. Database development lokal sudah dibackup sebelum impor. `public/storage` sebelumnya menunjuk ke checkout lama. Symlink dibuat ulang dengan `php artisan storage:link`. Seluruh 53 foto disimpan sebagai WebP 640 × 640 melalui disk `public` yang dipakai CMS. Ada 40 foto referensi kemasan dan 13 foto referensi produk generik. Sumber per SKU dicatat di `storage/app/private/product-image-sources.json`. Foto beras dari Wikimedia Commons memiliki berkas atribusi di samping gambar.
+
+Watermark warbun tampil di kanan atas foto kartu katalog. Halaman detail dan edit produk di CMS memperlihatkan foto yang tersimpan, dan formulir edit menampilkan pesan validasi unggahan.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| Validasi database dan HTTP di localhost | PASS. Seluruh 53 SKU cocok dengan manifest. Semua URL mengembalikan HTTP 200 dengan format dan ukuran file yang sesuai. Berkas atribusi beras dapat dibuka. |
+| Chrome desktop 1440 px dan emulasi HP 360 px | PASS. Foto dan posisi watermark diperiksa di kartu awal, kartu hasil pencarian AJAX, serta daftar mobile pada mode gelap. Foto berhasil dimuat di panel produk dan preview detail serta edit CMS. Tangkapan layar desktop dan mobile ditinjau. |
+| `php vendor/bin/phpunit --no-progress` | PASS, 124 tes dan 1.077 assertion pada SQLite in-memory, termasuk URL foto di katalog dan panel produk. |
+| `npm run build`, `vendor/bin/pint --test`, dan `git diff --check` | PASS. |
+| Safari dan HP fisik | NOT RUN. |
