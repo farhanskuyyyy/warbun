@@ -39,7 +39,7 @@
         <div class="px-4 py-3 border-b border-gray-200">
             <h3 class="font-semibold text-gray-800">{{ __('Stock Summary') }}</h3>
         </div>
-        <table class="w-full text-sm">
+        <x-cms-table aria-label="{{ __('Stock summary') }}" class="w-full text-sm">
             <thead class="bg-gray-50">
                 <tr>
                     <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Product') }}</th>
@@ -72,7 +72,7 @@
                 <tr><td colspan="5" class="px-4 py-8 text-center text-gray-500">{{ __('No products found') }}</td></tr>
                 @endforelse
             </tbody>
-        </table>
+        </x-cms-table>
     </div>
 
     <!-- Transaction History -->
@@ -80,7 +80,7 @@
         <div class="px-4 py-3 border-b border-gray-200">
             <h3 class="font-semibold text-gray-800">{{ __('Transaction History') }}</h3>
         </div>
-        <table class="w-full text-sm">
+        <x-cms-table :records="$transactions" aria-label="{{ __('Stock transactions') }}" class="w-full text-sm">
             <thead class="bg-gray-50">
                 <tr>
                     <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Reference') }}</th>
@@ -115,9 +115,8 @@
                 <tr><td colspan="8" class="px-4 py-8 text-center text-gray-500">{{ __('No transactions found') }}</td></tr>
                 @endforelse
             </tbody>
-        </table>
+        </x-cms-table>
     </div>
-    <div class="flex justify-center">{{ $transactions->withQueryString()->links() }}</div>
 </div>
 
 <!-- Stock In Modal -->

@@ -8,6 +8,7 @@ use App\Models\Payment;
 use App\Models\Sale;
 use App\Services\PaymentService;
 use App\Services\RefundService;
+use App\Support\CmsTable;
 use Illuminate\Http\Request;
 
 class PaymentController extends Controller
@@ -32,12 +33,17 @@ class PaymentController extends Controller
             $query->whereDate('created_at', '<=', $request->date_to);
         }
 
-        $payments = $query->latest()->paginate(20);
+        $payments = CmsTable::paginate(
+            $query->latest(),
+            20,
+            ['payment_number', 'customer.name', 'amount', 'method', 'status', 'created_at'],
+            ['payment_number', 'customer.name', 'method', 'status'],
+        );
 
         $totalPaid = Payment::where('status', 'paid')->sum('amount');
         $totalPending = Payment::where('status', 'pending')->sum('amount');
 
-        return view('payments.index', compact('payments', 'totalPaid', 'totalPending'));
+        return CmsTable::view('payments.index', compact('payments', 'totalPaid', 'totalPending'));
     }
 
     public function show(Payment $payment)

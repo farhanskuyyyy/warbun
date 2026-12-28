@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\Brand;
+use App\Support\CmsTable;
 use Illuminate\Http\Request;
 
 class BrandController extends Controller
@@ -14,9 +15,14 @@ class BrandController extends Controller
         if ($request->search) {
             $query->where('name', 'like', "%{$request->search}%");
         }
-        $brands = $query->latest()->paginate(15);
+        $brands = CmsTable::paginate(
+            $query->latest(),
+            15,
+            ['name', 'code', 'is_active'],
+            ['name', 'code'],
+        );
 
-        return view('brands.index', compact('brands'));
+        return CmsTable::view('brands.index', compact('brands'));
     }
 
     public function create()

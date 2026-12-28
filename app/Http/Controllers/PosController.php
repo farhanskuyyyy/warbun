@@ -14,6 +14,7 @@ use App\Services\AddressBookService;
 use App\Services\CheckoutPolicy;
 use App\Services\SaleService;
 use App\Services\ShiftService;
+use App\Support\CmsTable;
 use App\Support\DeliveryPoint;
 use App\Support\Money;
 use Illuminate\Http\Request;
@@ -161,9 +162,14 @@ class PosController extends Controller
             $query->whereDate('created_at', '<=', $request->date_to);
         }
 
-        $sales = $query->latest()->paginate(20);
+        $sales = CmsTable::paginate(
+            $query->latest(),
+            20,
+            ['sale_number', 'customer.name', 'user.name', 'total', 'payment_method', 'status', 'created_at'],
+            ['sale_number', 'customer.name', 'user.name', 'payment_method', 'status'],
+        );
 
-        return view('pos.history', compact('sales'));
+        return CmsTable::view('pos.history', compact('sales'));
     }
 
     public function openShift(Request $request)

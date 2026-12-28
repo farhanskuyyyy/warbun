@@ -23,7 +23,7 @@
         <div class="px-4 py-3 border-b border-gray-200">
             <h3 class="font-semibold">{{ __('Stock Levels') }}</h3>
         </div>
-        <table class="w-full text-sm">
+        <x-cms-table class="w-full text-sm">
             <thead class="bg-gray-50">
                 <tr>
                     <th class="text-left px-4 py-3">{{ __('Product') }}</th>
@@ -54,7 +54,7 @@
                 </tr>
                 @endforeach
             </tbody>
-        </table>
+        </x-cms-table>
     </div>
 </div>
 <section class="panel mt-5"><h2 class="font-semibold mb-3">{{ __('Best-selling products') }}</h2><p class="text-sm mb-3">{{ __('Units sold after returns') }}</p><ul>@forelse($bestSelling as $product)<li>{{ $product->name }} · {{ $product->net_quantity }}</li>@empty<li>{{ __('No transactions yet') }}</li>@endforelse</ul><h2 class="font-semibold mt-5 mb-3">{{ __('No recorded sales') }}</h2><p>{{ $slowMoving->pluck('name')->join(', ') ?: '—' }}</p></section>

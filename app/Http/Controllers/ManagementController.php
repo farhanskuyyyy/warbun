@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Support\CmsTable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -14,11 +15,16 @@ class ManagementController extends Controller
 {
     public function users(Request $request)
     {
-        $users = User::with('roles')->when($request->search, fn ($q) => $q->where('name', 'like', '%'.$request->search.'%'))->orderBy('name')->paginate(20);
+        $users = CmsTable::paginate(
+            User::with('roles')->when($request->search, fn ($q) => $q->where('name', 'like', '%'.$request->search.'%'))->orderBy('name'),
+            20,
+            ['name', 'email', null, 'is_active'],
+            ['name', 'email', 'roles.name'],
+        );
         $roles = Role::with('permissions')->get();
         $permissions = Permission::orderBy('name')->get();
 
-        return view('management.users', compact('users', 'roles', 'permissions'));
+        return CmsTable::view('management.users', compact('users', 'roles', 'permissions'));
     }
 
     public function storeUser(Request $request)

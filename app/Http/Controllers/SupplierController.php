@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\Supplier;
+use App\Support\CmsTable;
 use Illuminate\Http\Request;
 
 class SupplierController extends Controller
@@ -14,9 +15,14 @@ class SupplierController extends Controller
         if ($request->search) {
             $query->where('name', 'like', "%{$request->search}%");
         }
-        $suppliers = $query->latest()->paginate(15);
+        $suppliers = CmsTable::paginate(
+            $query->latest(),
+            15,
+            ['name', 'contact_person', 'phone', 'is_active'],
+            ['name', 'contact_person', 'phone'],
+        );
 
-        return view('suppliers.index', compact('suppliers'));
+        return CmsTable::view('suppliers.index', compact('suppliers'));
     }
 
     public function create()

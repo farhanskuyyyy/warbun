@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\DebtTransaction;
 use App\Services\DebtService;
 use App\Services\PaymentService;
+use App\Support\CmsTable;
 use App\Support\Money;
 use Illuminate\Http\Request;
 
@@ -31,14 +32,19 @@ class DebtController extends Controller
             $query->whereDate('created_at', '<=', $request->date_to);
         }
 
-        $transactions = $query->latest()->paginate(20);
+        $transactions = CmsTable::paginate(
+            $query->latest(),
+            20,
+            ['reference_number', 'customer.name', 'type', 'debit_amount', 'credit_amount', 'balance_after', 'due_date', 'status', 'created_at'],
+            ['reference_number', 'customer.name', 'type', 'status'],
+        );
 
         // Dashboard stats
         $totalOutstanding = Customer::sum('outstanding_balance');
         $totalOverdue = DebtTransaction::where('due_date', '<', today())->sum('remaining_amount');
         $customersWithDebt = Customer::where('outstanding_balance', '>', 0)->count();
 
-        return view('debt.index', compact('transactions', 'totalOutstanding', 'totalOverdue', 'customersWithDebt'));
+        return CmsTable::view('debt.index', compact('transactions', 'totalOutstanding', 'totalOverdue', 'customersWithDebt'));
     }
 
     public function create()

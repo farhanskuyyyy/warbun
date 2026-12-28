@@ -11,6 +11,7 @@ use App\Models\Refund;
 use App\Models\SaleItem;
 use App\Models\User;
 use App\Services\ReportingService;
+use App\Support\CmsTable;
 use App\Support\Money;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -88,9 +89,14 @@ class ReportController extends Controller
         $receipts = (clone $query)->get();
         $returns = \DB::table('refund_payments')->join('payments', 'payments.id', '=', 'refund_payments.payment_id')->whereBetween('refund_payments.created_at', [$from, $to])->select('payments.method', 'refund_payments.amount')->get();
         $totals = $receipts->pluck('method')->merge($returns->pluck('method'))->unique()->map(fn ($method) => (object) ['method' => $method, 'amount' => Money::decimal($receipts->where('method', $method)->sum(fn ($p) => Money::cents($p->amount)) - $returns->where('method', $method)->sum(fn ($r) => Money::cents($r->amount)))]);
-        $payments = $query->with('user', 'customer')->latest()->paginate(30);
+        $payments = CmsTable::paginate(
+            $query->with('user', 'customer')->latest(),
+            30,
+            ['payment_number', 'user.name', 'amount'],
+            ['payment_number', 'user.name', 'method'],
+        );
 
-        return view('reports.payments', compact('totals', 'payments'));
+        return CmsTable::view('reports.payments', compact('totals', 'payments'));
     }
 
     public function staff()
@@ -103,8 +109,13 @@ class ReportController extends Controller
             $user->debt_total = Money::decimal(DebtTransaction::where('user_id', $user->id)->where('type', 'new_debt')->get()->sum(fn ($v) => Money::cents($v->debit_amount)));
             $user->refund_total = Money::decimal(Refund::where('user_id', $user->id)->get()->sum(fn ($v) => Money::cents($v->amount)));
         }
-        $shifts = CashierShift::with('user')->latest()->paginate(30);
+        $shifts = CmsTable::paginate(
+            CashierShift::with('user')->latest(),
+            30,
+            ['user.name', 'opened_at', 'status', 'cash_variance'],
+            ['user.name', 'status'],
+        );
 
-        return view('reports.staff', compact('staff', 'shifts'));
+        return CmsTable::view('reports.staff', compact('staff', 'shifts'));
     }
 }

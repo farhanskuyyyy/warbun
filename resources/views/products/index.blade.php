@@ -7,7 +7,9 @@
 <div class="space-y-4">
     <!-- Header -->
     <div class="flex items-center justify-between flex-wrap gap-3">
-        <p class="text-sm text-gray-500">{{ trans_choice('Products found: :count', $products->total(), ['count' => $products->total()]) }}</p>
+        <p class="text-sm text-gray-500" data-cms-table-count="{{ trans_choice('Products found: :count', 10, ['count' => '__COUNT__']) }}">
+            {{ trans_choice('Products found: :count', $products->total(), ['count' => $products->total()]) }}
+        </p>
         @can('products.create')
             <a href="{{ route('products.create') }}" class="button-primary text-sm">+ {{ __('Add Product') }}</a>
         @endcan
@@ -41,7 +43,7 @@
 
     <!-- Table -->
     <div class="bg-white rounded-xl border border-gray-100 overflow-x-auto">
-        <table class="w-full text-sm">
+        <x-cms-table :records="$products" class="w-full text-sm">
             <thead class="bg-gray-50">
                 <tr>
                     <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Product') }}</th>
@@ -51,7 +53,7 @@
                     <th class="text-right px-4 py-3 font-medium text-gray-600">{{ __('Price') }}</th>
                     <th class="text-right px-4 py-3 font-medium text-gray-600">{{ __('Stock') }}</th>
                     <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Status') }}</th>
-                    <th class="text-right px-4 py-3 font-medium text-gray-600">{{ __('Actions') }}</th>
+                    <th data-dt-order="disable" class="text-right px-4 py-3 font-medium text-gray-600">{{ __('Actions') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -101,9 +103,8 @@
                 </tr>
                 @endforelse
             </tbody>
-        </table>
+        </x-cms-table>
     </div>
 
-    <div class="flex justify-center">{{ $products->withQueryString()->links() }}</div>
 </div>
 @endsection

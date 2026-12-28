@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
+use App\Support\CmsTable;
 use Illuminate\Http\Request;
 
 class AuditController extends Controller
@@ -31,9 +32,14 @@ class AuditController extends Controller
             $query->whereDate('created_at', '<=', $request->date_to);
         }
 
-        $logs = $query->latest()->paginate(30);
+        $logs = CmsTable::paginate(
+            $query->latest(),
+            30,
+            ['created_at', 'user.name', 'action', 'entity_type', 'entity_id'],
+            ['user.name', 'action', 'entity_type', 'entity_id'],
+        );
 
-        return view('audit.index', compact('logs'));
+        return CmsTable::view('audit.index', compact('logs'));
     }
 
     public function show(AuditLog $auditLog)

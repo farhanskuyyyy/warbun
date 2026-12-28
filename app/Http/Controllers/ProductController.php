@@ -11,6 +11,7 @@ use App\Models\Supplier;
 use App\Models\Unit;
 use App\Services\ProductOptions;
 use App\Services\StockService;
+use App\Support\CmsTable;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -38,9 +39,14 @@ class ProductController extends Controller
             $query->where('is_active', false);
         }
 
-        $products = $query->latest()->paginate(15);
+        $products = CmsTable::paginate(
+            $query->latest(),
+            15,
+            ['name', 'sku', 'category.name', 'cost_price', 'selling_price', 'current_stock', 'is_active'],
+            ['name', 'sku', 'barcode', 'brand.name', 'category.name'],
+        );
 
-        return view('products.index', compact('products'));
+        return CmsTable::view('products.index', compact('products'));
     }
 
     public function create()

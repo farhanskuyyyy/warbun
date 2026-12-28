@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Services\OrderService;
 use App\Services\PaymentService;
 use App\Services\RefundService;
+use App\Support\CmsTable;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
@@ -22,9 +23,14 @@ class OrderController extends Controller
             $query->where('payment_status', $request->payment_status);
         }
 
-        $orders = $query->latest()->paginate(20);
+        $orders = CmsTable::paginate(
+            $query->latest(),
+            20,
+            ['order_number', 'customer.name', 'total', 'status', 'payment_status', 'created_at'],
+            ['order_number', 'customer.name', 'status', 'payment_status'],
+        );
 
-        return view('orders.index', compact('orders'));
+        return CmsTable::view('orders.index', compact('orders'));
     }
 
     public function show(Order $order)

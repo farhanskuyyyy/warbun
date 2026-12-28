@@ -54,7 +54,7 @@
             <h3 class="font-semibold text-gray-800">{{ __('Recent Sales') }}</h3>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-sm">
+            <x-cms-table aria-label="{{ __('Recent sales') }}" class="w-full text-sm">
                 <thead class="bg-gray-50">
                     <tr>
                         <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Sale #') }}</th>
@@ -67,15 +67,15 @@
                     @forelse($recentSales as $sale)
                     <tr class="border-t border-gray-100">
                         <td class="px-4 py-3 font-medium">{{ $sale->sale_number }}</td>
-                        <td class="px-4 py-3 text-right">{{ \App\Support\Money::format($sale->total) }}</td>
+                        <td class="px-4 py-3 text-right" data-order="{{ $sale->total }}">{{ \App\Support\Money::format($sale->total) }}</td>
                         <td class="px-4 py-3">{{ __('status.'.$sale->payment_method) }}</td>
-                        <td class="px-4 py-3 text-gray-500">{{ $sale->created_at->translatedFormat('d M Y') }}</td>
+                        <td class="px-4 py-3 text-gray-500" data-order="{{ $sale->created_at->timestamp }}">{{ $sale->created_at->translatedFormat('d M Y') }}</td>
                     </tr>
                     @empty
                     <tr><td colspan="4" class="px-4 py-4 text-center text-gray-500">{{ __('No sales yet') }}</td></tr>
                     @endforelse
                 </tbody>
-            </table>
+            </x-cms-table>
         </div>
     </div>
 
@@ -86,7 +86,7 @@
             <h3 class="font-semibold text-gray-800">{{ __('Debt History') }}</h3>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-sm">
+            <x-cms-table aria-label="{{ __('Debt transactions') }}" class="w-full text-sm">
                 <thead class="bg-gray-50">
                     <tr>
                         <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Ref') }}</th>
@@ -106,14 +106,14 @@
                                 {{ __('status.'.$txn->type) }}
                             </span>
                         </td>
-                        <td class="px-4 py-3 text-right">{{ $txn->debit_amount > 0 ? 'Rp ' . number_format($txn->debit_amount, 0, ',', '.') : '-' }}</td>
-                        <td class="px-4 py-3 text-right">{{ $txn->credit_amount > 0 ? 'Rp ' . number_format($txn->credit_amount, 0, ',', '.') : '-' }}</td>
-                        <td class="px-4 py-3 text-right font-medium">{{ \App\Support\Money::format($txn->balance_after) }}</td>
-                        <td class="px-4 py-3 text-gray-500">{{ $txn->created_at->translatedFormat('d M Y') }}</td>
+                        <td class="px-4 py-3 text-right" data-order="{{ $txn->debit_amount }}">{{ $txn->debit_amount > 0 ? 'Rp ' . number_format($txn->debit_amount, 0, ',', '.') : '-' }}</td>
+                        <td class="px-4 py-3 text-right" data-order="{{ $txn->credit_amount }}">{{ $txn->credit_amount > 0 ? 'Rp ' . number_format($txn->credit_amount, 0, ',', '.') : '-' }}</td>
+                        <td class="px-4 py-3 text-right font-medium" data-order="{{ $txn->balance_after }}">{{ \App\Support\Money::format($txn->balance_after) }}</td>
+                        <td class="px-4 py-3 text-gray-500" data-order="{{ $txn->created_at->timestamp }}">{{ $txn->created_at->translatedFormat('d M Y') }}</td>
                     </tr>
                     @endforeach
                 </tbody>
-            </table>
+            </x-cms-table>
         </div>
     </div>
     @endif

@@ -11,6 +11,7 @@ use App\Models\StockOpname;
 use App\Services\DebtService;
 use App\Services\OpnameService;
 use App\Services\RefundService;
+use App\Support\CmsTable;
 use App\Support\Money;
 use Illuminate\Http\Request;
 
@@ -41,9 +42,14 @@ class OperationsController extends Controller
 
     public function refunds()
     {
-        $refunds = Refund::with('items')->latest()->paginate(20);
+        $refunds = CmsTable::paginate(
+            Refund::with('items')->latest(),
+            20,
+            ['reference_number', 'refundable_type', 'amount', 'reason'],
+            ['reference_number', 'refundable_type', 'refundable_id', 'reason'],
+        );
 
-        return view('operations.refunds', compact('refunds'));
+        return CmsTable::view('operations.refunds', compact('refunds'));
     }
 
     public function refund(Request $request)
@@ -57,9 +63,14 @@ class OperationsController extends Controller
 
     public function shifts()
     {
-        $shifts = CashierShift::with('user')->when(! auth()->user()->can('reports.staff'), fn ($q) => $q->where('user_id', auth()->id()))->latest()->paginate(30);
+        $shifts = CmsTable::paginate(
+            CashierShift::with('user')->when(! auth()->user()->can('reports.staff'), fn ($q) => $q->where('user_id', auth()->id()))->latest(),
+            30,
+            ['user.name', 'opened_at', 'status', 'expected_cash', 'closing_cash', 'cash_variance'],
+            ['user.name', 'status'],
+        );
 
-        return view('operations.shifts', compact('shifts'));
+        return CmsTable::view('operations.shifts', compact('shifts'));
     }
 
     public function correction(Request $request)

@@ -4,19 +4,26 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\Category;
+use App\Support\CmsTable;
 use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
     public function index(Request $request)
     {
-        $categories = Category::latest()->paginate(15);
-
+        $query = Category::withCount('products');
         if ($request->search) {
-            $categories = Category::where('name', 'like', "%{$request->search}%")->latest()->paginate(15);
+            $query->where('name', 'like', "%{$request->search}%");
         }
 
-        return view('categories.index', compact('categories'));
+        $categories = CmsTable::paginate(
+            $query->latest(),
+            15,
+            ['name', 'slug', 'products_count', 'is_active'],
+            ['name', 'slug'],
+        );
+
+        return CmsTable::view('categories.index', compact('categories'));
     }
 
     public function create()

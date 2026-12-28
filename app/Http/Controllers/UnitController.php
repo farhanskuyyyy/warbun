@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\Unit;
+use App\Support\CmsTable;
 use Illuminate\Http\Request;
 
 class UnitController extends Controller
@@ -14,9 +15,14 @@ class UnitController extends Controller
         if ($request->search) {
             $query->where('name', 'like', "%{$request->search}%");
         }
-        $units = $query->latest()->paginate(15);
+        $units = CmsTable::paginate(
+            $query->latest(),
+            15,
+            ['name', 'symbol', 'is_active'],
+            ['name', 'symbol'],
+        );
 
-        return view('units.index', compact('units'));
+        return CmsTable::view('units.index', compact('units'));
     }
 
     public function create()

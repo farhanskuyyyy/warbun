@@ -23,7 +23,7 @@
 
     <!-- Log Table -->
     <div class="bg-white rounded-xl border border-gray-100 overflow-x-auto">
-        <table class="w-full text-sm">
+        <x-cms-table :records="$logs" class="w-full text-sm">
             <thead class="bg-gray-50">
                 <tr>
                     <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Time') }}</th>
@@ -31,7 +31,7 @@
                     <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Action') }}</th>
                     <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Entity') }}</th>
                     <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('ID') }}</th>
-                    <th class="text-right px-4 py-3 font-medium text-gray-600">{{ __('Details') }}</th>
+                    <th data-dt-order="disable" class="text-right px-4 py-3 font-medium text-gray-600">{{ __('Details') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -60,8 +60,7 @@
                 <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">{{ __('No audit logs found') }}</td></tr>
                 @endforelse
             </tbody>
-        </table>
+        </x-cms-table>
     </div>
-    <div class="flex justify-center">{{ $logs->withQueryString()->links() }}</div>
 </div>
 @endsection

@@ -14,7 +14,7 @@
     </div>
 
     <div class="bg-white rounded-xl border border-gray-100 overflow-x-auto">
-        <table class="w-full text-sm">
+        <x-cms-table :records="$sales" class="w-full text-sm">
             <thead class="bg-gray-50">
                 <tr>
                     <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Sale #') }}</th>
@@ -24,7 +24,7 @@
                     <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Payment') }}</th>
                     <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Status') }}</th>
                     <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Date') }}</th>
-                    <th class="text-right px-4 py-3 font-medium text-gray-600">{{ __('Action') }}</th>
+                    <th data-dt-order="disable" class="text-right px-4 py-3 font-medium text-gray-600">{{ __('Action') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -47,8 +47,7 @@
                 <tr><td colspan="8" class="px-4 py-8 text-center text-gray-500">{{ __('No sales found') }}</td></tr>
                 @endforelse
             </tbody>
-        </table>
+        </x-cms-table>
     </div>
-    <div class="flex justify-center">{{ $sales->withQueryString()->links() }}</div>
 </div>
 @endsection

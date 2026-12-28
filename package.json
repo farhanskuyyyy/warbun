@@ -23,6 +23,7 @@
     "dependencies": {
         "@zxing/browser": "0.1.5",
         "@zxing/library": "0.21.3",
+        "datatables.net-dt": "2.3.8",
         "leaflet": "1.9.4"
     }
 }

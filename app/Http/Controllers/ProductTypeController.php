@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AuditLog;
 use App\Models\ProductType;
+use App\Support\CmsTable;
 use Illuminate\Http\Request;
 
 class ProductTypeController extends Controller
@@ -14,9 +15,14 @@ class ProductTypeController extends Controller
         if ($request->search) {
             $query->where('name', 'like', "%{$request->search}%");
         }
-        $productTypes = $query->latest()->paginate(15);
+        $productTypes = CmsTable::paginate(
+            $query->latest(),
+            15,
+            ['name', 'slug', 'is_active'],
+            ['name', 'slug'],
+        );
 
-        return view('product-types.index', compact('productTypes'));
+        return CmsTable::view('product-types.index', compact('productTypes'));
     }
 
     public function create()

@@ -1,0 +1,113 @@
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+
+const baseURL = process.env.QA_BASE_URL;
+const output = process.env.QA_OUTPUT;
+assert(baseURL && ['127.0.0.1', 'localhost'].includes(new URL(baseURL).hostname));
+assert(process.env.APP_ENV === 'testing' && process.env.DB_DATABASE?.includes('warbun-qa-'));
+assert(output?.includes('warbun-qa-'));
+
+const routes = {
+    '/dashboard': 1, '/pos/history': 1, '/orders': 1, '/payments': 1, '/refunds': 1, '/shifts': 1,
+    '/products': 1, '/categories': 1, '/product-types': 1, '/brands': 1, '/units': 1, '/suppliers': 1,
+    '/inventory': 2, '/stock-opnames': 1, '/customers': 1, '/customers/1': 2, '/debt': 1, '/users': 1, '/audit': 1,
+    '/reports/sales': 2, '/reports/inventory': 1, '/reports/debt': 1, '/reports/payments': 1, '/reports/staff': 2,
+};
+
+(async () => {
+    const browser = await chromium.launch({ channel: 'chrome' });
+    try {
+        const page = await browser.newPage({ baseURL, viewport: { width: 1440, height: 960 } });
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.message));
+        page.on('dialog', async dialog => { errors.push(dialog.message()); await dialog.dismiss(); });
+        await page.goto('/login');
+        await page.locator('[name=email]').fill('owner@warbun.local');
+        await page.locator('[name=password]').fill('password');
+        await page.locator('form[action$="/login"] button[type=submit]').click();
+        await page.waitForURL('**/dashboard');
+
+        for (const [url, count] of Object.entries(routes)) {
+            assert.equal((await page.goto(url)).status(), 200, url);
+            await page.locator('.dt-container').nth(count - 1).waitFor();
+            assert.equal(await page.locator('main .dt-container').count(), count, url);
+            for (const width of [1440, 390]) {
+                await page.setViewportSize({ width, height: 960 });
+                assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${url} at ${width}px`);
+            }
+        }
+
+        await page.setViewportSize({ width: 1440, height: 960 });
+        await page.goto('/products');
+        const products = page.locator('main .dt-container');
+        await products.waitFor();
+        const search = page.locator('main form input[name="search"]');
+        const rows = products.locator('tbody tr');
+        await page.screenshot({ path: path.join(output, 'cms-products-datatable.png') });
+        await products.locator('.dt-paging-button.next').click();
+        await page.waitForURL(url => url.searchParams.get('page') === '2');
+        const sellPrice = products.locator('thead th').nth(4);
+        await sellPrice.locator('[tabindex="0"]').press('Enter');
+        await page.waitForURL(url => url.searchParams.get('table_column') === '4' && url.searchParams.get('table_order') === 'asc');
+        const prices = await rows.locator('td:nth-child(5)').allTextContents();
+        const amounts = prices.map(price => Number(price.replace(/[^0-9]/g, '')));
+        assert.deepEqual(amounts, [...amounts].sort((a, b) => a - b));
+        await search.fill('Indomie');
+        await page.waitForURL(url => url.searchParams.get('table_search') === 'Indomie');
+        assert((await rows.allTextContents()).every(row => /Indomie/.test(row)));
+        assert.match(await page.locator('[data-cms-table-count]').innerText(), new RegExp(`^${await rows.count()} `));
+        await page.reload();
+        assert.equal(await search.inputValue(), 'Indomie');
+        await rows.first().locator('a[href*="/edit"]').click();
+        await page.waitForURL('**/edit');
+
+        await page.evaluate(() => localStorage.setItem('warbun_theme', 'dark'));
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto('/products');
+        await products.waitFor();
+        await products.locator('.cms-table-sort select').selectOption('0:asc');
+        await page.waitForURL(url => url.searchParams.get('table_column') === '0');
+        await page.screenshot({ path: path.join(output, 'cms-products-datatable-mobile-dark.png') });
+        await search.fill('no-such-product-in-fixture');
+        await products.locator('.dt-empty').waitFor();
+        assert.equal(await rows.count(), 1);
+
+        await page.route('**/products?*', route => {
+            if (route.request().headers()['x-warbun-table'] === '1') return route.abort();
+            return route.continue();
+        });
+        await search.fill('Kapal Api');
+        await page.getByRole('alert').filter({ hasText: /Tabel gagal|Could not load/ }).waitFor();
+        await page.unroute('**/products?*');
+        await page.locator('.cms-table-error button').click();
+        await page.waitForURL(url => url.searchParams.get('table_search') === 'Kapal Api');
+        assert.match(await rows.first().innerText(), /Kapal Api/);
+
+        await page.setViewportSize({ width: 1440, height: 960 });
+        await page.goto('/stock-opnames');
+        const stockTable = page.locator('.dt-container');
+        const form = page.locator('form').filter({ has: stockTable });
+        const payload = () => form.evaluate(form => Array.from(new FormData(form).entries()).sort());
+        const physicalStock = stockTable.locator('input[name$="[physical_stock]"]').first();
+        await physicalStock.fill('17');
+        const beforeSort = await payload();
+        await stockTable.locator('thead th').first().click();
+        assert.deepEqual(await payload(), beforeSort);
+        assert.equal(await stockTable.locator('.dt-search, .dt-paging').count(), 0);
+
+        const noScript = await browser.newContext({
+            baseURL, javaScriptEnabled: false, storageState: await page.context().storageState(),
+        });
+        const fallback = await noScript.newPage();
+        await fallback.goto('/products');
+        await fallback.locator('[data-table-fallback] a[href*="page=2"]:visible').first().click();
+        assert.match(fallback.url(), /page=2/);
+        assert.equal(await fallback.locator('table[data-table-page="2"]').count(), 1);
+        assert.deepEqual(errors, []);
+        const tableCount = Object.values(routes).reduce((total, count) => total + count, 0);
+        console.log(`PASS: ${Object.keys(routes).length} CMS routes, ${tableCount} DataTables, server search and sorting, mobile ordering, error recovery, edit action, and stock opname form data.`);
+    } finally {
+        await browser.close();
+    }
+})().catch(error => { console.error(error); process.exitCode = 1; });

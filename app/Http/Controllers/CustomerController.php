@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\DebtAccount;
 use App\Models\User;
 use App\Services\AddressBookService;
+use App\Support\CmsTable;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -34,9 +35,14 @@ class CustomerController extends Controller
             $query->where('outstanding_balance', '>', 0);
         }
 
-        $customers = $query->latest()->paginate(15);
+        $customers = CmsTable::paginate(
+            $query->latest(),
+            15,
+            ['name', 'phone', 'email', 'outstanding_balance', 'is_active'],
+            ['name', 'phone', 'email'],
+        );
 
-        return view('customers.index', compact('customers'));
+        return CmsTable::view('customers.index', compact('customers'));
     }
 
     public function create()
