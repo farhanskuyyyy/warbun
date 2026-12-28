@@ -308,7 +308,9 @@ input, select, textarea { border-color: var(--line); }
 .panel { border-color: var(--line); border-radius: 8px; padding: 22px; box-shadow: 0 1px 2px #28272404; }
 thead { background: #f6f4ef; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .045em; }
 td { font-size: 14px; font-variant-numeric: tabular-nums; }
-tbody tr:hover { background: #faf9f6; }
+@media (hover: hover) {
+    tbody tr:hover { background: var(--cream); }
+}
 td a { color: var(--wine); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .crud-action, td a.crud-action { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--ink); text-decoration: none; }
 .crud-action + .crud-action { margin-left: 4px; }

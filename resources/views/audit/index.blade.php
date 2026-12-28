@@ -36,7 +36,7 @@
             </thead>
             <tbody>
                 @forelse($logs as $log)
-                <tr class="border-t border-gray-100 hover:bg-gray-50">
+                <tr class="border-t border-gray-100">
                     <td class="px-4 py-3 text-gray-500">{{ $log->created_at->translatedFormat('d M Y H:i:s') }}</td>
                     <td class="px-4 py-3">{{ $log->user?->name ?? 'System' }}</td>
                     <td class="px-4 py-3">

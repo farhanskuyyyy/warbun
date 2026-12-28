@@ -357,6 +357,29 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         }
 
         await login('owner@warbun.local');
+        await page.setViewportSize({ width: 1440, height: 960 });
+        const previousTableTheme = await page.evaluate(() => localStorage.getItem('warbun_theme'));
+        for (const theme of ['light', 'dark']) {
+            await page.evaluate(theme => localStorage.setItem('warbun_theme', theme), theme);
+            for (const url of ['/pos/history', '/audit']) {
+                await go(url);
+                assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+                const row = page.locator('main tbody tr').first();
+                await row.locator('td').first().hover();
+                const { background, expected } = await row.evaluate(element => {
+                    const style = getComputedStyle(element);
+                    const reference = document.createElement('span').style;
+                    reference.backgroundColor = style.getPropertyValue('--cream');
+                    return { background: style.backgroundColor, expected: reference.backgroundColor };
+                });
+                assert.equal(background, expected, `${url} hover uses the ${theme} surface`);
+            }
+        }
+        await page.evaluate(theme => {
+            if (theme === null) localStorage.removeItem('warbun_theme');
+            else localStorage.setItem('warbun_theme', theme);
+        }, previousTableTheme);
+        results.push('Sales history and audit table hover follow the Warbun theme tokens');
         for (const width of (process.env.QA_INTERACTIONS_ONLY ? [] : [390, 834, 1440])) {
             await page.setViewportSize({ width, height: 1000 });
             for (const theme of ['light', 'dark']) {
