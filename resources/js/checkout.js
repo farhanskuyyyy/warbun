@@ -1,3 +1,5 @@
+import { productThumbnail } from './product-thumbnail';
+
 const configElement = document.getElementById('checkout-config');
 if (configElement) {
     const config = JSON.parse(configElement.textContent);
@@ -36,7 +38,7 @@ if (configElement) {
         for (const item of items) {
             const row = element('article', 'cart-item');
             const key = lineKey(item);
-            const details = element('div', 'cart-item-details'); details.append(element('h2', '', item.name || text.unavailable), element('p', 'checkout-help', currency(item.price) + (item.unit ? ' / ' + item.unit : '')));
+            const details = element('div', 'cart-item-copy'); details.append(element('h2', '', item.name || text.unavailable), element('p', 'checkout-help', currency(item.price) + (item.unit ? ' / ' + item.unit : '')));
             for (const label of configurationText(item)) details.append(element('p', 'cart-configuration', label));
             if (item.available === false) details.append(element('p', 'field-error', text.unavailable));
             else if (item.stock !== undefined) details.append(element('p', 'checkout-help', text.available.replace(':count', item.stock)));
@@ -64,7 +66,9 @@ if (configElement) {
             edit.type = 'button';
             const actions = element('div', 'cart-line-actions');
             actions.append(edit, remove);
-            row.append(details, total, controls, actions); list.append(row);
+            const summary = element('div', 'product-with-thumbnail cart-item-details');
+            summary.append(productThumbnail(item.image), details);
+            row.append(summary, total, controls, actions); list.append(row);
         }
         if (focus) {
             const selector = focus.edit ? '[data-edit-cart-key]' : '[data-quantity-id]';

@@ -75,9 +75,8 @@
                 @foreach($featured as $product)
                     <li>
                         <a class="landing-product" href="{{ route('customer.product', $product) }}">
-                            <div class="landing-product-icon">
-                                <x-icon :name="$categoryIcons[$product->category?->slug] ?? 'box'" />
-                            </div>
+                            <x-product-thumbnail :image="$product->imageUrl()" :icon="$categoryIcons[$product->category?->slug] ?? 'box'"
+                                class="landing-product-photo" watermark />
                             <div class="landing-product-details">
                                 @if($product->category)
                                     <p>{{ $product->category->name }}</p>

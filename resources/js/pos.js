@@ -1,4 +1,5 @@
 import { newRequestKey } from './request-key';
+import { productThumbnail, setProductThumbnailImage } from './product-thumbnail';
 
 const configElement = document.getElementById('pos-config');
 if (configElement) {
@@ -40,9 +41,9 @@ if (configElement) {
         if ((existing?.quantity || 0) >= product.current_stock) { scanStatus(labels.stockLimit + ' ' + product.name, true); return false; }
         if (!existing && cart.length >= 100) { scanStatus(labels.tooMany, true); return false; }
         if (existing) {
-            Object.assign(existing, {name: product.name, max: product.current_stock, unit_price: product.selling_price, quantity: existing.quantity + 1});
+            Object.assign(existing, {name: product.name, image: product.image, max: product.current_stock, unit_price: product.selling_price, quantity: existing.quantity + 1});
         } else {
-            cart.push({product_id: product.id, name: product.name, quantity: 1, unit_price: product.selling_price, max: product.current_stock});
+            cart.push({product_id: product.id, name: product.name, image: product.image, quantity: 1, unit_price: product.selling_price, max: product.current_stock});
         }
         requestKey = newRequestKey();
         render();
@@ -65,7 +66,11 @@ if (configElement) {
         for (const [index, item] of cart.entries()) {
             const row = text('div', '', 'pos-cart-item');
             row.dataset.productId = item.product_id;
-            row.append(text('strong', item.name, 'block'), text('span', money(item.unit_price), 'block text-sm'));
+            const summary = text('div', '', 'product-with-thumbnail');
+            const details = text('div', '');
+            details.append(text('strong', item.name, 'block'), text('span', money(item.unit_price), 'block text-sm'));
+            summary.append(productThumbnail(item.image), details);
+            row.append(summary);
             const controls = text('div', '', 'flex flex-wrap items-center gap-3');
             for (const delta of [-1, 1]) {
                 const button = text('button', delta === 1 ? '+' : '−', 'px-4 border rounded');
@@ -141,6 +146,7 @@ if (configElement) {
         if (loading) return;
         dialogProduct = product;
         field('productDialogTitle').textContent = product.name;
+        setProductThumbnailImage(field('productDialogPhoto'), product.image);
         field('productDialogPrice').textContent = money(product.selling_price);
         field('productDialogDescription').textContent = product.description || '';
         for (const [suffix, value] of Object.entries({Sku: product.sku, Barcode: product.barcode, Category: product.category, Stock: product.current_stock + (product.unit ? ' ' + product.unit : ''), Location: product.location || labels.unassigned})) {
@@ -178,7 +184,11 @@ if (configElement) {
             for (const product of products) {
                 const button = text('button', '', 'panel text-left hover:border-primary');
                 button.type = 'button';
-                button.append(text('strong', product.name, 'block'), text('span', product.sku, 'block text-sm'), text('span', money(product.selling_price), 'block font-semibold'), text('span', labels.stock + ': ' + product.current_stock, 'block text-sm'));
+                const summary = text('span', '', 'product-with-thumbnail');
+                const details = text('span', '');
+                details.append(text('strong', product.name, 'block'), text('span', product.sku, 'block text-sm'));
+                summary.append(productThumbnail(product.image), details);
+                button.append(summary, text('span', money(product.selling_price), 'block font-semibold'), text('span', labels.stock + ': ' + product.current_stock, 'block text-sm'));
                 button.append(text('span', product.location || labels.unassigned, 'product-location'), text('span', labels.viewDetails, 'product-detail-link'));
                 button.addEventListener('click', () => showProduct(product));
                 list.append(button);

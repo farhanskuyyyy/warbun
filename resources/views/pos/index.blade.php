@@ -89,10 +89,12 @@
 @endcan
 <dialog id="productDialog" class="pos-customer-dialog pos-product-dialog" aria-labelledby="productDialogTitle">
     <div class="pos-customer-heading"><h2 id="productDialogTitle"></h2><button id="closeProductBtn" type="button" class="button-secondary" aria-label="{{ __('Close') }}"><x-icon name="xmark" /></button></div>
+    <x-product-thumbnail id="productDialogPhoto" />
     <p id="productDialogPrice" class="product-dialog-price"></p><p id="productDialogDescription"></p>
     <dl class="product-dialog-facts"><div><dt>{{ __('SKU') }}</dt><dd id="productDialogSku"></dd></div><div><dt>{{ __('Barcode') }}</dt><dd id="productDialogBarcode"></dd></div><div><dt>{{ __('Category') }}</dt><dd id="productDialogCategory"></dd></div><div><dt>{{ __('Stock') }}</dt><dd id="productDialogStock"></dd></div><div><dt>{{ __('Location') }}</dt><dd id="productDialogLocation"></dd></div></dl>
     <p id="productDialogError" role="alert" class="text-red-700"></p><button id="addProductBtn" type="button" class="button-primary w-full">{{ __('Add to cart') }}</button>
 </dialog>
+<template id="product-thumbnail"><x-product-thumbnail /></template>
 <script id="pos-config" type="application/json">{!! json_encode([
     'deliveryQuoteUrl'=>route('pos.delivery-quote'), 'customerUrl' => route('pos.customers'), 'shippingCost' => \Illuminate\Support\Facades\DB::table('store_settings')->where('key','shipping_cost')->value('value') ?? '10000',
     'customers' => $customers->map(fn($c) => ['id'=>$c->id,'name'=>$c->name,'phone'=>$c->phone,'address'=>$c->address,'latitude'=>$c->latitude,'longitude'=>$c->longitude,'eligible'=>(bool)($c->user?->is_active && $c->can_use_debt && $c->debt_status === 'eligible' && (!$c->debtAccount || $c->debtAccount->status === 'active')), 'available'=>\App\Support\Money::decimal(max(0,\App\Support\Money::cents($c->credit_limit)-\App\Support\Money::cents($c->debtAccount?->outstanding_balance ?? $c->outstanding_balance)))]),

@@ -39,10 +39,11 @@ class ShoppingFlowTest extends TestCase
     {
         $this->seed(WarungCatalogSeeder::class);
         $product = Product::where('sku', 'IND-001')->firstOrFail();
-        $product->update(['image' => 'products/catalog-photo.webp']);
+        $product->update(['image' => 'products/catalog-photo.webp', 'current_stock' => 10000]);
         $url = route('customer.shop', ['search' => $product->name]);
         $photo = Storage::disk('public')->url($product->image);
 
+        $this->get(route('landing'))->assertOk()->assertSee('src="'.$photo.'"', false);
         $this->get($url)
             ->assertOk()
             ->assertSee('src="'.$photo.'"', false)
@@ -53,6 +54,39 @@ class ShoppingFlowTest extends TestCase
         $this->getJson(route('customer.product', $product))
             ->assertOk()
             ->assertJsonPath('image', $photo);
+    }
+
+    public function test_cart_returns_current_photos_only_for_products_available_online(): void
+    {
+        $this->seed(WarungCatalogSeeder::class);
+        $product = Product::where('sku', 'IND-001')->firstOrFail();
+        $noPhoto = Product::where('sku', 'IND-002')->firstOrFail();
+        $offline = Product::where('sku', 'IND-003')->firstOrFail();
+        $product->update(['image' => 'products/cart-photo.webp']);
+        $offline->update(['is_available_online' => false, 'image' => 'products/offline.webp']);
+        $photosUrl = route('customer.cart.images', ['products' => [$product->id, $noPhoto->id, $offline->id]]);
+        $this->getJson($photosUrl)->assertOk()->assertExactJson([
+            $product->id => $product->imageUrl(),
+            $noPhoto->id => null,
+        ]);
+
+        $product->update(['image' => null]);
+        $quote = $this->postJson(route('customer.cart.quote'), [
+            'delivery_type' => 'pickup',
+            'items' => [
+                ['product_id' => $product->id, 'quantity' => 1, 'image' => 'products/stale.webp'],
+                ['product_id' => $offline->id, 'quantity' => 1],
+            ],
+        ]);
+        $quote->assertOk()->assertJsonPath('items.0.image', null)
+            ->assertJsonPath('items.1.image', null)
+            ->assertJsonPath('items.1.available', false)
+            ->assertDontSee('products/stale.webp');
+        $product->update(['image' => 'products/replacement.webp']);
+        $this->postJson(route('customer.cart.quote'), [
+            'delivery_type' => 'pickup',
+            'items' => [['product_id' => $product->id, 'quantity' => 1]],
+        ])->assertOk()->assertJsonPath('items.0.image', $product->imageUrl());
     }
 
     public function test_quote_uses_current_prices_and_shipping_without_reserving_stock(): void

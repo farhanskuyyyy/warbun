@@ -50,7 +50,7 @@ class CustomerOrderPricing
             }
             $keys[$key] = true;
             $product = $products->get($id);
-            $entry = ['id' => $id, 'available' => false];
+            $entry = ['id' => $id, 'available' => false, 'image' => null];
 
             if (! $product || ! $product->is_active || ! $product->is_available_online) {
                 $errors[] = __('A product is no longer available. Remove it to continue.');
@@ -59,6 +59,7 @@ class CustomerOrderPricing
                 continue;
             }
 
+            $entry['image'] = $product->imageUrl();
             try {
                 $groups = $this->options->activeGroups($product);
                 $resolved = $this->resolve($product, $groups, $choices, $products, $note);
@@ -86,6 +87,7 @@ class CustomerOrderPricing
                 'sku_id' => $sku->id,
                 'available' => true,
                 'name' => $product->name,
+                'image' => $entry['image'],
                 'price' => Money::decimal($price),
                 'stock' => $sku->current_stock,
                 'unit' => $sku->unit?->symbol,

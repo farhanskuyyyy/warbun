@@ -4,7 +4,9 @@
 <dialog id="store-overlay" class="store-overlay" aria-labelledby="store-overlay-title"><header><h2 id="store-overlay-title" aria-live="polite"></h2><button type="button" data-store-close aria-label="{{ __('Close') }}">×</button></header><p class="cart-dialog-notice" data-cart-dialog-notice role="status" aria-atomic="true"></p><div data-store-body class="store-overlay-body"></div><footer data-store-footer></footer></dialog>
 <aside class="store-cart-dock" data-store-dock hidden><button type="button" data-open-cart><x-icon name="cart-shopping"/><span data-dock-count></span><strong data-dock-total></strong><span aria-hidden="true">›</span></button></aside>
 <template id="store-product-placeholder"><x-icon name="box" /></template>
+<template id="product-thumbnail"><x-product-thumbnail /></template>
 <script id="store-overlay-config" type="application/json">{!! json_encode([
+'cartImagesUrl'=>route('customer.cart.images'),
 'edit'=>__('Edit options'), 'save'=>__('Save item'), 'saved'=>__('Cart item updated.'),
 'choose'=>__('Choose your options'), 'itemNote'=>__('Item note (optional)'), 'noOption'=>__('No selection'),
 'rule'=>__('Choices: :min–:max'), 'maximumOptions'=>__('Choose up to :max options.'), 'reviewOptions'=>__('Some options from this item are unavailable. Review your choices.'),

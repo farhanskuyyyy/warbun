@@ -86,7 +86,7 @@ export function mountOptions({ product, existing, body, cfg, cart, refresh }) {
         }
         const priceMinor = (variant?.priceMinor ?? product.priceMinor) + extra;
         const item = {
-            id: product.id, name: product.name, configurable: groups.length > 0,
+            id: product.id, name: product.name, image: product.image, configurable: groups.length > 0,
             sku_id: variant?.variant_product_id ?? product.id,
             price: priceMinor / 100, priceMinor,
             stock: variant?.stock ?? product.stock, unit: variant?.unit ?? product.unit,

@@ -53,6 +53,20 @@ class BarcodePosTest extends TestCase
         $this->getJson(route('pos.barcode', ['barcode' => $this->product->barcode]))->assertNotFound();
     }
 
+    public function test_pos_catalog_and_barcode_return_the_current_product_photo(): void
+    {
+        $this->product->update(['image' => 'products/pos.webp', 'is_available_online' => false]);
+        $catalogUrl = route('pos.products', ['search' => $this->product->sku]);
+        $barcodeUrl = route('pos.barcode', ['barcode' => $this->product->barcode]);
+
+        $this->getJson($catalogUrl)->assertOk()->assertJsonPath('0.image', $this->product->imageUrl());
+        $this->getJson($barcodeUrl)->assertOk()->assertJsonPath('image', $this->product->imageUrl());
+
+        $this->product->update(['image' => null]);
+        $this->getJson($catalogUrl)->assertOk()->assertJsonPath('0.image', null);
+        $this->getJson($barcodeUrl)->assertOk()->assertJsonPath('image', null);
+    }
+
     public function test_lookup_validates_barcode_and_requires_cashier_permission(): void
     {
         $this->getJson(route('pos.barcode'))->assertUnprocessable()->assertJsonValidationErrors('barcode');

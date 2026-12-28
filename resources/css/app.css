@@ -488,6 +488,25 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .checkout-totals dd { font-variant-numeric: tabular-nums; }
 .checkout-totals .checkout-total { padding-top: 14px; border-top: 1px solid var(--line); font-size: 20px; font-weight: 600; }
 .cart-items { display: flex; flex-direction: column; gap: 14px; }
+.product-thumbnail {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    aspect-ratio: 1;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--accent-panel);
+    color: var(--brand-link);
+}
+.product-thumbnail:has(> img:not([hidden])) { background: #fff; }
+.product-thumbnail > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.product-thumbnail > .ui-icon { width: 20px; height: 20px; }
+.product-thumbnail > img:not([hidden]) ~ .ui-icon { display: none; }
+.product-thumbnail > img:not([hidden]) ~ .catalog-image-watermark { display: inline-flex; }
+.product-with-thumbnail { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.product-with-thumbnail > .product-thumbnail { flex: 0 0 52px; }
+.product-with-thumbnail > :last-child { min-width: 0; overflow-wrap: anywhere; }
 .cart-item { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 14px; padding: 22px; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; }
 .cart-item h2 { font-size: 16px; font-weight: 600; line-height: 1.5; }
 .cart-item-details p { margin-top: 6px; }
@@ -609,7 +628,9 @@ a.shop-page:hover { background: var(--cream); border-color: var(--control-line);
 .pos-scan-state { min-height: 24px; margin: 12px 0 24px; font-size: 14px; color: #315a35; }
 .pos-scan-state.is-error { color: #b91c1c; }
 .pos-cart-item { border-bottom: 1px solid var(--line); padding-bottom: 12px; overflow-wrap: anywhere; }
-.pos-cart-item > div { margin-top: 8px; }
+.pos-cart-item > div + div { margin-top: 8px; }
+#productDialogPhoto { width: 120px; margin-block: 10px; }
+#productList .product-with-thumbnail { align-items: center; margin-bottom: 6px; }
 .pos-print-choice { display: flex; gap: 10px; align-items: center; font-size: 13px; min-height: 44px; }
 .pos-print-choice input { width: 18px; height: 18px; min-height: 18px; flex-shrink: 0; }
 .receipt-screen { background: var(--paper); color: var(--ink); padding: 24px 16px 48px; }
@@ -933,7 +954,9 @@ html:has(.store-cart-dock:not([hidden])) { scroll-padding-bottom:88px; }
 
 .overlay-cart-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px 12px; padding:12px 0; border-bottom:1px solid var(--line); }
 .overlay-cart-row h3 { overflow-wrap:anywhere; }
-.overlay-cart-row .quantity-controls { justify-self:start; }
+.store-overlay-body .product-thumbnail img { margin: 0; }
+.overlay-cart-controls { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.overlay-cart-controls > .cart-line-actions { margin-left: auto; }
 .overlay-cart-row > button { justify-self:end; }
 .store-overlay footer { flex-wrap:wrap; }
 @media (max-width: 420px) {
@@ -1297,15 +1320,15 @@ fieldset { min-width:0; } .checkout-layout>* { min-width:0; } .payment-accordion
 .landing-categories li > a:hover, .landing-product:hover { border-color: var(--landing-icon); box-shadow: 0 2px 0 var(--landing-icon); }
 
 .landing-product { grid-template-rows: auto 1fr; }
-.landing-product-icon {
-    display: grid;
-    place-items: center;
-    min-height: 88px;
+.landing-product-photo {
+    aspect-ratio: 1.55;
+    border: 0;
+    border-bottom: 1px solid var(--line);
     border-radius: 11px 11px 0 0;
     background: var(--landing-tint);
     color: var(--landing-icon);
 }
-.landing-product-icon > .ui-icon { width: 32px; height: 32px; }
+.landing-product-photo > .ui-icon { width: 32px; height: 32px; }
 .landing-product-details { display: flex; flex-direction: column; gap: 6px; padding: 14px; }
 .landing-product-details p { font-size: 12px; color: var(--muted); }
 .landing-product-details h3 { font-size: 15px; font-weight: 650; }

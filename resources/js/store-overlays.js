@@ -1,4 +1,5 @@
 import { mountOptions } from './option-picker';
+import { productThumbnail, setProductThumbnailImage } from './product-thumbnail';
 
 const configNode = document.getElementById('store-overlay-config');
 if (configNode) {
@@ -16,6 +17,7 @@ if (configNode) {
     const pickerHash = '#add-menu';
     let mode = '';
     let controller;
+    let cartImagesController;
     let activeProduct;
     let refreshPicker;
     let pendingHistory = false;
@@ -53,12 +55,34 @@ if (configNode) {
         document.querySelector('[data-dock-count]').textContent = items.reduce((n, i) => n + i.quantity, 0) + ' · ' + cfg.cart;
         document.querySelector('[data-dock-total]').textContent = cart.currency(items.reduce((n, i) => n + i.quantity * i.price, 0));
     }
+
+    async function refreshCartImages(thumbnails) {
+        cartImagesController?.abort();
+        if (!thumbnails.length) return;
+
+        cartImagesController = new AbortController();
+        const { signal } = cartImagesController;
+        const url = new URL(cfg.cartImagesUrl);
+        const ids = new Set(thumbnails.map(({ id }) => id));
+        ids.forEach(id => url.searchParams.append('products[]', id));
+        try {
+            const response = await fetch(url, { headers: { Accept: 'application/json' }, signal });
+            if (!response.ok) return;
+            const images = await response.json();
+            if (signal.aborted) return;
+            for (const { id, thumbnail } of thumbnails) setProductThumbnailImage(thumbnail, images[id]);
+        } catch {
+            // The cart remains usable with the saved image or placeholder.
+        }
+    }
+
     function renderCart(focus) {
         mode = 'cart';
         dialog.dataset.mode = mode;
         body.replaceChildren();
         footer.replaceChildren();
         const items = cart.read();
+        const thumbnails = [];
         if (!items.length) body.append(node('p', cfg.empty));
 
         for (const item of items) {
@@ -69,7 +93,11 @@ if (configNode) {
             const details = node('div', '');
             details.append(node('h3', item.name));
             for (const label of cart.configurationText(item)) details.append(node('p', label, 'cart-configuration'));
-            row.append(details, lineTotal);
+            const thumbnail = productThumbnail(item.image);
+            thumbnails.push({ id: item.id, thumbnail });
+            const summary = node('div', '', 'product-with-thumbnail');
+            summary.append(thumbnail, details);
+            row.append(summary, lineTotal);
             const controls = node('div', '', 'quantity-controls');
             const maximum = () => cart.maximum(item, cart.read());
             const input = document.createElement('input');
@@ -132,7 +160,9 @@ if (configNode) {
             const edit = button(cfg.edit, () => picker(String(item.id), { editItem: item, returnToCart: true }));
             edit.dataset.cartControl = 'edit';
             actions.append(edit, remove);
-            row.append(controls, actions);
+            const rowControls = node('div', '', 'overlay-cart-controls');
+            rowControls.append(controls, actions);
+            row.append(rowControls);
             body.append(row);
         }
 
@@ -145,6 +175,7 @@ if (configNode) {
             footer.append(total, link);
         }
         open(cfg.cart);
+        refreshCartImages(thumbnails);
 
         if (focus) {
             const row = Array.from(body.querySelectorAll('[data-cart-item]')).find(row => row.dataset.cartItem === focus.id);
@@ -376,6 +407,7 @@ if (configNode) {
         notice.textContent = '';
         generation++;
         controller?.abort();
+        cartImagesController?.abort();
         if (closingFromHistory) {
             closingFromHistory = false;
         } else if (history.state?.warbunOverlay) {

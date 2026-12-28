@@ -96,7 +96,14 @@ class PosController extends Controller
 
         $products = $query->orderBy('name')->orderBy('id')->paginate(60);
 
-        return response()->json($products->getCollection()->map(fn ($p) => array_merge($p->only(['id', 'name', 'sku', 'barcode', 'selling_price', 'current_stock', 'description']), ['location' => $p->location_label, 'category' => $p->category?->name, 'unit' => $p->unit?->name])))->header('X-Has-More', $products->hasMorePages() ? '1' : '0');
+        return response()->json($products->getCollection()->map(fn (Product $product) => $product->only([
+            'id', 'name', 'sku', 'barcode', 'selling_price', 'current_stock', 'description',
+        ]) + [
+            'location' => $product->location_label,
+            'category' => $product->category?->name,
+            'unit' => $product->unit?->name,
+            'image' => $product->imageUrl(),
+        ]))->header('X-Has-More', $products->hasMorePages() ? '1' : '0');
     }
 
     public function processSale(Request $request)
@@ -126,7 +133,9 @@ class PosController extends Controller
             return response()->json(['message' => __('This product is out of stock.')], 409);
         }
 
-        return response()->json($product->only(['id', 'name', 'sku', 'barcode', 'selling_price', 'current_stock']));
+        return response()->json($product->only([
+            'id', 'name', 'sku', 'barcode', 'selling_price', 'current_stock',
+        ]) + ['image' => $product->imageUrl()]);
     }
 
     public function receipt(Sale $sale)

@@ -16,7 +16,6 @@ use App\Support\Money;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 class CustomerFrontController extends Controller
 {
@@ -56,7 +55,7 @@ class CustomerFrontController extends Controller
                 'stockLabel' => app(ProductOptions::class)->activeGroups($product) ? __('Options available') : ($product->current_stock > 0 ? __('Stock').': '.$product->current_stock : __('Out of stock')),
                 'unit' => $product->unit?->symbol,
                 'category' => $product->category?->name,
-                'image' => $product->image ? Storage::disk('public')->url($product->image) : null,
+                'image' => $product->imageUrl(),
                 'url' => route('customer.product', $product),
             ]);
         $resultCount = trans_choice('Products found: :count', $products->total(), ['count' => $products->total()]);
@@ -91,7 +90,7 @@ class CustomerFrontController extends Controller
                 'unit' => $product->unit?->symbol,
                 'category' => $product->category?->name,
                 'description' => $product->description,
-                'image' => $product->image ? Storage::disk('public')->url($product->image) : null,
+                'image' => $product->imageUrl(),
             ]);
         }
 
@@ -105,6 +104,17 @@ class CustomerFrontController extends Controller
         $storeContact = DB::table('store_settings')->where('key', 'store_contact')->value('value');
 
         return view('customer.cart', compact('shippingCost', 'paymentInstructions', 'storeContact'));
+    }
+
+    public function cartImages(Request $request)
+    {
+        $data = $request->validate(['products' => 'required|array|list|max:100', 'products.*' => 'required|integer|min:1']);
+        $images = Product::whereIn('id', $data['products'])
+            ->where('is_active', true)->where('is_available_online', true)
+            ->get(['id', 'image'])
+            ->mapWithKeys(fn (Product $product) => [$product->id => $product->imageUrl()]);
+
+        return response()->json((object) $images->all());
     }
 
     public function quote(Request $request)
