@@ -564,6 +564,54 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
             await page.locator('form[action$="/pos/open-shift"] button').click();
             await page.waitForLoadState('networkidle');
         }
+        const posTheme = await page.locator('html').getAttribute('data-theme');
+        const orderType = page.locator('.pos-fulfillment');
+        const selectedType = orderType.locator('label:has(input:checked)');
+        const selectedTypeContrast = () => selectedType.evaluate(label => {
+            const luminance = color => {
+                const [red, green, blue] = color.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(channel => {
+                    const srgb = Number(channel) / 255;
+                    return srgb <= 0.04045 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+                });
+                return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+            };
+            const text = luminance(getComputedStyle(label.querySelector('span')).color);
+            const background = luminance(getComputedStyle(label).backgroundColor);
+            return (Math.max(text, background) + 0.05) / (Math.min(text, background) + 0.05);
+        });
+        for (const width of [1440, 390]) {
+            await page.setViewportSize({ width, height: 844 });
+            for (const theme of ['light', 'dark']) {
+                await page.evaluate(value => localStorage.setItem('warbun_theme', value), theme);
+                await go('/pos');
+                assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+                if (width === 390) await page.locator('[data-pos-cart-toggle]').click();
+                const direct = orderType.locator('input[value="in_store"]');
+                const delivery = orderType.locator('input[value="delivery"]');
+                const deliveryFields = page.locator('#deliveryFields');
+                assert(await direct.isChecked());
+                assert(await deliveryFields.isHidden());
+                const radioBounds = await direct.boundingBox();
+                const textBounds = await selectedType.locator('span').boundingBox();
+                assert(radioBounds.x + radioBounds.width < textBounds.x && Math.abs(
+                    radioBounds.y + radioBounds.height / 2 - textBounds.y - textBounds.height / 2
+                ) <= 1, `Selected radio and label align at ${width}px in ${theme} mode`);
+                assert(await selectedTypeContrast() >= 4.5, `Direct sale label contrast at ${width}px in ${theme} mode`);
+                await orderType.locator('label:has(input[value="delivery"]) span').click();
+                assert(await delivery.isChecked());
+                assert(await deliveryFields.isVisible());
+                assert(await selectedTypeContrast() >= 4.5, `Delivery label contrast at ${width}px in ${theme} mode`);
+                await delivery.press('ArrowLeft');
+                assert(await direct.isChecked());
+                assert(await direct.evaluate(input => input.matches(':focus-visible')));
+                assert(await deliveryFields.isHidden());
+                await orderType.screenshot({ path: path.join(output, `pos-order-type-${width}-${theme}.png`) });
+            }
+        }
+        results.push('Selected POS order type is readable in both themes on desktop and mobile and works by label click and keyboard');
+        await page.setViewportSize({ width: 1440, height: 1000 });
+        await page.evaluate(value => localStorage.setItem('warbun_theme', value), posTheme);
+        await go('/pos');
         await page.locator('#productSearch').fill('Indomie Goreng');
         await page.waitForFunction(()=>document.querySelectorAll('#productList button').length===1);
         await page.locator('#productList button').first().click();
