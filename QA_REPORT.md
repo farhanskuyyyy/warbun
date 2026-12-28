@@ -475,3 +475,27 @@ Commit `2af05f3` menempatkan kontrol pencarian bawaan DataTables di kanan atas p
 - PASS — `node scripts/qa-barcode.cjs`. Fokus input dan posisi dialog di HP, retry transaksi, pencetakan struk 58/80 mm di tab baru, dan pemulihan saat popup diblokir lulus. Dialog tema gelap diperiksa pada 1440×900, 390×844, dan 320×480 px.
 - PASS — PHPUnit pada SQLite in-memory, 131 tes dan 1.139 assertion. Build, Pint, sintaks JavaScript, dan `git diff --check` lulus.
 - NOT RUN — Safari, keyboard virtual HP fisik, dan printer fisik.
+
+## Pilihan metode bayar POS · 28 Desember 2026
+
+Commit `2389079`. Tunai, transfer, dompet digital, QR, dan utang memakai kotak radio yang dapat diklik di sepanjang label dan dipilih dengan tombol panah. Chrome melalui `qa-final-revamp.cjs` dan `qa-barcode.cjs` lulus untuk klik label, keyboard, fokus nominal, pembayaran dan struk pada SQLite disposable. Tampilan di 390 dan 1440 px ditinjau. Perubahan ini dipakai kembali oleh alur POS bertahap.
+
+## Pengguna dan akses staf · 28 Desember 2026
+
+Commit `d434dc8`. Daftar staf memakai pencarian dalam DataTables. Tambah dan edit lewat halaman tersendiri. Hak akses dipisah menurut peran dan bisa dicari tanpa menghapus pilihan izin yang sudah dicentang.
+
+- PASS — `node scripts/qa-users.cjs` pada Chrome dan SQLite disposable. 32 render di 320, 390, 834, dan 1440 px dalam dua tema. Tambah pengguna, validasi, edit peran dan status, pencarian izin, serta pembatasan aksi dan URL langsung untuk manajer lulus. Screenshot mobile dan desktop diperiksa.
+- PASS — `node scripts/qa-cms-tables.cjs` di 24 route dan 28 tabel, PHPUnit 131 tes dan 1.145 assertion pada SQLite in-memory, build, Pint, dan `git diff --check`.
+- NOT RUN — Safari dan HP fisik.
+
+## Checkout POS bertahap · 28 Desember 2026
+
+Commit `892cbe4` dan `a7b9c57`. Kasir memilih metode pembayaran dan melengkapi pelanggan, lalu menentukan jenis pesanan. Pada utang, pemilihan pelanggan yang punya akses kredit wajib di langkah metode bayar. Pesanan diantar menunggu alamat dan ongkir. Nominal langsung fokus di konfirmasi, dan struk dibuka di tab baru setelah simpan. Jika popup ditolak, tautan struk tersedia di POS. Dialog anak memakai Escape bawaan browser agar menutup satu tingkat dan kembali ke kontrol pembuka.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` | PASS di Chrome dengan SQLite disposable. Cek pilihan radio dan keyboard pada dua tema, pencarian nama/nomor dengan pemisah, utang dan diskon, nominal kurang dan kembalian, ongkir gagal dan retry, struk tunai/utang/pengiriman, modal pelanggan, dan penutupan dialog pada desktop dan layout HP. |
+| `node scripts/qa-barcode.cjs` | PASS. Antrean scan, stok, kegagalan submit dan retry dengan ID permintaan yang sama, popup diblokir, preview tab baru tanpa cetak otomatis, dan PDF 58/80 mm lulus. |
+| Review tampilan di Chrome | PASS setelah memperbaiki label langkah yang terlalu rapat pada 320 px. Regresi memeriksa lebar label dan screenshot diperiksa ulang. Dialog pembayaran juga diperiksa pada 390 dan 1440 px. |
+| `php vendor/bin/phpunit --no-progress`, Pint, Vite build, sintaks JavaScript, dan `git diff --check` | PASS. 131 tes dan 1.145 assertion SQLite in-memory. Aset JS/CSS hasil build mengembalikan HTTP 200 di port development 8080. |
+| Safari, keyboard virtual HP, scanner dan printer fisik | NOT RUN. |

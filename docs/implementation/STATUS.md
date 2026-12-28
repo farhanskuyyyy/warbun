@@ -23,12 +23,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 ## Resume record
 
-- Branch / HEAD saat agent mulai: `feat/warbun-final-ui`, dibuat dari `7338c34`.
-- Last completed task: posisi pencarian DataTables, commit `2af05f3`, dan dialog pembayaran POS, commit `84e6d3f`.
-- Current task: DONE untuk pencarian kanan atas serta fokus awal nominal dan opsi transaksi di pembayaran POS.
-- Working tree changes milik pengguna: inspect; saat handoff ada `.DS_Store` modified, jangan ikut commit.
-- Commands/tests actually run: 131 tes/1.139 assertion SQLite in-memory, build, Pint, `qa-records.cjs`, `qa-final-revamp.cjs`, dan `qa-barcode.cjs` lulus.
-- Next safe action: tinjau keyboard virtual HP dan printer fisik pada pembayaran POS di lingkungan development.
+- Branch awal `main` pada `c37757a`.
+- Pekerjaan terakhir mencakup kotak metode bayar POS (`2389079`), pengelolaan staf dan peran (`d434dc8`), serta checkout POS bertahap (`892cbe4`, `a7b9c57`).
+- Perubahan pengguna pada `.DS_Store` berada di luar commit.
+- Pemeriksaan mencakup 131 tes dan 1.145 assertion SQLite in-memory, Vite build, Pint, serta `qa-final-revamp.cjs`, `qa-barcode.cjs`, dan `qa-users.cjs` dengan database disposable.
+- Review berikutnya dapat dilakukan pada `/pos` dan `/users` di server development 8080. Safari, keyboard virtual HP, dan printer fisik belum diperiksa.
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -50,6 +49,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Handoff berikutnya
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
+
+### 28 Desember 2026 · Checkout POS bertahap dan pengelolaan staf
+
+POS membuka Metode pembayaran → Pelanggan → Jenis pesanan → Konfirmasi. Utang memerlukan pelanggan yang memenuhi syarat di langkah pertama. Pilihan pelanggan dapat dicari dengan nama atau nomor HP. Pengiriman dapat dilanjutkan setelah alamat dan ongkir tersedia. Struk membuka tab baru dan POS kembali ke keranjang kosong setelah simpan berhasil. Perubahan ada di Blade POS, `pos.js`, `app.js`, CSS, terjemahan, serta tes Chrome. Menu Pengguna memakai DataTables, form staf tersendiri dan editor izin peran di Blade, controller pengguna/peran, route web, dan tes. [Hasil QA checkout POS](../../QA_REPORT.md#checkout-pos-bertahap--28-desember-2026), [hasil QA staf](../../QA_REPORT.md#pengguna-dan-akses-staf--28-desember-2026).
 
 ### 28 Desember 2026 · Posisi pencarian dan dialog pembayaran POS
 
