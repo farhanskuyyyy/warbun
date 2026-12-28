@@ -774,6 +774,7 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         await page.locator('#discount').fill('500');
         await page.locator('#posDiscountOptions summary').click();
         assert(await page.locator('#pos-checkout-dialog').evaluate(dialog => dialog.scrollWidth === dialog.clientWidth));
+        assert(await page.locator('.pos-checkout-steps li').evaluateAll(steps => steps.every(step => step.scrollWidth <= step.clientWidth)));
         await page.screenshot({ path: path.join(output, 'pos-payment-credit-mobile.png') });
         await nextPaymentStep.click();
         assert.match(await page.locator('#posCustomerSelection').innerText(), /Demo Bu Sari/);
