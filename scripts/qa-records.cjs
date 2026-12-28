@@ -110,6 +110,72 @@ async function login(page, email) {
         await page.goto('/customers/1');
         assert.equal(await page.locator('h1').innerText(), 'QA existing customer');
 
+        await page.goto('/customers/create');
+        const customerName = 'QA Credit Customer';
+        const customerEmail = 'credit-review@example.com';
+        const creditToggle = edit.locator('input[type=checkbox][name=can_use_debt]');
+        assert(await creditToggle.isDisabled());
+        await edit.locator('[name=name]').fill(customerName);
+        await edit.locator('[name=email]').fill(customerEmail);
+        await edit.locator('[name=phone]').fill('082001234567');
+        await edit.locator('button[type=submit]').click();
+        await page.waitForURL('**/customers');
+        await tableSearch.fill(customerName);
+        const creditCustomer = page.locator('.record-table tbody tr').filter({ hasText: customerName });
+        await creditCustomer.locator('.crud-action-edit').click();
+        const creditEditURL = page.url();
+        assert(await creditToggle.isDisabled());
+        assert(await edit.locator('[name=password]').isHidden());
+        const createAccount = edit.locator('[name=create_account]');
+        await createAccount.press('Space');
+        assert(await createAccount.isChecked());
+        assert(await creditToggle.isEnabled());
+        assert(await edit.locator('#customer-credit-rule').isHidden());
+        await creditToggle.check();
+        await edit.locator('[name=credit_limit]').fill('50000');
+        const formArea = edit.locator('#customer-account-fields');
+        for (const theme of ['light', 'dark']) {
+            await page.evaluate(theme => localStorage.setItem('warbun_theme', theme), theme);
+            await page.locator('html').evaluate((html, theme) => { html.dataset.theme = theme; }, theme);
+            for (const width of [320, 390, 834, 1440]) {
+                await page.setViewportSize({ width, height: 900 });
+                assert(await formArea.isVisible());
+                assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+                if ([390, 1440].includes(width)) {
+                    await page.evaluate(() => new Promise(resolve => {
+                        window.scrollTo(0, 0);
+                        requestAnimationFrame(() => requestAnimationFrame(resolve));
+                    }));
+                    await page.screenshot({ path: path.join(output, `customer-credit-${theme}-${width}.png`), fullPage: true });
+                }
+            }
+        }
+        await page.setViewportSize({ width: 390, height: 900 });
+        await formArea.locator('[name=password]').fill('qa-customer-password');
+        await formArea.locator('[name=password_confirmation]').fill('another-password');
+        await edit.locator('button[type=submit]').click();
+        await page.locator('#customer-password-error').waitFor();
+        assert(await createAccount.isChecked());
+        assert(await creditToggle.isChecked());
+        assert.equal(await formArea.locator('[name=password]').inputValue(), '');
+        assert.equal(await edit.locator('[name=credit_limit]').inputValue(), '50000');
+        await formArea.locator('[name=password]').fill('qa-customer-password');
+        await formArea.locator('[name=password_confirmation]').fill('qa-customer-password');
+        await edit.locator('button[type=submit]').click();
+        await page.waitForURL('**/customers');
+        await page.goto(creditEditURL);
+        assert.equal(await edit.locator('.record-account dd').innerText(), customerEmail);
+        assert.equal(await createAccount.count(), 0);
+        assert(await creditToggle.isChecked());
+
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto('/pos');
+        const customers = await page.locator('#pos-config').evaluate(element => JSON.parse(element.textContent).customers);
+        const creditProfile = customers.find(customer => customer.name === customerName);
+        assert.equal(creditProfile.eligible, true);
+        assert.equal(Number(creditProfile.available), 50000);
+        await page.setViewportSize({ width: 390, height: 900 });
+
         await page.goto('/debt/dashboard');
         assert(await page.locator('.debt-balances').isVisible());
         await tableSearch.fill('Sari');
@@ -158,7 +224,7 @@ async function login(page, email) {
         assert(await cashier.locator('[data-open-named-modal=debt-payment]').isVisible());
 
         assert.deepEqual(errors, []);
-        console.log(`PASS: ${routes.length * 6} renders, master create/edit/search, customer update, overdue filtering, payment retry and cashier permissions.`);
+        console.log(`PASS: ${routes.length * 6} record renders, master create/edit/search, customer login and POS credit eligibility, overdue filtering, payment retry and cashier permissions.`);
     } finally {
         await browser.close();
     }

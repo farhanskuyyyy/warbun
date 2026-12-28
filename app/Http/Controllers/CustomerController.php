@@ -8,7 +8,9 @@ use App\Models\DebtAccount;
 use App\Models\User;
 use App\Services\AddressBookService;
 use App\Support\CmsTable;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
 class CustomerController extends Controller
@@ -69,7 +71,7 @@ class CustomerController extends Controller
         $validated['debt_status'] = $request->boolean('can_use_debt') ? 'eligible' : 'restricted';
 
         if ($request->boolean('can_use_debt') && empty($validated['user_id'])) {
-            throw ValidationException::withMessages(['user_id' => __('Registered eligible customer required.')]);
+            throw ValidationException::withMessages(['user_id' => __('Choose a registered account before enabling credit.')]);
         }
         $customer = \DB::transaction(function () use ($validated, $request) {
             if (! empty($validated['user_id'])) {
@@ -113,18 +115,28 @@ class CustomerController extends Controller
 
     public function update(Request $request, Customer $customer)
     {
+        $createAccount = $request->boolean('create_account');
+        abort_if($createAccount && ! $request->user()->can('customers.create'), 403);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'phone' => 'nullable|string|max:20|unique:customers,phone,'.$customer->id,
-            'email' => 'nullable|email|max:255|unique:customers,email,'.$customer->id,
+            'email' => [
+                'nullable', 'email', 'max:255', 'unique:customers,email,'.$customer->id,
+                ...($createAccount ? ['required', 'unique:users,email'] : []),
+            ],
             'address' => 'nullable|string',
             'is_active' => 'boolean',
             'can_use_debt' => 'boolean',
             'credit_limit' => 'nullable|numeric|min:0',
             'debt_status' => 'in:eligible,restricted,suspended,blocked',
-        ]);
+            'create_account' => 'sometimes|boolean',
+            ...($createAccount ? ['password' => ['required', 'string', 'max:255', 'confirmed', Password::defaults()]] : []),
+        ], ['email.unique' => __('This email is already in use.')]);
+        $password = $validated['password'] ?? null;
+        unset($validated['password'], $validated['create_account']);
 
-        \DB::transaction(function () use ($validated, $customer, $request) {
+        \DB::transaction(function () use ($validated, $customer, $request, $createAccount, $password) {
             $customer = Customer::lockForUpdate()->findOrFail($customer->id);
             $validated['is_active'] = $request->boolean('is_active');
             $validated['can_use_debt'] = $request->boolean('can_use_debt');
@@ -133,10 +145,27 @@ class CustomerController extends Controller
                 $validated['latitude'] = null;
                 $validated['longitude'] = null;
             }
-            $validated['debt_status'] = $request->debt_status ?? $customer->debt_status;
+            $validated['debt_status'] ??= $customer->debt_status;
+            if ($validated['can_use_debt'] && $validated['debt_status'] === 'restricted' && ! $request->has('debt_status')) {
+                $validated['debt_status'] = 'eligible';
+            }
 
-            if ($request->boolean('can_use_debt') && ! $customer->user_id) {
-                throw ValidationException::withMessages(['user_id' => __('Registered eligible customer required.')]);
+            if ($createAccount) {
+                if ($customer->user_id) {
+                    throw ValidationException::withMessages(['create_account' => __('This customer already has a linked account.')]);
+                }
+
+                try {
+                    $user = User::create(['name' => $validated['name'], 'email' => $validated['email'], 'password' => $password]);
+                } catch (UniqueConstraintViolationException) {
+                    throw ValidationException::withMessages(['email' => __('This email is already in use.')]);
+                }
+
+                $user->assignRole('customer');
+                $validated['user_id'] = $user->id;
+            }
+            if ($validated['can_use_debt'] && ! ($validated['user_id'] ?? $customer->user_id)) {
+                throw ValidationException::withMessages(['user_id' => __('Create a customer login account before enabling credit.')]);
             }
             $customer->update($validated);
             if (array_key_exists('address', $validated) && $validated['address'] !== ($oldValues['address'] ?? null)) {

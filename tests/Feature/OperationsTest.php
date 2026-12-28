@@ -27,6 +27,7 @@ use App\Support\Money;
 use Database\Seeders\DemoOperationsSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
@@ -154,6 +155,67 @@ class OperationsTest extends TestCase
         $this->invalid(fn () => $this->sale(['payment_method' => 'debt', 'paid_amount' => '0', 'customer_id' => $anon->id]));
         $this->assertEquals(20, $this->product->fresh()->current_stock);
         $this->assertEquals(0, Sale::count());
+    }
+
+    public function test_existing_customer_can_create_a_login_and_enable_credit_without_losing_history(): void
+    {
+        $customer = Customer::create([
+            'name' => 'Walk-in with history', 'email' => 'legacy@example.com', 'phone' => '081234560987',
+            'debt_status' => 'restricted',
+        ]);
+        $cashSale = $this->sale(['customer_id' => $customer->id]);
+        $update = ['name' => $customer->name, 'email' => $customer->email, 'is_active' => 1, 'can_use_debt' => 1, 'credit_limit' => '25000'];
+        $url = route('customers.update', $customer);
+
+        $this->put($url, $update)->assertSessionHasErrors('user_id');
+        $credentials = ['create_account' => 1, 'password' => 'qa-customer-password', 'password_confirmation' => 'different'];
+        $this->put($url, $update + $credentials)->assertSessionHasErrors('password')->assertSessionMissing('_old_input.password');
+        $this->assertDatabaseMissing('users', ['email' => $customer->email]);
+
+        $credentials['password_confirmation'] = $credentials['password'];
+        $this->put($url, $update + $credentials + ['role' => 'owner'])->assertRedirect(route('customers.index'));
+        $customer->refresh();
+        $this->assertSame('eligible', $customer->debt_status);
+        $this->assertSame(['customer'], $customer->user->getRoleNames()->all());
+        $this->assertTrue(Hash::check($credentials['password'], $customer->user->password));
+        $this->assertSame('25000.00', $customer->debtAccount->credit_limit);
+        $this->assertTrue($customer->sales()->whereKey($cashSale->id)->exists());
+
+        $this->put($url, $update + $credentials)->assertSessionHasErrors('email');
+        $this->put($url, array_replace($update, ['email' => 'second@example.com']) + $credentials)->assertSessionHasErrors('create_account');
+        $this->assertDatabaseMissing('users', ['email' => 'second@example.com']);
+        $creditSale = $this->sale(['customer_id' => $customer->id, 'payment_method' => 'debt', 'paid_amount' => '0']);
+        $this->assertSame('7000.50', $creditSale->debt_amount);
+        $this->assertSame($customer->id, $creditSale->customer_id);
+    }
+
+    public function test_customer_account_creation_rejects_a_taken_email_and_requires_customer_create_permission(): void
+    {
+        $customer = Customer::create(['name' => 'Existing customer']);
+        $url = route('customers.update', $customer);
+        $update = [
+            'name' => $customer->name, 'email' => $this->owner->email, 'is_active' => 1,
+            'create_account' => 1, 'password' => 'qa-customer-password', 'password_confirmation' => 'qa-customer-password',
+        ];
+        $this->put($url, $update)->assertSessionHasErrors('email');
+        $this->assertNull($customer->fresh()->user_id);
+
+        $editor = User::factory()->create();
+        $editor->givePermissionTo('customers.update');
+        $this->actingAs($editor)->put($url, array_replace($update, ['email' => 'unclaimed@example.com']))->assertForbidden();
+        $this->assertDatabaseMissing('users', ['email' => 'unclaimed@example.com']);
+    }
+
+    public function test_customer_credit_checkbox_approves_restricted_credit_and_preserves_holds(): void
+    {
+        $customer = $this->customer();
+        $update = ['name' => $customer->name, 'is_active' => 1, 'can_use_debt' => 1, 'credit_limit' => '50000'];
+        $url = route('customers.update', $customer);
+        foreach (['restricted' => 'eligible', 'suspended' => 'suspended', 'blocked' => 'blocked'] as $before => $after) {
+            $customer->update(['can_use_debt' => false, 'debt_status' => $before]);
+            $this->put($url, $update)->assertRedirect(route('customers.index'));
+            $this->assertSame($after, $customer->fresh()->debt_status);
+        }
     }
 
     public function test_credit_limit_is_enforced_inside_sale_transaction(): void
