@@ -507,3 +507,12 @@ Commit `56e8c68`. Akun pelanggan dapat dibuat dan ditautkan saat menyimpan form 
 - PASS — `node scripts/qa-records.cjs` di Chrome dan SQLite disposable. 132 render regresi, ditambah form akun dan kredit pada 320, 390, 834, serta 1440 px dalam dua tema. Klik dan keyboard, kredit yang terkunci sebelum memilih buat akun, validasi konfirmasi kata sandi, tautan akun setelah simpan, limit dan status layak di POS, serta pemeriksaan visual desktop dan mobile lulus.
 - PASS — PHPUnit 134 tes dan 1.179 assertion pada SQLite in-memory. Tes mencakup izin, email sudah dipakai, kata sandi tidak dikirim balik saat validasi gagal, larangan mengganti akun yang sudah tertaut, riwayat tetap pada profil yang sama, dan transaksi utang aktual setelah aktivasi. Vite build, Pint, sintaks JavaScript, dan `git diff --check` lulus.
 - NOT RUN — Safari dan HP fisik. Pengujian mutasi memakai database disposable dan in-memory.
+
+## Telegram untuk pesanan online · 30 Desember 2026
+
+Commit `f1dccdd`. Ringkasan dikirim setelah checkout tersimpan. Bot bisa menerima tombol melalui polling tanpa URL publik atau lewat webhook HTTPS dengan secret. Konfirmasi, Mulai siapkan, dan Tandai siap mengikuti izin staf dan transisi Warbun. Nama, alamat, dan telepon pelanggan hanya tersedia di Warbun. [Telegram Bot API](https://core.telegram.org/bots/api#sendmessage).
+
+- PASS — `php vendor/bin/phpunit --no-progress --filter TelegramOrderAlertsTest`. Delapan tes dan 70 assertion memakai HTTP palsu. Cakupan mencakup rollback dan checkout ulang, bot mati dan kegagalan Telegram, chat/topik, tombol bertahap, akses staf dan audit, status pembayaran, polling dengan offset, dan registrasi webhook.
+- PASS — `php vendor/bin/phpunit --no-progress` pada PHP 8.3 dan SQLite in-memory, 142 tes dan 1.249 assertion. `npm run build`, Pint, dan `git diff --check` lulus.
+- PASS — `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` di Chrome dengan database disposable dan Telegram dinonaktifkan. Checkout storefront, transaksi POS, dan monitor lulus.
+- NOT RUN — pengiriman dan klik nyata di Telegram. Token, tujuan, dan akun staf belum dikonfigurasi. [Panduan aktivasi](README.md#notifikasi-pesanan-telegram).

@@ -23,11 +23,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 ## Resume record
 
-- Branch awal `main` pada `6ccc10c`.
-- Pekerjaan terakhir adalah aktivasi utang dari form edit pelanggan existing (`56e8c68`).
+- Branch awal `main` pada `5e4fc47`.
+- Pekerjaan terakhir adalah notifikasi dan aksi pesanan online via Telegram (`f1dccdd`).
 - Perubahan pengguna pada `.DS_Store` berada di luar commit.
-- Pemeriksaan mencakup 134 tes dan 1.179 assertion SQLite in-memory, Vite build, Pint, serta `qa-records.cjs` dengan database disposable.
-- Review berikutnya dapat dilakukan lewat `/customers` dan `/pos` di server development 8080. Safari dan HP fisik belum diperiksa.
+- Pemeriksaan mencakup 142 tes dan 1.249 assertion SQLite in-memory, simulasi Bot API, Vite build, Pint, serta `qa-final-revamp.cjs` dengan database disposable.
+- Aktivasi berikutnya memerlukan bot, chat dan bila ada topik, serta pemetaan pengguna Telegram ke akun staf Warbun. Uji Telegram live menunggu konfigurasi itu. [Panduan aktivasi](../../README.md#notifikasi-pesanan-telegram).
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -49,6 +49,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Handoff berikutnya
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
+
+### 30 Desember 2026 · Telegram untuk pesanan online
+
+Commit teruji `f1dccdd`. Checkout menjadwalkan ringkasan ke chat/topik setelah commit. Poller localhost dan webhook HTTPS memakai aksi pesanan yang sama, dengan pemetaan pengguna, izin staf, validasi urutan status, serta audit. Perubahan mencakup konfigurasi Telegram, job, service, endpoint webhook, perintah Artisan, README, dan tes fitur. [Hasil QA](../../QA_REPORT.md#telegram-untuk-pesanan-online--30-desember-2026).
 
 ### 29 Desember 2026 · Aktifkan utang pelanggan existing
 
