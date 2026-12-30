@@ -56,7 +56,7 @@ drawer?.addEventListener('click', event => {
 desktopWorkspace.addEventListener('change', event => {
     if (event.matches && drawer?.open) drawer.close();
 });
-const openHeaderMenus = '.account-menu[open], .locale-switcher[open]';
+const openHeaderMenus = '.account-menu[open], .locale-switcher[open], .workspace-mode-switch[open]';
 document.addEventListener('click', event => {
     document.querySelectorAll(openHeaderMenus).forEach(menu => {
         if (!menu.contains(event.target)) menu.open = false;

@@ -18,6 +18,9 @@
         @if($storefront ?? false)
             <a class="account-shop-link" href="{{ route('customer.shop') }}"><x-icon name="store" />{{ __('Shop') }}</a>
         @endif
+        @if($workspaceShopLink ?? false)
+            <a class="account-workspace-shop" href="{{ route('customer.shop') }}"><x-icon name="store" />{{ __('View shop') }}</a>
+        @endif
         <div class="account-settings">
             @if($storefront ?? false)
                 @include('components.theme-toggle', ['inMenu' => true])

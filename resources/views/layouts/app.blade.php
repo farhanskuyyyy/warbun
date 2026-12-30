@@ -26,13 +26,13 @@
 <div class="workspace-body">
 <header class="workspace-header">
     <div class="workspace-context"><button class="mobile-menu-button" type="button" data-open-menu aria-controls="workspace-menu" aria-haspopup="dialog"><x-icon name="bars" /> <span>{{ __('Menu') }}</span></button><span class="context-label">{{ __('Workspace') }}</span><span class="context-divider">/</span><span>@yield('title', __('Dashboard'))</span></div>
-    <div class="header-tools"><a class="shop-shortcut" href="{{ route('customer.shop') }}"><x-icon name="store" /><span>{{ __('View shop') }}</span></a>@include('components.account-menu')</div>
-    @if($hasWorkspaceMode)
-        <div class="workspace-mode-switch" role="group" aria-label="{{ __('Workspace display') }}" data-workspace-mode-switch hidden>
-            <button type="button" data-workspace-mode-choice="simple" aria-pressed="false">{{ __('Easy mode') }}</button>
-            <button type="button" data-workspace-mode-choice="full" aria-pressed="false">{{ __('Full mode') }}</button>
-        </div>
-    @endif
+    <div class="header-tools">
+        <a class="shop-shortcut" href="{{ route('customer.shop') }}"><x-icon name="store" /><span>{{ __('View shop') }}</span></a>
+        @if($hasWorkspaceMode)
+            @include('components.workspace-mode-switch')
+        @endif
+        @include('components.account-menu', ['workspaceShopLink' => $hasWorkspaceMode])
+    </div>
 </header>
 <main id="main" class="cms-content" tabindex="-1">
     <div class="page-heading">
