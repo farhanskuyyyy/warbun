@@ -155,8 +155,9 @@ function enhance(table) {
         info: !editable,
         language: { ...labels, emptyTable: empty?.textContent.trim() || labels.emptyTable || 'No records' },
         layout: editable ? { topStart: null, topEnd: null, bottomStart: null, bottomEnd: null } : {
-            ...(compactLayout && { topStart: null, bottomStart: ['info', 'pageLength'] }),
+            topStart: null,
             topEnd: externalSearch ? null : 'search',
+            bottomStart: ['info', 'pageLength'],
             bottomEnd: { paging: { type: 'simple_numbers' } },
         },
         ...(paginated && {

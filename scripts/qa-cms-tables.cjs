@@ -28,6 +28,66 @@ const routes = {
         await page.locator('form[action$="/login"] button[type=submit]').click();
         await page.waitForURL('**/dashboard');
 
+        const trend = page.locator('.dashboard-trend');
+        await trend.waitFor();
+        assert.equal(await trend.locator('li').count(), 7);
+        assert.equal(await page.locator('.dashboard-today-sales dd').innerText(), await trend.locator('li').last().locator('strong').innerText());
+        assert.match(await page.locator('.dashboard-attention a[href*="status=pending"]').getAttribute('href'), /orders\?status=pending/);
+        await page.screenshot({ path: path.join(output, 'dashboard-overview-1440-light.png'), fullPage: true });
+
+        await page.goto('/orders');
+        await page.locator('.dt-container').waitFor();
+        const orderRows = page.locator('.cms-data-table tbody tr');
+        const orderRow = orderRows.first();
+        const orderCell = orderRow.locator('td').first();
+        const tableFooter = page.locator('.dt-layout-row').filter({ has: page.locator('.dt-info') });
+        assert(await tableFooter.locator('.dt-length').isVisible());
+        await page.screenshot({ path: path.join(output, 'cms-orders-1440-light.png') });
+        await page.locator('.dt-search input').fill('rani');
+        await page.waitForURL(url => url.searchParams.get('table_search') === 'rani');
+        await page.locator('select[name="status"]').selectOption('ready');
+        await page.locator('form.record-filters button[type=submit]').click();
+        await page.waitForURL(url => url.searchParams.get('status') === 'ready' && url.searchParams.get('table_search') === 'rani');
+        assert.match(await orderRow.innerText(), /Demo Mbak Rani/);
+        await page.evaluate(() => localStorage.setItem('warbun_theme', 'dark'));
+        await page.goto('/orders');
+        await page.locator('.dt-container').waitFor();
+        const normalColor = await orderCell.evaluate(cell => getComputedStyle(cell).backgroundColor);
+        await orderRow.hover();
+        const hovered = await orderCell.evaluate(cell => {
+            const { backgroundColor, color } = getComputedStyle(cell);
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            const luminance = color => {
+                ctx.clearRect(0, 0, 1, 1);
+                ctx.fillStyle = color;
+                ctx.fillRect(0, 0, 1, 1);
+                const rgb = Array.from(ctx.getImageData(0, 0, 1, 1).data).slice(0, 3).map(channel => {
+                    const value = channel / 255;
+                    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+                });
+                return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+            };
+            const background = luminance(backgroundColor);
+            const foreground = luminance(color);
+            return { backgroundColor, contrast: (foreground + 0.05) / (background + 0.05) };
+        });
+        assert.notEqual(normalColor, hovered.backgroundColor);
+        assert(hovered.contrast >= 4.5, 'Dark-mode table hover must keep text legible');
+        await page.screenshot({ path: path.join(output, 'cms-orders-hover-1440-dark.png') });
+
+        await page.setViewportSize({ width: 320, height: 844 });
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+        const menu = await page.locator('.mobile-menu-button').boundingBox();
+        const mode = await page.locator('.workspace-mode-switch > summary').boundingBox();
+        assert(menu.x + menu.width + 4 <= mode.x, 'Menu and display mode must have separate tap targets at 320px');
+        assert.equal(await orderRow.evaluate(row => getComputedStyle(row).display), 'grid');
+        await page.screenshot({ path: path.join(output, 'cms-orders-320-dark.png') });
+        await page.goto('/dashboard');
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+        await page.screenshot({ path: path.join(output, 'dashboard-overview-320-dark.png'), fullPage: true });
+        await page.evaluate(() => localStorage.setItem('warbun_theme', 'light'));
+
         for (const [url, count] of Object.entries(routes)) {
             assert.equal((await page.goto(url)).status(), 200, url);
             await page.locator('.dt-container').nth(count - 1).waitFor();
@@ -276,7 +336,7 @@ const routes = {
         assert.equal(await fallback.locator('.pos-shift-receipt strong').innerText(), 'Rp 0');
         assert.deepEqual(errors, []);
         const tableCount = Object.values(routes).reduce((total, count) => total + count, 0);
-        console.log(`PASS: ${Object.keys(routes).length} CMS routes, ${tableCount} DataTables, restock, partial stock count, and shift closure review with stale totals, notes, and keyboard recovery.`);
+        console.log(`PASS: dashboard overview, ${Object.keys(routes).length} CMS routes, ${tableCount} DataTables, dark hover, restock, partial stock count, and shift closure review.`);
     } finally {
         await browser.close();
     }

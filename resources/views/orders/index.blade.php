@@ -1,64 +1,68 @@
 @extends('layouts.app')
 @section('title', __('Online Orders'))
 @section('header', __('Online Orders'))
+@section('heading-actions')
+    <a class="button-primary record-heading-action" href="{{ route('orders.monitor') }}">{{ __('Order monitoring') }}</a>
+@endsection
 
 @section('content')
-<div class="space-y-4">
-    <a class="button-primary" href="{{ route('orders.monitor') }}">{{ __('Order monitoring') }}</a>
-    <!-- Filters -->
-    <div class="bg-white rounded-xl p-4 border border-gray-100">
-        <form method="GET" class="flex gap-2 flex-wrap">
-            <select name="status" class="px-4 py-2 border border-gray-300 rounded-lg text-sm">
-                <option value="">{{ __('All Status') }}</option>
-                <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>{{ __('Pending') }}</option>
-                <option value="confirmed" {{ request('status') == 'confirmed' ? 'selected' : '' }}>{{ __('Confirmed') }}</option>
-                <option value="preparing" {{ request('status') == 'preparing' ? 'selected' : '' }}>{{ __('Preparing') }}</option>
-                <option value="ready" {{ request('status') == 'ready' ? 'selected' : '' }}>{{ __('Ready') }}</option>
-                <option value="completed" {{ request('status') == 'completed' ? 'selected' : '' }}>{{ __('Completed') }}</option>
-                <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>{{ __('Cancelled') }}</option>
+<div class="record-register">
+    <form method="GET" class="record-filters">
+        @php($tableSearch = request('table_search', ''))
+        <input type="hidden" name="table_search" value="{{ $tableSearch }}" data-preserve-table-search @disabled($tableSearch === '')>
+        <label class="field">
+            {{ __('Status') }}
+            <select name="status">
+                <option value="">{{ __('All') }}</option>
+                @foreach(['pending', 'confirmed', 'preparing', 'ready', 'completed', 'cancelled'] as $status)
+                    <option value="{{ $status }}" @selected(request('status') === $status)>{{ __('status.'.$status) }}</option>
+                @endforeach
             </select>
-            <select name="payment_status" class="px-4 py-2 border border-gray-300 rounded-lg text-sm">
-                <option value="">{{ __('All Payment') }}</option>
-                <option value="pending" {{ request('payment_status') == 'pending' ? 'selected' : '' }}>{{ __('Pending') }}</option>
-                <option value="paid" {{ request('payment_status') == 'paid' ? 'selected' : '' }}>{{ __('Paid') }}</option>
+        </label>
+        <label class="field">
+            {{ __('Payment') }}
+            <select name="payment_status">
+                <option value="">{{ __('All') }}</option>
+                @foreach(['pending', 'paid'] as $status)
+                    <option value="{{ $status }}" @selected(request('payment_status') === $status)>{{ __('status.'.$status) }}</option>
+                @endforeach
             </select>
-            <button type="submit" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200">{{ __('Filter') }}</button>
-        </form>
-    </div>
+        </label>
+        <button type="submit" class="button-secondary">{{ __('Filter') }}</button>
+    </form>
 
-    <!-- Orders Table -->
-    <div class="bg-white rounded-xl border border-gray-100 overflow-x-auto">
-        <x-cms-table :records="$orders" class="w-full text-sm">
-            <thead class="bg-gray-50">
+    <div class="record-table-frame">
+        <x-cms-table :records="$orders" aria-label="{{ __('Online Orders') }}" class="record-table orders-table">
+            <thead>
                 <tr>
-                    <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Order #') }}</th>
-                    <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Customer') }}</th>
-                    <th class="text-right px-4 py-3 font-medium text-gray-600">{{ __('Total') }}</th>
-                    <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Status') }}</th>
-                    <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Payment') }}</th>
-                    <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Date') }}</th>
-                    <th data-dt-order="disable" class="text-right px-4 py-3 font-medium text-gray-600">{{ __('Actions') }}</th>
+                    <th scope="col">{{ __('Order #') }}</th>
+                    <th scope="col">{{ __('Customer') }}</th>
+                    <th scope="col" class="record-number">{{ __('Total') }}</th>
+                    <th scope="col">{{ __('Status') }}</th>
+                    <th scope="col">{{ __('Payment') }}</th>
+                    <th scope="col">{{ __('Date') }}</th>
+                    <th scope="col" class="record-action-cell" data-dt-order="disable">{{ __('Actions') }}</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($orders as $order)
-                <tr class="border-t border-gray-100">
-                    <td class="px-4 py-3 font-medium">{{ $order->order_number }}</td>
-                    <td class="px-4 py-3">{{ $order->customer->name }}</td>
-                    <td class="px-4 py-3 text-right font-medium">{{ \App\Support\Money::format($order->total) }}</td>
-                    <td class="px-4 py-3">
+                <tr>
+                    <td class="record-reference">{{ $order->order_number }}</td>
+                    <td>{{ $order->customer->name }}</td>
+                    <td class="record-number record-emphasis">{{ \App\Support\Money::format($order->total) }}</td>
+                    <td>
                         <x-transaction-status :status="$order->status" />
                     </td>
-                    <td class="px-4 py-3">
+                    <td>
                         <x-transaction-status :status="$order->payment_status" />
                     </td>
-                    <td class="px-4 py-3 text-gray-500">{{ $order->created_at->translatedFormat('d M Y H:i') }}</td>
-                    <td class="px-4 py-3 text-right">
+                    <td><time datetime="{{ $order->created_at->toAtomString() }}">{{ $order->created_at->translatedFormat('d M Y H:i') }}</time></td>
+                    <td class="record-action-cell">
                         <x-crud-action action="view" :href="route('orders.show', $order)" />
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="7" class="px-4 py-8 text-center text-gray-500">{{ __('No orders found') }}</td></tr>
+                <tr><td colspan="7" class="record-empty">{{ __('No orders found') }}</td></tr>
                 @endforelse
             </tbody>
         </x-cms-table>

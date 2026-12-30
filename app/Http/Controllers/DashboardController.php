@@ -10,6 +10,7 @@ use App\Models\Payment;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Services\ReportingService;
+use App\Support\Money;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -18,9 +19,22 @@ class DashboardController extends Controller
     public function index()
     {
         $today = Carbon::today();
+        $weekStart = $today->copy()->subDays(6);
+        $showTrend = auth()->user()->can('reports.sales');
+        $salesByDate = app(ReportingService::class)->sales($showTrend ? $weekStart : $today, $today->copy()->endOfDay())['dailySales']->keyBy('date');
+        $dailySales = collect($showTrend ? range(0, 6) : [])->map(function (int $offset) use ($weekStart, $salesByDate) {
+            $date = $weekStart->copy()->addDays($offset);
+            $total = $salesByDate->get($date->toDateString())->total ?? '0.00';
+            $negative = str_starts_with($total, '-');
+            $magnitude = Money::cents(ltrim($total, '-'));
+
+            return ['date' => $date, 'total' => $total, 'magnitude' => $magnitude, 'negative' => $negative];
+        });
+        $chartScale = max(1, $dailySales->max('magnitude'));
+        $chartHasNegativeDays = $dailySales->contains('negative', true);
 
         $stats = [
-            'sales_today' => app(ReportingService::class)->sales($today, $today->copy()->endOfDay())['totalSales'],
+            'sales_today' => $salesByDate->get($today->toDateString())->total ?? '0.00',
             'transactions_today' => Sale::whereDate('created_at', $today)->whereIn('status', ['completed', 'refunded'])->count(),
             'orders_today' => Order::whereDate('created_at', $today)->count(),
             'outstanding_debt' => Customer::sum('outstanding_balance'),
@@ -40,6 +54,6 @@ class DashboardController extends Controller
 
         $recent_sales = Sale::with('user')->latest()->take(5)->get();
 
-        return view('dashboard', compact('stats', 'inventory_alerts', 'recent_sales'));
+        return view('dashboard', compact('today', 'weekStart', 'dailySales', 'chartScale', 'chartHasNegativeDays', 'stats', 'inventory_alerts', 'recent_sales'));
     }
 }

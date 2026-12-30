@@ -77,6 +77,23 @@ class OperationsTest extends TestCase
             ->assertDontSee('data-inventory-stock-in', false);
     }
 
+    public function test_dashboard_sales_trend_uses_exact_daily_totals_and_respects_report_access(): void
+    {
+        $sale = $this->sale();
+        $sale->created_at = today()->subDay()->addHours(12);
+        $sale->save();
+        app(RefundService::class)->process($sale, [['product_id' => $this->product->id, 'quantity' => 1]], 'return', (string) Str::uuid());
+
+        $dashboard = $this->get(route('dashboard'))->assertOk()->assertViewHas('chartHasNegativeDays', true);
+        $this->assertSame('-3500.25', $dashboard->viewData('stats')['sales_today']);
+        $this->assertSame(['0.00', '0.00', '0.00', '0.00', '0.00', '7000.50', '-3500.25'], $dashboard->viewData('dailySales')->pluck('total')->all());
+        $this->assertSame(700050, $dashboard->viewData('chartScale'));
+
+        $cashier = User::where('email', 'kasir@warbun.local')->firstOrFail();
+        $this->actingAs($cashier)->get(route('dashboard'))->assertOk()
+            ->assertViewHas('dailySales', fn ($days) => $days->isEmpty())->assertDontSee('id="dashboard-sales-trend"', false);
+    }
+
     private function customer(): Customer
     {
         $user = User::factory()->create();
