@@ -587,3 +587,11 @@ Commit `dcc77c3` mengganti dua kontrol mode menjadi menu di header yang menampil
 - PASS — `php vendor/bin/phpunit --no-progress` pada PHP 8.3 dan SQLite in-memory, 158 tes dan 1.434 assertion. Regresi dasbor mencakup hari tanpa penjualan, penjualan desimal, hari bernilai negatif karena retur, dan larangan menampilkan grafik historis bagi akun tanpa izin laporan penjualan.
 - PASS — `npm run build`, `vendor/bin/pint --test`, sintaks JavaScript, dan `git diff --check`. Halaman login dan aset CSS dilayani server lokal port 8008.
 - NOT RUN — Safari dan perangkat fisik.
+
+## Dark mode Riwayat Penjualan · 31 Desember 2026
+
+Commit `ac8c009` mengganti pembungkus dan filter Riwayat Penjualan yang sebelumnya memakai warna border terang. Filter tanggal memakai toolbar DataTables yang sama dengan pencarian. Tabel CMS memakai pemisah horizontal, dan kartu di layar kecil dibedakan lewat warna permukaan. Pembungkus tabel lama mengikuti warna border tema.
+
+- PASS — `node scripts/qa-cms-tables.cjs` di Chrome dengan SQLite disposable. Cakupan baru memeriksa toolbar gabungan, bingkai dan sisi baris tanpa garis, pencarian yang bertahan saat memfilter tanggal, serta hasil pada tanggal yang dipilih. Dark mode Riwayat Penjualan ditinjau di 1440 dan 320 px. Cek responsif, hover, urut, pagination, dan regresi 24 halaman CMS dengan 28 DataTable lulus.
+- PASS — `php vendor/bin/phpunit --no-progress` pada PHP 8.3 dan SQLite in-memory, 158 tes dan 1.434 assertion. Vite build, Pint, validasi sintaks JavaScript, dan `git diff --check` lulus. Server port 8008 mengarahkan pengunjung tanpa sesi ke login dan melayani CSS terbaru dengan HTTP 200.
+- NOT RUN — Safari dan perangkat fisik.

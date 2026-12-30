@@ -23,10 +23,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 ## Resume record
 
-- Branch awal `main` pada `7c707f4`, empat commit di depan `origin/main` saat sesi dimulai.
-- Pemilih mode (`dcc77c3`) serta pembaruan dasbor dan tabel CMS (`39661b5`) tersedia di commit lokal bersama Mode Mudah, Catat cicilan, dan ringkasan Tutup Shift.
+- Branch awal `main` pada `ee772ba`, tujuh commit di depan `origin/main` saat sesi dimulai.
+- Penyempurnaan dark mode tabel CMS dan toolbar Riwayat Penjualan (`ac8c009`) melanjutkan pembaruan dasbor dan tabel (`39661b5`). Kedua perubahan tersedia di commit lokal.
 - Perubahan pengguna pada `.DS_Store` berada di luar commit.
-- PHPUnit lulus 158 tes dan 1.434 assertion. Chrome lulus untuk 24 halaman CMS, 28 DataTable, serta pemilih mode dan alur kasir. [Hasil QA](../../QA_REPORT.md#pemilih-mode-dasbor-dan-tabel-cms--30-desember-2026).
+- PHPUnit lulus 158 tes dan 1.434 assertion. Chrome lulus untuk 24 halaman CMS dan 28 DataTable, termasuk filter tanggal bersama pencarian di Riwayat Penjualan. [Hasil QA](../../QA_REPORT.md#dark-mode-riwayat-penjualan--31-desember-2026).
 - Server development `127.0.0.1:8008` memakai PHP 8.3 Homebrew. Halaman utama dan aset hasil build dapat dibuka untuk review. Jalur Telegram live sebelumnya sudah memproses antrean sampai nol, dengan klik tombol di grup masih menunggu verifikasi staf. [Panduan aktivasi Telegram](../../README.md#pencatatan-utang-dan-kasir-pos-di-telegram).
 
 
@@ -49,6 +49,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Handoff berikutnya
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
+
+### 31 Desember 2026 · Dark mode Riwayat Penjualan
+
+Commit `ac8c009` memperbarui Blade Riwayat Penjualan, toolbar DataTables, gaya tabel CMS bersama, dan regresi browser. Border terang lama diganti dengan pemisah mengikuti tema. Filter tanggal satu toolbar dengan pencarian dan keduanya dapat dipakai bersamaan. Tampilan gelap ditinjau pada desktop dan lebar 320 px. [Hasil QA](../../QA_REPORT.md#dark-mode-riwayat-penjualan--31-desember-2026).
 
 ### 30 Desember 2026 · Pemilih mode, dasbor, dan tabel CMS
 
