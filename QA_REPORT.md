@@ -567,3 +567,13 @@ Commit `a6d5d9c`. Kasir memasukkan tunai terhitung sebelum melihat ringkasan dan
 - PASS — MySQL 9.4 disposable. Konfirmasi menunggu transaksi penjualan tunai memegang lock dan menolak ringkasan lama setelah penjualan commit. Dua konfirmasi serentak atas ringkasan baru hanya mencatat satu penutupan dan satu audit. Database QA dibersihkan.
 - PASS — `npm run build`, `vendor/bin/pint --test`, `node --check` untuk JS dan skrip yang diubah, `git diff --check`, dan kedua route tutup shift terdaftar.
 - NOT RUN — Safari dan HP fisik. Transaksi pengujian dilakukan di database disposable dan in-memory.
+
+## Mode Mudah dan pencatatan cicilan · 30 Desember 2026
+
+Commit `70f48d2`. Mode Mudah memakai pekerjaan harian sesuai izin akun sebagai dasbor dan memperpendek navigasi. Mode Lengkap memakai dasbor dan menu operasional. Pilihan diterapkan tanpa reload dan disimpan per akun di browser. Kasir mulai di Mode Mudah. Product Design SOP dan Antislop UI dipakai dengan referensi shell CMS FigCraft node `20805`.
+
+- PASS — `node scripts/qa-easy-mode.cjs` di Chrome dan SQLite disposable. Penetapan awal berdasarkan peran, persistensi setelah reload, pergantian mode tanpa kehilangan keranjang POS, navigasi keyboard, pencarian nomor HP dengan spasi, pemilihan metode, cicilan, pelunasan, ringkasan tersimpan, dan batas izin lulus. Screenshot desktop 1440 px terang, alur pembayaran 320 px gelap, dan hasil 390 px terang diperiksa. Tidak ada error JavaScript.
+- PASS — `node scripts/qa-cms-tables.cjs` pada Chrome dan database disposable. 24 halaman, 28 DataTable, beserta regresi restok, opname, dan tutup shift lulus.
+- PASS — `php vendor/bin/phpunit --no-progress` di SQLite in-memory, 157 tes dan 1.426 assertion. Dua tes baru juga lulus dengan 31 assertion di MySQL 9.4 disposable. Cakupan mencakup urutan jatuh tempo, pencarian, izin, saldo yang sudah berubah, pembayaran tunai tanpa shift, dan idempotensi. Database MySQL QA dibersihkan.
+- PASS — `npm run build`, `vendor/bin/pint --test`, `node --check` untuk modul dan skrip baru, `git diff --check`, serta kedua route pencatatan cicilan terdaftar.
+- NOT RUN — Uji langsung dengan pengguna lanjut usia, Safari, perangkat fisik, dan pembayaran dengan data toko.

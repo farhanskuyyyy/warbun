@@ -23,11 +23,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 ## Resume record
 
-- Branch awal `main` pada `492ff1f`, tersinkron dengan `origin/main` saat sesi dimulai.
-- Ringkasan kas dan catatan Tutup Shift (`a6d5d9c`) selesai di commit lokal. Perlu Restok dan pemulihan poller Telegram sudah dipush sebelumnya.
+- Branch awal `main` pada `e504732`, dua commit di depan `origin/main` saat sesi dimulai.
+- Mode Mudah dan alur Catat cicilan (`70f48d2`) serta ringkasan Tutup Shift (`a6d5d9c`) tersedia di commit lokal. Perlu Restok dan pemulihan poller Telegram sudah dipush sebelumnya.
 - Perubahan pengguna pada `.DS_Store` berada di luar commit.
-- PHPUnit lulus 155 tes dan 1.395 assertion. Chrome lulus untuk alur tutup shift, CMS, dan barcode. MySQL disposable lulus untuk penjualan dan konfirmasi bersamaan. [Hasil QA](../../QA_REPORT.md#ringkasan-kas-saat-tutup-shift--30-desember-2026).
-- POS development di `127.0.0.1:8080` masih melayani login saat diperiksa. Perubahan bisa dicoba dari shift aktif. Jalur Telegram live sebelumnya sudah memproses antrean sampai nol, dengan klik tombol di grup masih menunggu verifikasi staf. [Panduan aktivasi Telegram](../../README.md#pencatatan-utang-dan-kasir-pos-di-telegram).
+- PHPUnit lulus 157 tes dan 1.426 assertion. Chrome lulus untuk mode ruang kerja, cicilan dan pelunasan, serta regresi tabel CMS. Dua tes cicilan juga lulus di MySQL disposable. [Hasil QA](../../QA_REPORT.md#mode-mudah-dan-pencatatan-cicilan--30-desember-2026).
+- Server development `127.0.0.1:8080` masih melayani login saat diperiksa. Pilih Mode Mudah di header dasbor untuk mencoba pekerjaan harian. Jalur Telegram live sebelumnya sudah memproses antrean sampai nol, dengan klik tombol di grup masih menunggu verifikasi staf. [Panduan aktivasi Telegram](../../README.md#pencatatan-utang-dan-kasir-pos-di-telegram).
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -49,6 +49,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Handoff berikutnya
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
+
+### 30 Desember 2026 · Mode Mudah dan pencatatan cicilan
+
+Commit `70f48d2` menambahkan pengubah tampilan, navigasi singkat dan pekerjaan harian di Blade/CSS/JS ruang kerja. `WorkspaceTasks` memilih tujuan berdasarkan izin. `DebtController` menambahkan pencarian nama/nomor HP, form bayar per pelanggan dan ringkasan dari ledger. `PaymentService` tetap memproses pembayaran, memeriksa saldo dan mencatat audit. Uji langsung dengan pengguna lanjut usia masih menunggu. [Hasil QA](../../QA_REPORT.md#mode-mudah-dan-pencatatan-cicilan--30-desember-2026).
 
 ### 30 Desember 2026 · Ringkasan kas saat tutup shift
 
