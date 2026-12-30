@@ -616,3 +616,10 @@ Commit `44baf06`. Product Design SOP dan Antislop UI dipakai untuk meninjau fram
 - PASS — `qa-status-colors.cjs`, `qa-cms-tables.cjs`, `qa-product-options.cjs`, `qa-records.cjs`, dan `qa-final-revamp.cjs` dalam mode interaksi. Palet status, responsivitas, restok, opname, shift, pembayaran, retur, akses keyboard, dan toast pada form CMS lulus. Screenshot desktop dan mobile ditinjau, termasuk perbaikan lebar pilihan status serta posisi tombol muat ulang.
 - PASS — Vite build, Pint, pemeriksaan sintaks JavaScript, dan `git diff --check`. Aset terbaru dilayani di port lokal 8008.
 - NOT RUN — Safari, perangkat fisik, dan pengujian langsung oleh staf.
+
+## Pilihan status Monitor Pesanan · 31 Desember 2026
+
+- PASS — `qa-workspace-navigation.cjs` dan `qa-status-colors.cjs` pada Chrome dan SQLite disposable. Delapan pilihan terlihat tanpa geser horizontal pada lebar 320, 390, 834, dan 1440 px di tema terang dan gelap. Pemilihan dengan klik dan tombol panah, pencarian gabungan, pengiriman filter tanpa reload, dan tombol Kembali lulus. Tampilan desktop dan mobile ditinjau.
+- PASS — PHPUnit `OrderMonitoringTest` dengan PHP 8.3 dan SQLite in-memory, 10 tes dan 112 assertion. Riwayat Selesai tersedia sebagai pilihan filter dan penyelesaian pesanan siap yang belum dibayar tetap ditolak.
+- PASS — Vite build, Pint, sintaks skrip JavaScript, dan `git diff --check`. CSS dilayani di port 8008.
+- NOT RUN — Safari dan HP fisik.

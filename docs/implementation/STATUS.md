@@ -50,6 +50,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 31 Desember 2026 · Pilihan status Monitor Pesanan
+
+Commit `515d4f0` menampilkan kedelapan filter status Monitor sebagai pilihan radio berlabel di `orders/monitor.blade.php` dengan susunan responsif di `app.css`. Pilihan dapat digabungkan dengan pencarian dan dikirim lewat tombol Terapkan tanpa reload. Pemeriksaan Chrome, backend, dan build lulus. Safari dan HP fisik masih menjadi tindak lanjut. [Hasil QA](../../QA_REPORT.md#pilihan-status-monitor-pesanan--31-desember-2026).
+
 ### 31 Desember 2026 · Antrean Monitor Pesanan dan toast CMS
 
 Commit `44baf06` mengganti panel detail Monitor dengan antrean dan aksi langsung per pesanan. Daftar barang, lokasi rak, catatan, alamat, peta, dan tautan pesanan atau struk tersedia lewat rincian yang dibuka dalam baris. Filter status memakai satu kontrol dengan hitungan antrean aktif. Form pembayaran dapat dibuka langsung dari pesanan siap yang menunggu pembayaran sesuai izin. Layout CMS menampilkan toast dari pesan sukses Laravel. Verifikasi PHP dan Chrome lulus. Uji pada Safari, HP fisik, dan sesi penggunaan langsung oleh staf tersedia sebagai tindak lanjut. [Hasil QA](../../QA_REPORT.md#antrean-monitor-pesanan-dan-toast-cms--31-desember-2026).
