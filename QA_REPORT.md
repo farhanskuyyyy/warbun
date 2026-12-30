@@ -623,3 +623,9 @@ Commit `44baf06`. Product Design SOP dan Antislop UI dipakai untuk meninjau fram
 - PASS — PHPUnit `OrderMonitoringTest` dengan PHP 8.3 dan SQLite in-memory, 10 tes dan 112 assertion. Riwayat Selesai tersedia sebagai pilihan filter dan penyelesaian pesanan siap yang belum dibayar tetap ditolak.
 - PASS — Vite build, Pint, sintaks skrip JavaScript, dan `git diff --check`. CSS dilayani di port 8008.
 - NOT RUN — Safari dan HP fisik.
+
+## Filter Monitor Pesanan langsung · 31 Desember 2026
+
+- PASS — `qa-workspace-navigation.cjs`, `qa-status-colors.cjs`, dan `qa-cms-tables.cjs` di Chrome dan SQLite disposable. Delapan label tampil bersamaan pada 320–1440 px. Filter langsung bekerja lewat klik dan papan ketik, border aktif mengikuti hasil, dan riwayat browser tetap berlaku. Pencarian otomatis, Enter, pemulihan fokus, serta ketikan saat respons sebelumnya tertunda lulus. Tema terang dan gelap ditinjau.
+- PASS — PHPUnit PHP 8.3 dan SQLite in-memory, 161 tes dan 1.462 assertion. Vite, Pint, sintaks JavaScript, dan `git diff --check` lulus. Port 8008 melayani CSS dan JavaScript terbaru.
+- NOT RUN — Safari dan HP fisik.
