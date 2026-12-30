@@ -23,11 +23,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 ## Resume record
 
-- Branch awal `main` pada `e504732`, dua commit di depan `origin/main` saat sesi dimulai.
-- Mode Mudah dan alur Catat cicilan (`70f48d2`) serta ringkasan Tutup Shift (`a6d5d9c`) tersedia di commit lokal. Perlu Restok dan pemulihan poller Telegram sudah dipush sebelumnya.
+- Branch awal `main` pada `7c707f4`, empat commit di depan `origin/main` saat sesi dimulai.
+- Pemilih mode (`dcc77c3`) serta pembaruan dasbor dan tabel CMS (`39661b5`) tersedia di commit lokal bersama Mode Mudah, Catat cicilan, dan ringkasan Tutup Shift.
 - Perubahan pengguna pada `.DS_Store` berada di luar commit.
-- PHPUnit lulus 157 tes dan 1.426 assertion. Chrome lulus untuk mode ruang kerja, cicilan dan pelunasan, serta regresi tabel CMS. Dua tes cicilan juga lulus di MySQL disposable. [Hasil QA](../../QA_REPORT.md#mode-mudah-dan-pencatatan-cicilan--30-desember-2026).
-- Server development `127.0.0.1:8080` masih melayani login saat diperiksa. Pilih Mode Mudah di header dasbor untuk mencoba pekerjaan harian. Jalur Telegram live sebelumnya sudah memproses antrean sampai nol, dengan klik tombol di grup masih menunggu verifikasi staf. [Panduan aktivasi Telegram](../../README.md#pencatatan-utang-dan-kasir-pos-di-telegram).
+- PHPUnit lulus 158 tes dan 1.434 assertion. Chrome lulus untuk 24 halaman CMS, 28 DataTable, serta pemilih mode dan alur kasir. [Hasil QA](../../QA_REPORT.md#pemilih-mode-dasbor-dan-tabel-cms--30-desember-2026).
+- Server development `127.0.0.1:8008` memakai PHP 8.3 Homebrew. Halaman utama dan aset hasil build dapat dibuka untuk review. Jalur Telegram live sebelumnya sudah memproses antrean sampai nol, dengan klik tombol di grup masih menunggu verifikasi staf. [Panduan aktivasi Telegram](../../README.md#pencatatan-utang-dan-kasir-pos-di-telegram).
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -49,6 +49,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Handoff berikutnya
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
+
+### 30 Desember 2026 · Pemilih mode, dasbor, dan tabel CMS
+
+Commit `dcc77c3` mengganti pemilih mode di layout, CSS, dan JS dengan menu yang mempertahankan keadaan halaman. Commit `39661b5` memperbarui `DashboardController`, Blade dasbor dan pesanan, gaya tabel CMS bersama, posisi kontrol DataTable, dan regresi desktop/mobile. Mode Lengkap menampilkan tren dari laporan penjualan dan tautan ke daftar yang memerlukan tindakan. Safari dan perangkat fisik belum diuji. [Hasil QA](../../QA_REPORT.md#pemilih-mode-dasbor-dan-tabel-cms--30-desember-2026).
 
 ### 30 Desember 2026 · Mode Mudah dan pencatatan cicilan
 

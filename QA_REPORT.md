@@ -577,3 +577,13 @@ Commit `70f48d2`. Mode Mudah memakai pekerjaan harian sesuai izin akun sebagai d
 - PASS — `php vendor/bin/phpunit --no-progress` di SQLite in-memory, 157 tes dan 1.426 assertion. Dua tes baru juga lulus dengan 31 assertion di MySQL 9.4 disposable. Cakupan mencakup urutan jatuh tempo, pencarian, izin, saldo yang sudah berubah, pembayaran tunai tanpa shift, dan idempotensi. Database MySQL QA dibersihkan.
 - PASS — `npm run build`, `vendor/bin/pint --test`, `node --check` untuk modul dan skrip baru, `git diff --check`, serta kedua route pencatatan cicilan terdaftar.
 - NOT RUN — Uji langsung dengan pengguna lanjut usia, Safari, perangkat fisik, dan pembayaran dengan data toko.
+
+## Pemilih mode, dasbor, dan tabel CMS · 30 Desember 2026
+
+Commit `dcc77c3` mengganti dua kontrol mode menjadi menu di header yang menampilkan pilihan aktif. Commit `39661b5` menyusun ulang Mode Lengkap sebagai ringkasan hari ini, grafik penjualan bersih tujuh hari, daftar yang perlu dicek, penjualan terbaru, dan ringkasan piutang. Grafik memakai `ReportingService` dan izin `reports.sales`. Tabel CMS memakai gaya bersama, dengan pencarian di bagian atas dan kontrol halaman di bagian bawah. Filter pesanan mempertahankan pencarian tabel.
+
+- PASS — `node scripts/qa-easy-mode.cjs` pada Chrome dan SQLite disposable. Pemilih mode lulus untuk keyboard, Escape, pemulihan fokus, klik di luar, mode tersimpan, serta pergantian tanpa menghapus keranjang POS. Tampilan pemilih terang 1440 px dan gelap 320 px ditinjau.
+- PASS — `node scripts/qa-cms-tables.cjs` pada Chrome dan SQLite disposable. 24 halaman dan 28 DataTable lulus, meliputi grafik dasbor, filter pesanan, pencarian, urut, pagination, pemulihan jaringan, serta regresi restok, opname, dan tutup shift. Screenshot dasbor dan pesanan diperiksa di 1440 dan 320 px. Kontras teks pada sel pesanan yang di-hover dalam tema gelap memenuhi 4,5:1.
+- PASS — `php vendor/bin/phpunit --no-progress` pada PHP 8.3 dan SQLite in-memory, 158 tes dan 1.434 assertion. Regresi dasbor mencakup hari tanpa penjualan, penjualan desimal, hari bernilai negatif karena retur, dan larangan menampilkan grafik historis bagi akun tanpa izin laporan penjualan.
+- PASS — `npm run build`, `vendor/bin/pint --test`, sintaks JavaScript, dan `git diff --check`. Halaman login dan aset CSS dilayani server lokal port 8008.
+- NOT RUN — Safari dan perangkat fisik.
