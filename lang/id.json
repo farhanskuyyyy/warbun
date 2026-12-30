@@ -1057,5 +1057,13 @@
     "Fill in full amount": "Isi jumlah untuk lunas",
     "Open a cashier shift to take cash payments.": "Buka shift kasir dulu untuk menerima pembayaran tunai.",
     "Go to cashier": "Buka Kasir",
-    "Save payment": "Simpan pembayaran"
+    "Save payment": "Simpan pembayaran",
+    "Loading page…": "Memuat halaman…",
+    "Saving…": "Menyimpan…",
+    "Could not load the page. Try again.": "Halaman gagal dimuat. Coba lagi.",
+    "Could not confirm this change. Check the latest data before submitting again.": "Perubahan belum bisa dikonfirmasi. Cek data terbaru sebelum mengirim lagi.",
+    "Your session expired. Sign in again before submitting.": "Sesi sudah berakhir. Masuk lagi sebelum mengirim.",
+    "Your account cannot perform this action.": "Akun ini tidak punya izin untuk tindakan tersebut.",
+    "This page or record is no longer available.": "Halaman atau data ini sudah tidak tersedia.",
+    "Check latest data": "Cek data terbaru"
 }

@@ -33,8 +33,9 @@ function readPage(table, draw) {
     };
 }
 
-function requestPage(failure, clearLegacySearch) {
+function requestPage(failure, clearLegacySearch, lifetime) {
     let request;
+    lifetime.addEventListener('abort', () => request?.abort(), { once: true });
     return async ({ draw, start, length, order, search }, callback) => {
         request?.abort();
         request = new AbortController();
@@ -65,6 +66,7 @@ function requestPage(failure, clearLegacySearch) {
             if (signal.aborted) return;
 
             history.replaceState(history.state, '', url);
+            document.dispatchEvent(new Event('warbun:table-url'));
             callback(readPage(updated, draw));
         } catch {
             if (signal.aborted) return;
@@ -74,7 +76,7 @@ function requestPage(failure, clearLegacySearch) {
     };
 }
 
-function mobileSort(api, headers) {
+function mobileSort(api, headers, signal) {
     const label = document.createElement('label');
     label.className = 'cms-table-sort';
     label.textContent = indonesian ? 'Urutkan' : 'Sort';
@@ -100,12 +102,12 @@ function mobileSort(api, headers) {
         const viewport = matchMedia('(max-width: 599px)');
         const headers = table.tHead.querySelectorAll('[tabindex="0"]');
         const updateTabStops = () => headers.forEach(header => { header.tabIndex = viewport.matches ? -1 : 0; });
-        viewport.addEventListener('change', updateTabStops);
+        viewport.addEventListener('change', updateTabStops, { signal });
         updateTabStops();
     }
 }
 
-function enhance(table) {
+function enhance(table, root, signal) {
     const url = new URL(location.href);
     const paginated = table.hasAttribute('data-table-total');
     const editable = table.hasAttribute('data-table-editable');
@@ -117,7 +119,7 @@ function enhance(table) {
     const fallback = table.nextElementSibling;
     const preceding = table.previousElementSibling;
     const filters = preceding?.matches('[data-cms-table-filters]') ? preceding : null;
-    const candidateSearch = document.querySelectorAll('main form[method="get" i] input[name="search"]');
+    const candidateSearch = root.querySelectorAll('form[method="get" i] input[name="search"]');
     const externalSearch = paginated && candidateSearch.length === 1 ? candidateSearch[0] : null;
     const compactLayout = table.classList.contains('record-table');
     const useLegacySearch = Boolean(externalSearch) || compactLayout;
@@ -169,7 +171,7 @@ function enhance(table) {
             displayStart: (Number(table.dataset.tablePage) - 1) * pageLength,
             search: { search: searchValue },
             searchDelay: 350,
-            ajax: requestPage(failure, useLegacySearch),
+            ajax: requestPage(failure, useLegacySearch, signal),
         }),
         createdRow(row, data, _index, cells) {
             cells.forEach((cell, index) => {
@@ -183,7 +185,7 @@ function enhance(table) {
     retry.addEventListener('click', () => api.ajax.reload(null, false));
     const search = externalSearch ?? api.table().container().querySelector('.dt-search input');
     if (search) search.maxLength = 150;
-    const filterSearch = paginated ? document.querySelector('[data-preserve-table-search]') : null;
+    const filterSearch = paginated ? root.querySelector('[data-preserve-table-search]') : null;
     if (filterSearch && search) {
         filterSearch.form.addEventListener('submit', () => {
             filterSearch.value = search.value.trim();
@@ -199,7 +201,7 @@ function enhance(table) {
             timer = setTimeout(() => api.search(externalSearch.value).draw(), 350);
         });
     }
-    const count = document.querySelector('[data-cms-table-count]');
+    const count = root.querySelector('[data-cms-table-count]');
     if (count && paginated) {
         const format = new Intl.NumberFormat(document.documentElement.lang);
         api.on('draw', () => {
@@ -208,7 +210,10 @@ function enhance(table) {
             }
         });
     }
-    mobileSort(api, headers);
+    mobileSort(api, headers, signal);
+    signal.addEventListener('abort', () => api.destroy(), { once: true });
 }
 
-document.querySelectorAll('.cms-shell main [data-cms-table]').forEach(enhance);
+export function mountCmsTables(root, signal) {
+    root.querySelectorAll('[data-cms-table]').forEach(table => enhance(table, root, signal));
+}

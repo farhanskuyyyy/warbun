@@ -103,6 +103,7 @@ assert(output?.includes('warbun-qa-'));
         const phone = await debtor.locator('.easy-debt-person > span').first().textContent();
         await search.fill(`${phone.slice(0, 4)} ${phone.slice(4)}`);
         await search.press('Enter');
+        await page.waitForURL(url => url.searchParams.has('q'));
         assert.equal(await list.locator('li').count(), 1);
         assert.match(await debtor.innerText(), /Lewat jatuh tempo/);
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));

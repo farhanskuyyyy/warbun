@@ -100,15 +100,22 @@ assert(process.env.APP_ENV === 'testing' && /warbun-qa-/.test(process.env.DB_DAT
 
         await go(admin, '/orders/' + orderId);
         assert(await admin.getByText(/Pisahkan pesanan QA/).isVisible());
+        await admin.evaluate(() => { window.orderDocument = true; });
         await admin.locator('select[name=method]').selectOption('transfer');
         await admin.locator('form[action$="/payments"] button').click();
+        const feedback = admin.locator('[data-workspace-feedback][role=status]');
+        await feedback.filter({ hasText: 'Pembayaran dicatat' }).waitFor();
         for (const status of ['confirmed', 'preparing', 'ready']) {
-            await admin.locator('form').filter({ has: admin.locator(`[name=status][value=${status}]`) }).locator('button').click();
+            const transition = admin.locator('form').filter({ has: admin.locator(`[name=status][value=${status}]`) });
+            await transition.locator('button').click();
+            await transition.waitFor({ state: 'detached' });
         }
+        assert.equal(await admin.evaluate(() => window.orderDocument), true);
         await go(admin, '/orders/monitor');
         assert((await admin.getByText(/Pisahkan pesanan QA/).count()) > 0);
         await go(admin, '/orders/' + orderId);
         await admin.locator('form').filter({ has: admin.locator('[name=status][value=completed]') }).locator('button').click();
+        await feedback.filter({ hasText: 'Status pesanan diperbarui' }).waitFor();
         await go(shop, '/my-orders');
         const recentOrder = shop.locator('[data-reorder]').first();
         await recentOrder.click();
@@ -121,6 +128,7 @@ assert(process.env.APP_ENV === 'testing' && /warbun-qa-/.test(process.env.DB_DAT
         await refund.locator('..').locator('summary').click();
         await refund.locator('[name=reason]').fill('Retur browser QA');
         await refund.locator('button').click();
+        await feedback.filter({ hasText: 'Pengembalian dicatat' }).waitFor();
         await go(admin, '/reports/sales?channel=online&option=Saus%20QA');
         assert(await admin.getByRole('cell', { name: 'Saus QA' }).isVisible());
         assert.equal(await admin.getByRole('cell', { name: 'Saus QA' }).locator('..').locator('td').nth(7).textContent(), '1');

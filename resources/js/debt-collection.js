@@ -1,6 +1,6 @@
-const payAll = document.querySelector('[data-fill-debt-balance]');
-
-if (payAll) {
+export function mountDebtCollection(root) {
+    const payAll = root.querySelector('[data-fill-debt-balance]');
+    if (!payAll) return;
     const amount = payAll.form.elements.amount;
     payAll.hidden = false;
     payAll.addEventListener('click', () => {

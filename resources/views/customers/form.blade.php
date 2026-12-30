@@ -93,38 +93,3 @@
         </label>
     </fieldset>
 </x-record-form>
-
-@push('scripts')
-    <script>
-        const customerForm = document.querySelector('[data-customer-form]');
-        const creditToggle = customerForm.querySelector('input[type="checkbox"][name="can_use_debt"]');
-        const creditLimit = customerForm.querySelector('#creditLimitField');
-        const createAccount = customerForm.querySelector('#customer-create-account');
-        const accountFields = customerForm.querySelector('#customer-account-fields');
-        const accountSelect = customerForm.querySelector('#field-user_id');
-        const creditHint = customerForm.querySelector('#customer-credit-rule');
-
-        function syncAccountAndCredit() {
-            const creating = createAccount?.checked ?? false;
-            if (accountFields) {
-                accountFields.hidden = !creating;
-                accountFields.querySelectorAll('input').forEach(input => {
-                    input.disabled = !creating;
-                    input.required = creating;
-                });
-                customerForm.querySelector('#field-email').required = creating;
-                creditHint.hidden = creating;
-                if (creating) creditToggle.removeAttribute('aria-describedby');
-                else creditToggle.setAttribute('aria-describedby', creditHint.id);
-            }
-            creditToggle.disabled = customerForm.dataset.linkedAccount !== 'true' && !creating && !accountSelect?.value;
-            if (creditToggle.disabled) creditToggle.checked = false;
-            creditLimit.hidden = !creditToggle.checked;
-            creditLimit.querySelector('input').disabled = !creditToggle.checked;
-        }
-        creditToggle.addEventListener('change', syncAccountAndCredit);
-        createAccount?.addEventListener('change', syncAccountAndCredit);
-        accountSelect?.addEventListener('change', syncAccountAndCredit);
-        syncAccountAndCredit();
-    </script>
-@endpush

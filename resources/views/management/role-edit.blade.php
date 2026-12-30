@@ -36,32 +36,3 @@
         </div>
     </x-record-form>
 @endsection
-
-@push('scripts')
-    <script>
-        const permissionFilter = document.querySelector('[data-permission-filter]');
-        const permissionInput = permissionFilter.querySelector('input');
-        const permissionGroups = document.querySelectorAll('[data-permission-group]');
-        const emptyPermissions = document.querySelector('[data-permissions-empty]');
-
-        permissionFilter.hidden = false;
-        permissionInput.addEventListener('keydown', event => {
-            if (event.key === 'Enter') event.preventDefault();
-        });
-        permissionInput.addEventListener('input', () => {
-            const query = permissionInput.value.trim().toLocaleLowerCase();
-            let anyMatch = false;
-            permissionGroups.forEach(group => {
-                const groupMatches = group.querySelector('legend').textContent.toLocaleLowerCase().includes(query);
-                let groupHasMatch = false;
-                group.querySelectorAll('[data-permission-option]').forEach(option => {
-                    option.hidden = !groupMatches && !option.textContent.toLocaleLowerCase().includes(query);
-                    groupHasMatch ||= !option.hidden;
-                });
-                group.hidden = !groupHasMatch;
-                anyMatch ||= groupHasMatch;
-            });
-            emptyPermissions.hidden = anyMatch;
-        });
-    </script>
-@endpush

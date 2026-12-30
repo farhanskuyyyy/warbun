@@ -179,32 +179,6 @@
         </form>
     </div>
 </dialog>
-@push('scripts')
-<script type="module">
-    const stockIn = document.getElementById('stockInModal');
-    const form = stockIn.querySelector('form');
-    const product = form.elements.product_id;
-
-    document.addEventListener('click', (event) => {
-        const button = event.target.closest('[data-inventory-stock-in]');
-        if (!button || stockIn.open) return;
-
-        const productId = button.dataset.inventoryStockIn;
-        for (const name of ['quantity', 'unit_cost', 'reason', 'notes']) {
-            form.elements.namedItem(name).value = '';
-        }
-        const errors = form.querySelector('[data-stock-in-errors]');
-        if (errors) errors.hidden = true;
-        product.value = productId || '';
-        stockIn.showModal();
-        (product.value ? form.elements.quantity : product).focus();
-    });
-
-    if (stockIn.hasAttribute('data-restore-stock-in')) {
-        stockIn.showModal();
-    }
-</script>
-@endpush
 @endcan
 
 <!-- Stock Out Modal -->

@@ -1,6 +1,7 @@
-const dialog = document.getElementById('deliveryMapDialog');
-if (dialog) {
-    const config = JSON.parse(document.getElementById('delivery-map-config').textContent);
+export function mountDeliveryMap(root, signal) {
+    const dialog = root.querySelector('#deliveryMapDialog');
+    if (!dialog) return;
+    const config = JSON.parse(root.querySelector('#delivery-map-config').textContent);
     const field = id => document.getElementById(id);
     let version = 0;
     let opener;
@@ -55,7 +56,7 @@ if (dialog) {
     async function open(button) {
         if (button.disabled) return;
         opener = button;
-        group = document.querySelector('[data-delivery-point="' + button.dataset.locationOpen + '"]');
+        group = root.querySelector('[data-delivery-point="' + button.dataset.locationOpen + '"]');
         if (!group || group.querySelector('[data-point-latitude]').disabled) return;
         map?.stop();
         marker?.remove(); marker = null; locating = false;
@@ -96,7 +97,7 @@ if (dialog) {
             field('retryDeliveryMap').hidden = false;
         }
     }
-    document.querySelectorAll('[data-delivery-point]').forEach(group => {
+    root.querySelectorAll('[data-delivery-point]').forEach(group => {
         sync(group);
         group.addEventListener('change', () => sync(group));
         group.addEventListener('deliverypoint:refresh', () => sync(group));
@@ -104,7 +105,7 @@ if (dialog) {
             if (!event.currentTarget.disabled && !group.querySelector('[data-point-latitude]').disabled) write(group, null);
         });
     });
-    document.querySelectorAll('[data-location-open]').forEach(button => button.addEventListener('click', () => open(button)));
+    root.querySelectorAll('[data-location-open]').forEach(button => button.addEventListener('click', () => open(button)));
     field('retryDeliveryMap').addEventListener('click', () => open(opener));
     field('centerDeliveryMap').addEventListener('click', () => { if (map) pick(map.getCenter()); });
     field('locateDeliveryMap').addEventListener('click', () => {
@@ -145,5 +146,10 @@ if (dialog) {
         version++; locating = false; map?.stop();
         opener?.focus();
     });
-    window.addEventListener('pagehide', () => { if (dialog.open) dialog.close(); });
+    window.addEventListener('pagehide', () => { if (dialog.open) dialog.close(); }, { signal });
+    signal?.addEventListener('abort', () => {
+        version++;
+        locationVersion++;
+        map?.remove();
+    }, { once: true });
 }

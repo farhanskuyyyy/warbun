@@ -182,7 +182,10 @@ const routes = {
         });
         assert.equal(adjustment.status(), 302);
         await page.goto('/dashboard');
+        await page.evaluate(() => { window.workspaceDocument = true; });
         await page.locator('a[href$="stock_status=restock#stock-summary"]').click();
+        await page.waitForURL('**/inventory?stock_status=restock#stock-summary');
+        assert.equal(await page.evaluate(() => window.workspaceDocument), true);
         assert.equal(new URL(page.url()).searchParams.get('stock_status'), 'restock');
         const restock = page.locator('#stock-summary');
         await restock.locator('.dt-container').waitFor();
@@ -191,6 +194,7 @@ const routes = {
         await page.screenshot({ path: path.join(output, 'inventory-restock-light.png') });
 
         await page.locator('.inventory-stock-filters a[href$="stock_status=out#stock-summary"]').click();
+        await page.waitForURL('**/inventory?stock_status=out#stock-summary');
         assert.equal(new URL(page.url()).searchParams.get('stock_status'), 'out');
         const stockLink = restockRow.locator('[data-inventory-stock-in]');
         await stockLink.press('Enter');

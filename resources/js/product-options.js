@@ -1,4 +1,8 @@
-document.querySelectorAll('[data-option-editor]').forEach(editor => {
+export function mountProductOptions(root) {
+    root.querySelectorAll('[data-option-editor]').forEach(mountEditor);
+}
+
+function mountEditor(editor) {
     const config = editor.querySelector('[name=option_config]');
     const groups = editor.querySelector('[data-option-groups]');
     const field = (root, name) => root.querySelector(`[data-field="${name}"]`);
@@ -101,4 +105,4 @@ document.querySelectorAll('[data-option-editor]').forEach(editor => {
             return data;
         }));
     });
-});
+}

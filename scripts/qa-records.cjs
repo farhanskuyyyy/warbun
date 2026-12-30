@@ -123,6 +123,7 @@ async function login(page, email) {
         await tableSearch.fill(customerName);
         const creditCustomer = page.locator('.record-table tbody tr').filter({ hasText: customerName });
         await creditCustomer.locator('.crud-action-edit').click();
+        await page.waitForURL('**/customers/*/edit');
         const creditEditURL = page.url();
         assert(await creditToggle.isDisabled());
         assert(await edit.locator('[name=password]').isHidden());
@@ -205,7 +206,9 @@ async function login(page, email) {
         await payment.locator('[name=amount]').fill('500.25');
         const saved = page.waitForResponse(response => new URL(response.url()).pathname === '/debt/payment' && response.request().method() === 'POST');
         await pay.click();
-        assert.equal((await saved).status(), 302);
+        const paymentResponse = await saved;
+        assert.equal(paymentResponse.status(), 204);
+        assert.equal(new URL(paymentResponse.headers()['x-warbun-location']).pathname, '/debt/dashboard');
         await payment.waitFor({ state: 'hidden' });
         await page.locator('main > p[role=status]').waitFor();
         await page.locator('.debt-correction summary').press('Enter');

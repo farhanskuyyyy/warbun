@@ -1085,6 +1085,10 @@ html:has(.store-cart-dock:not([hidden])) { scroll-padding-bottom:88px; }
 @media(max-width:1199px){ .cms-shell .desktop-sidebar { display:none; } .cms-shell .workspace-body { margin-left:0; } .mobile-menu-button { display:inline-flex; align-items:center; gap:8px; min-height:44px; } }
 .cms-shell table th { font-size:12px; color:var(--muted); }
 .cms-shell table td { vertical-align:middle; }
+.workspace-request { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin:12px 16px 0; padding:9px 12px; border-radius:6px; background:var(--accent-panel); color:var(--ink); font-size:14px; }
+.workspace-request-error { border:1px solid var(--line); background:var(--surface); }
+.workspace-request .button-secondary { min-height:40px; }
+.workspace-body > .workspace-request { margin-inline:clamp(16px, 3vw, 32px); }
 .cms-shell input:not([type=checkbox]):not([type=radio]),.cms-shell select,.cms-shell textarea { min-height:44px; border-radius:6px; }
 .cms-shell input:focus-visible,.cms-shell select:focus-visible,.cms-shell textarea:focus-visible { outline:3px solid var(--secondary); outline-offset:2px; }
 @media print { .desktop-sidebar,.workspace-header,.workspace-footer,.customer-bottom-nav,.store-cart-dock { display:none!important; } .workspace-body { margin:0!important; } }
@@ -1381,6 +1385,10 @@ html:has(.store-cart-dock:not([hidden])) { scroll-padding-bottom:88px; }
 .monitor-orders .monitor-order:not(.is-detail)>.monitor-destination,.monitor-orders .monitor-order:not(.is-detail)>details,.monitor-orders .monitor-order:not(.is-detail)>footer { display:none; }
 .monitor-selected { position:sticky; top:24px; }
 .monitor-selected .monitor-order { border:0; padding:0; box-shadow:none; }
+@media (max-width: 479px) {
+    #monitor-detail .monitor-order footer { flex-direction:column; align-items:stretch; }
+    #monitor-detail .monitor-order footer :is(a, button) { width:100%; overflow-wrap:normal; }
+}
 @media(max-width:1199px){ .monitor-workspace { grid-template-columns:1fr; } .monitor-selected { display:none; } }
 @media(max-width:767px){
     .pos-workbench { grid-template-columns:1fr; }

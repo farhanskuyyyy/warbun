@@ -1,6 +1,6 @@
-const form = document.querySelector('[data-pos-close-shift]');
-
-if (form) {
+export function mountShiftClosure(root, navigate) {
+    const form = root.querySelector('[data-pos-close-shift]');
+    if (!form) return;
     const panel = form.closest('details');
     const cash = form.elements.closing_cash;
     const result = form.querySelector('[data-pos-shift-result]');
@@ -30,6 +30,9 @@ if (form) {
 
     cancel.hidden = false;
     syncActions();
+    root.addEventListener('warbun:before-navigate', event => {
+        if (form.getAttribute('aria-busy') === 'true' && !event.detail.saved) event.preventDefault();
+    });
 
     panel.addEventListener('toggle', () => {
         if (panel.open && result.hidden && error.hidden) cash.focus({ preventScroll: true });
@@ -78,8 +81,10 @@ if (form) {
                 result.innerHTML = data.html;
                 result.hidden = false;
             } else {
-                window.location.assign(data.redirect);
-                return;
+                if (await navigate(data.redirect, { saved: true })) return;
+                clearReview();
+                error.textContent = form.dataset.closeError;
+                error.hidden = false;
             }
         } catch {
             error.textContent = reviewing ? form.dataset.reviewError : form.dataset.closeError;

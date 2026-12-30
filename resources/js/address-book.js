@@ -1,14 +1,15 @@
-const configElement = document.getElementById('address-book-config');
-if (configElement) {
+export function mountAddressBook(root, signal) {
+    const configElement = root.querySelector('#address-book-config');
+    if (!configElement) return;
     const config = JSON.parse(configElement.textContent);
     const text = config.text;
-    const dialog = document.getElementById('addressDialog');
-    const form = document.getElementById('addressForm');
-    const select = document.querySelector('[data-address-select]');
-    const status = document.querySelector('[data-address-status]');
-    const retry = document.querySelector('[data-address-retry]');
-    const cards = document.getElementById('addressCards');
-    const customerSelect = document.getElementById('customerId');
+    const dialog = root.querySelector('#addressDialog');
+    const form = root.querySelector('#addressForm');
+    const select = root.querySelector('[data-address-select]');
+    const status = root.querySelector('[data-address-status]');
+    const retry = root.querySelector('[data-address-retry]');
+    const cards = root.querySelector('#addressCards');
+    const customerSelect = root.querySelector('#customerId');
     let addresses = config.addresses;
     let customerId = config.customerId;
     let opener;
@@ -17,7 +18,7 @@ if (configElement) {
     let listController;
     let listVersion = 0;
     let applying = false;
-    const customers = new Map(config.mode === 'pos' ? JSON.parse(document.getElementById('pos-config').textContent).customers.map(customer => [String(customer.id), customer]) : []);
+    const customers = new Map(config.mode === 'pos' ? JSON.parse(root.querySelector('#pos-config').textContent).customers.map(customer => [String(customer.id), customer]) : []);
     const url = () => config.url.replace('__CUSTOMER__', encodeURIComponent(customerId));
     const notify = () => window.dispatchEvent(new Event('addressbook:change'));
     const headers = {'Content-Type':'application/json', Accept:'application/json', 'X-CSRF-TOKEN':config.csrf};
@@ -36,7 +37,7 @@ if (configElement) {
         applying = true;
         const address = chosen();
         const pos = config.mode === 'pos';
-        const summary = document.querySelector('[data-address-summary]');
+        const summary = root.querySelector('[data-address-summary]');
         const value = address ? address.recipient_name + (address.phone ? ' · ' + address.phone : '') + '\n' + address.address : '';
         summary.textContent = value; summary.hidden = !address;
         const inputs = [
@@ -63,7 +64,7 @@ if (configElement) {
         if (!cards) return;
         cards.replaceChildren();
         for (const address of addresses) {
-            const card = document.getElementById('addressCardTemplate').content.firstElementChild.cloneNode(true);
+            const card = root.querySelector('#addressCardTemplate').content.firstElementChild.cloneNode(true);
             card.querySelector('[data-label]').textContent = address.label;
             card.querySelector('[data-default]').hidden = !address.is_default;
             card.querySelector('[data-recipient]').textContent = address.recipient_name;
@@ -100,8 +101,8 @@ if (configElement) {
         saving = value;
         form?.querySelectorAll('input,textarea,button').forEach(input => { input.disabled = value; });
         if (form && !value) form.is_default.disabled = !addresses.length || Boolean(addresses.find(address => address.id === editing)?.is_default);
-        document.getElementById('closeAddressDialog').disabled = value;
-        document.querySelectorAll('[data-address-add], #addressCards button').forEach(button => { button.disabled = value; });
+        root.querySelector('#closeAddressDialog').disabled = value;
+        root.querySelectorAll('[data-address-add], #addressCards button').forEach(button => { button.disabled = value; });
         if (select) select.dataset.busy = String(value);
         notify();
     }
@@ -139,7 +140,7 @@ if (configElement) {
     function open(button, address = null) {
         if (saving || button.disabled || (config.mode === 'pos' && !customerId)) return;
         opener = button; editing = address?.id;
-        document.getElementById('addressDialogTitle').textContent = address ? text.edit : text.add;
+        root.querySelector('#addressDialogTitle').textContent = address ? text.edit : text.add;
         if (form) {
             form.reset();
             const customer = customers.get(String(customerId));
@@ -149,8 +150,8 @@ if (configElement) {
             form.is_default.checked = Boolean(address?.is_default || !addresses.length);
             form.is_default.disabled = Boolean(address?.is_default || !addresses.length);
             form.querySelector('[data-default-choice-label]').textContent = form.is_default.disabled ? text.main : text.makeMain;
-            document.getElementById('addressFormError').textContent = '';
-            document.getElementById('addressBookPoint-latitude').dispatchEvent(new Event('change', {bubbles:true}));
+            root.querySelector('#addressFormError').textContent = '';
+            root.querySelector('#addressBookPoint-latitude').dispatchEvent(new Event('change', {bubbles:true}));
         }
         dialog.showModal();
     }
@@ -158,15 +159,15 @@ if (configElement) {
         if (saving) return;
         const savingFor = customerId;
         setSaving(true);
-        if (form) document.getElementById('addressFormError').textContent = '';
-        const saveButton = document.getElementById('saveAddressBtn');
+        if (form) root.querySelector('#addressFormError').textContent = '';
+        const saveButton = root.querySelector('#saveAddressBtn');
         if (saveButton) saveButton.textContent = text.saving;
         try {
             const response = await mutate(url() + (id ? '/' + id : ''), id ? 'PUT' : 'POST', payload);
             const record = await response.json();
             if (!response.ok) {
                 const error = record.errors ? Object.values(record.errors).flat().join(' ') : text.saveFailed;
-                if (dialog.open) document.getElementById('addressFormError').textContent = error;
+                if (dialog.open) root.querySelector('#addressFormError').textContent = error;
                 else status.textContent = error;
                 return;
             }
@@ -177,7 +178,7 @@ if (configElement) {
             }
             if (dialog.open) dialog.close();
         } catch {
-            if (dialog.open) document.getElementById('addressFormError').textContent = text.saveFailed;
+            if (dialog.open) root.querySelector('#addressFormError').textContent = text.saveFailed;
             else status.textContent = text.saveFailed;
         } finally {
             setSaving(false);
@@ -185,10 +186,10 @@ if (configElement) {
         }
     }
     select?.addEventListener('change', () => { if (!applying) apply(); });
-    window.addEventListener('pos:customer-created', event => customers.set(String(event.detail.id), event.detail));
+    window.addEventListener('pos:customer-created', event => customers.set(String(event.detail.id), event.detail), { signal });
     customerSelect?.addEventListener('change', () => {customerId = customerSelect.value || null; load();});
     retry?.addEventListener('click', load);
-    document.querySelectorAll('[data-address-add]').forEach(button => button.addEventListener('click', () => open(button)));
+    root.querySelectorAll('[data-address-add]').forEach(button => button.addEventListener('click', () => open(button)));
     for (const id of ['closeAddressDialog','cancelAddressDialog']) document.getElementById(id)?.addEventListener('click', () => { if (!saving) dialog.close(); });
     dialog.addEventListener('cancel', event => {if (saving) event.preventDefault();});
     dialog.addEventListener('close', () => opener?.focus());
@@ -198,5 +199,10 @@ if (configElement) {
         payload.is_default = form.is_default.checked;
         saveRecord(payload, editing);
     });
+    root.addEventListener('warbun:before-navigate', event => { if (saving) event.preventDefault(); });
+    signal?.addEventListener('abort', () => {
+        listVersion++;
+        listController?.abort();
+    }, { once: true });
     render(select?.dataset.initial || select?.dataset.draft);
 }

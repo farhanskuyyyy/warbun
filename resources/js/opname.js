@@ -1,7 +1,7 @@
-const form = document.querySelector('#opname-form');
-const table = form?.querySelector('#opname-products');
-
-if (table) {
+export function mountOpname(root) {
+    const form = root.querySelector('#opname-form');
+    const table = form?.querySelector('#opname-products');
+    if (!table) return;
     const search = form.querySelector('[data-opname-search]');
     const filter = form.querySelector('[data-opname-filter]');
     const progress = form.querySelector('[data-opname-progress]');

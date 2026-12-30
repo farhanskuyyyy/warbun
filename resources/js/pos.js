@@ -1,13 +1,14 @@
 import { newRequestKey } from './request-key';
 import { productThumbnail, setProductThumbnailImage } from './product-thumbnail';
 
-const configElement = document.getElementById('pos-config');
-if (configElement) {
+export function mountPos(root, signal) {
+    const configElement = root.querySelector('#pos-config');
+    if (!configElement) return;
     const config = JSON.parse(configElement.textContent);
     const labels = config.text;
-    const field = id => document.getElementById(id);
+    const field = id => root.querySelector('#' + id);
     const checkout = field('pos-checkout-dialog');
-    const checkoutButton = document.querySelector('[data-pos-checkout-open]');
+    const checkoutButton = root.querySelector('[data-pos-checkout-open]');
     const checkoutNext = checkout.querySelector('[data-pos-checkout-next]');
     const checkoutBack = checkout.querySelector('[data-pos-checkout-back]');
     const checkoutClose = checkout.querySelector('[data-pos-checkout-close]');
@@ -162,7 +163,7 @@ if (configElement) {
             const row = [...list.children].find(element => element.dataset.productId === focusedProduct);
             const target = row?.querySelector(`[data-pos-action="${focusedControl.dataset.posAction}"]:enabled`)
                 || row?.querySelector('button:enabled') || list.querySelector('button:enabled');
-            (target || document.querySelector('#pos-cart-dialog[open] [data-pos-cart-close]') || field('productSearch')).focus({preventScroll: true});
+            (target || root.querySelector('#pos-cart-dialog[open] [data-pos-cart-close]') || field('productSearch')).focus({preventScroll: true});
         }
         const { subtotal, discount, total, paid } = amounts();
         const customer = customers.get(field('customerId').value);
@@ -226,7 +227,7 @@ if (configElement) {
         if (field('newCustomerBtn')) field('newCustomerBtn').disabled = loading || savingCustomer;
         field('barcodeInput').disabled = loading || !config.activeShift;
         field('scanBtn').disabled = loading || !config.activeShift;
-        document.querySelectorAll('[data-camera-target="barcodeInput"], [data-barcode-focus="barcodeInput"]').forEach(button => { button.disabled = loading || !config.activeShift; });
+        root.querySelectorAll('[data-camera-target="barcodeInput"], [data-barcode-focus="barcodeInput"]').forEach(button => { button.disabled = loading || !config.activeShift; });
         field('saleForm').querySelectorAll('input, select').forEach(input => { input.disabled = loading; });
         field('saleForm').querySelectorAll('[data-location-open], [data-location-clear]').forEach(button => { button.disabled = loading || savingCustomer; });
         field('shippingAddressId').disabled = loading || field('shippingAddressId').dataset.busy === 'true' || !isDelivery();
@@ -316,20 +317,20 @@ if (configElement) {
     }
 
     field('moreProductsBtn').addEventListener('click', () => loadProducts(field('productSearch').value, true));
-    document.querySelectorAll('[data-pos-shelf]').forEach(button => button.addEventListener('click', () => {
+    root.querySelectorAll('[data-pos-shelf]').forEach(button => button.addEventListener('click', () => {
         clearTimeout(searchTimer);
         selectedShelf = button.dataset.posShelf;
         field('productSearch').value = '';
         selectedCategory = '';
-        document.querySelectorAll('[data-pos-category]').forEach(control => control.setAttribute('aria-pressed', String(control.dataset.posCategory === '')));
-        document.querySelectorAll('[data-pos-shelf]').forEach(control => control.setAttribute('aria-pressed', String(control === button)));
+        root.querySelectorAll('[data-pos-category]').forEach(control => control.setAttribute('aria-pressed', String(control.dataset.posCategory === '')));
+        root.querySelectorAll('[data-pos-shelf]').forEach(control => control.setAttribute('aria-pressed', String(control === button)));
         loadProducts();
     }));
 
-    document.querySelectorAll('[data-pos-category]').forEach(button => button.addEventListener('click', () => {
+    root.querySelectorAll('[data-pos-category]').forEach(button => button.addEventListener('click', () => {
         clearTimeout(searchTimer);
         selectedCategory = button.dataset.posCategory;
-        document.querySelectorAll('[data-pos-category]').forEach(control => control.setAttribute('aria-pressed', String(control === button)));
+        root.querySelectorAll('[data-pos-category]').forEach(control => control.setAttribute('aria-pressed', String(control === button)));
         button.scrollIntoView({block: 'nearest', inline: 'nearest'});
         loadProducts();
     }));
@@ -343,12 +344,14 @@ if (configElement) {
         pendingScans++;
         render();
         scanQueue = scanQueue.then(async () => {
+            if (signal.aborted) return;
             scanStatus(labels.scanning);
             const controller = new AbortController();
             const timeout = setTimeout(() => controller.abort(), 10000);
             try {
                 const response = await fetch(config.barcodeUrl + '?barcode=' + encodeURIComponent(barcode), {signal: controller.signal, headers: {Accept: 'application/json'}});
                 const data = await response.json();
+                if (signal.aborted) return;
                 if (!response.ok) { scanStatus(data.message || labels.scanFailed, true); return; }
                 add(data);
             } catch { scanStatus(labels.scanFailed, true); }
@@ -523,7 +526,7 @@ if (configElement) {
         renderCustomerPicker();
         render();
     });
-    document.querySelectorAll('[name="fulfillment_type"]').forEach(input => input.addEventListener('change', () => {
+    root.querySelectorAll('[name="fulfillment_type"]').forEach(input => input.addEventListener('change', () => {
         requestKey = newRequestKey();
         render();
     }));
@@ -626,8 +629,16 @@ if (configElement) {
         render();
     }
     field('posDeliveryRetry').addEventListener('click', checkDelivery);
-    window.addEventListener('addressbook:change', () => { if (!loading) {requestKey = newRequestKey(); checkDelivery();} });
-    document.querySelectorAll('[name="fulfillment_type"]').forEach(input=>input.addEventListener('change',checkDelivery));
+    window.addEventListener('addressbook:change', () => { if (!loading) {requestKey = newRequestKey(); checkDelivery();} }, { signal });
+    root.addEventListener('warbun:before-navigate', event => {
+        if (loading || savingCustomer) event.preventDefault();
+    });
+    signal.addEventListener('abort', () => {
+        clearTimeout(searchTimer);
+        productsController?.abort();
+        deliveryController?.abort();
+    }, { once: true });
+    root.querySelectorAll('[name="fulfillment_type"]').forEach(input=>input.addEventListener('change',checkDelivery));
 
     loadProducts();
 }

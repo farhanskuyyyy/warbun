@@ -4,34 +4,27 @@ import Alpine from 'alpinejs';
 import './cart';
 import './checkout';
 import './catalog';
-import './product-options';
-import './pos';
-import './pos-close-shift';
 import './workspace-mode';
-import './debt-collection';
-import './opname';
 import './receipt';
-import './barcode-camera';
-import './delivery-map';
-import './address-book';
-
-document.querySelectorAll('[data-barcode-field]').forEach(input => input.addEventListener('keydown', event => {
-    if (event.key === 'Enter') event.preventDefault();
-}));
+import './store-overlays';
+import { mountAddressBook } from './address-book';
+import { mountDeliveryMap } from './delivery-map';
+import { mountWorkspaceNavigation } from './workspace-navigation';
+import { mountWorkspacePage } from './workspace-page';
 
 window.Alpine = Alpine;
 
 Alpine.start();
 
-document.querySelectorAll('[data-password-toggle]').forEach(button => {
-    button.addEventListener('click', () => {
-        const input = document.getElementById(button.dataset.passwordToggle);
-        const visible = input.type === 'password';
-        input.type = visible ? 'text' : 'password';
-        button.setAttribute('aria-pressed', String(visible));
-        button.setAttribute('aria-label', visible ? button.dataset.hide : button.dataset.show);
-        button.textContent = visible ? button.dataset.hideText : button.dataset.showText;
-    });
+document.addEventListener('click', event => {
+    const button = event.target.closest('[data-password-toggle]');
+    if (!button) return;
+    const input = document.getElementById(button.dataset.passwordToggle);
+    const visible = input.type === 'password';
+    input.type = visible ? 'text' : 'password';
+    button.setAttribute('aria-pressed', String(visible));
+    button.setAttribute('aria-label', visible ? button.dataset.hide : button.dataset.show);
+    button.textContent = visible ? button.dataset.hideText : button.dataset.showText;
 });
 
 const drawer = document.getElementById('workspace-menu');
@@ -41,8 +34,14 @@ drawerTrigger?.addEventListener('click', () => {
     drawer.showModal();
     drawer.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest' });
 });
-document.querySelector('[data-close-menu]')?.addEventListener('click', () => drawer.close());
+drawer?.addEventListener('click', event => {
+    if (event.target.closest('[data-close-menu]')) drawer.close();
+});
 drawer?.addEventListener('close', () => {
+    if (drawer.dataset.workspaceNavigating) {
+        delete drawer.dataset.workspaceNavigating;
+        return;
+    }
     const current = [...document.querySelectorAll('.desktop-sidebar [aria-current="page"]')]
         .find(link => link.closest('nav')?.getClientRects().length);
     const focusTarget = desktopWorkspace.matches
@@ -95,34 +94,12 @@ window.addEventListener('storage', event => {
 function closeNamedModal(name) { document.querySelectorAll('[data-modal-name]').forEach(d => { if (d.dataset.modalName === name) d.close(); }); }
 window.addEventListener('open-modal', event => { document.querySelectorAll('[data-modal-name]').forEach(d => { if (d.dataset.modalName === event.detail && !d.open) d.showModal(); }); });
 window.addEventListener('close-modal', event => closeNamedModal(event.detail));
-document.querySelectorAll('[data-modal-name]').forEach(dialog => {
-    if (dialog.hasAttribute('data-initial-open')) dialog.showModal();
-    dialog.addEventListener('close', event => { if (event.target !== dialog) dialog.close(); });
-    dialog.addEventListener('click', event => { const b=dialog.getBoundingClientRect(); if(event.target===dialog && (event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)) dialog.close(); });
-});
 
 document.addEventListener('click', event => { const b=event.target.closest('[data-open-named-modal]'); if(b) { event.preventDefault(); window.dispatchEvent(new CustomEvent('open-modal',{detail:b.dataset.openNamedModal})); } });
 
-import './store-overlays';
-
-import './shelf-grid';
-
-const posCartToggle=document.querySelector('[data-pos-cart-toggle]');
-const posCartDialog=document.getElementById('pos-cart-dialog');
-const posCartPanel=document.getElementById('pos-cart-panel');
-if(posCartPanel&&posCartDialog){
-    const originalParent=posCartPanel.parentElement;
-    posCartToggle?.addEventListener('click',()=>{document.querySelector('[data-pos-cart-body]').append(posCartPanel);posCartPanel.classList.add('is-mobile-open');posCartToggle.setAttribute('aria-expanded','true');posCartDialog.showModal();});
-    posCartDialog.addEventListener('close',()=>{originalParent.append(posCartPanel);posCartPanel.classList.remove('is-mobile-open');posCartToggle.setAttribute('aria-expanded','false');});
-    document.querySelector('[data-pos-cart-close]').addEventListener('click',()=>posCartDialog.close());
-    matchMedia('(min-width:768px)').addEventListener('change',event=>{if(event.matches&&posCartDialog.open)posCartDialog.close();});
+const workspace = document.querySelector('[data-workspace-page]');
+if (workspace) mountWorkspaceNavigation(workspace, mountWorkspacePage);
+else {
+    mountDeliveryMap(document);
+    mountAddressBook(document);
 }
-const monitorDialog=document.getElementById('monitor-detail');
-function selectMonitorOrder(article,open=false){const copy=article.cloneNode(true);copy.querySelector('[data-monitor-select]')?.remove();copy.classList.add('is-detail');const selected=document.querySelector('[data-monitor-selected]');selected?.replaceChildren(copy.cloneNode(true));if(open&&innerWidth<1200){document.querySelector('[data-monitor-dialog-body]').replaceChildren(copy);monitorDialog.showModal();}}
-document.querySelectorAll('[data-monitor-select]').forEach(button=>button.addEventListener('click',()=>selectMonitorOrder(button.closest('article'),true)));
-const firstMonitorOrder=document.querySelector('.monitor-order');if(firstMonitorOrder)selectMonitorOrder(firstMonitorOrder);
-document.querySelector('[data-monitor-close]')?.addEventListener('click',()=>monitorDialog.close());
-
-if(!location.pathname.startsWith('/reports'))document.querySelectorAll('.cms-shell table').forEach(table=>{const labels=[...table.querySelectorAll('thead th')].map(h=>h.textContent.trim());if(!labels.length)return;table.classList.add('responsive-records');table.querySelectorAll('tbody tr').forEach(row=>[...row.children].forEach((cell,i)=>{if(cell.colSpan===1)cell.dataset.columnLabel=labels[i]||'';}));});
-
-if (document.querySelector('.cms-shell [data-cms-table]')) import('./cms-tables');

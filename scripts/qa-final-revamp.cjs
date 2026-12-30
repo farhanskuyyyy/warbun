@@ -390,15 +390,19 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
             for (const url of ['/pos/history', '/audit']) {
                 await go(url);
                 assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
-                const row = page.locator('main tbody tr').first();
-                await row.locator('td').first().hover();
-                const { background, expected } = await row.evaluate(element => {
-                    const style = getComputedStyle(element);
-                    const reference = document.createElement('span').style;
-                    reference.backgroundColor = style.getPropertyValue('--cream');
-                    return { background: style.backgroundColor, expected: reference.backgroundColor };
-                });
-                assert.equal(background, expected, `${url} hover uses the ${theme} surface`);
+                const cell = page.locator('main tbody tr').first().locator('td').first();
+                const initial = await cell.evaluate(element => getComputedStyle(element).backgroundColor);
+                await cell.hover();
+                await page.waitForFunction(initial => {
+                    const element = document.querySelector('main tbody tr:first-child td');
+                    const reference = document.createElement('span');
+                    reference.style.backgroundColor = 'var(--cms-record-hover)';
+                    element.append(reference);
+                    const expected = getComputedStyle(reference).backgroundColor;
+                    const background = getComputedStyle(element).backgroundColor;
+                    reference.remove();
+                    return background !== initial && background === expected;
+                }, initial);
             }
         }
         await page.evaluate(theme => {

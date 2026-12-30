@@ -1,13 +1,14 @@
-const dialog = document.getElementById('barcodeCameraDialog');
-if (dialog) {
-    const labels = JSON.parse(document.getElementById('barcode-camera-config').textContent);
-    let video = document.getElementById('barcodeCameraVideo');
-    const status = document.getElementById('barcodeCameraStatus');
-    const error = document.getElementById('barcodeCameraError');
-    const devices = document.getElementById('barcodeCameraDevice');
-    const retry = document.getElementById('retryBarcodeCamera');
-    const refocus = document.getElementById('refocusBarcodeCamera');
-    const mirror = document.getElementById('barcodeCameraMirror');
+export function mountBarcodeCamera(root, signal) {
+    const dialog = root.querySelector('#barcodeCameraDialog');
+    if (!dialog) return;
+    const labels = JSON.parse(root.querySelector('#barcode-camera-config').textContent);
+    let video = root.querySelector('#barcodeCameraVideo');
+    const status = root.querySelector('#barcodeCameraStatus');
+    const error = root.querySelector('#barcodeCameraError');
+    const devices = root.querySelector('#barcodeCameraDevice');
+    const retry = root.querySelector('#retryBarcodeCamera');
+    const refocus = root.querySelector('#refocusBarcodeCamera');
+    const mirror = root.querySelector('#barcodeCameraMirror');
     const previewContainer = dialog.querySelector('.barcode-camera-preview');
     const mirrorKey = 'warbun.camera.mirror';
     try { mirror.checked = localStorage.getItem(mirrorKey) === 'true'; } catch {}
@@ -102,7 +103,7 @@ if (dialog) {
                 input.focus();
                 if (submit) document.getElementById(submit)?.requestSubmit();
                 else {
-                    const feedback = document.getElementById('barcodeCameraFeedback');
+                    const feedback = root.querySelector('#barcodeCameraFeedback');
                     if (feedback) feedback.textContent = labels.found;
                 }
             });
@@ -131,7 +132,7 @@ if (dialog) {
         }
     }
 
-    document.querySelectorAll('[data-camera-target]').forEach(button=>button.addEventListener('click', ()=> {
+    root.querySelectorAll('[data-camera-target]').forEach(button=>button.addEventListener('click', ()=> {
         if (button.disabled || document.getElementById(button.dataset.cameraTarget)?.disabled) return;
         opener = button;
         returnFocus = null;
@@ -139,20 +140,21 @@ if (dialog) {
         dialog.showModal();
         start();
     }));
-    document.querySelectorAll('[data-barcode-focus]').forEach(button=>button.addEventListener('click', ()=>document.getElementById(button.dataset.barcodeFocus)?.focus()));
+    root.querySelectorAll('[data-barcode-focus]').forEach(button=>button.addEventListener('click', ()=>document.getElementById(button.dataset.barcodeFocus)?.focus()));
     retry.addEventListener('click', ()=>start(devices.value));
     refocus.addEventListener('click', () => {
         const deviceId = stream?.getVideoTracks()[0]?.getSettings().deviceId || devices.value;
         start(deviceId, true);
     });
     devices.addEventListener('change', ()=>start(devices.value));
-    document.getElementById('closeBarcodeCamera').addEventListener('click', finish);
-    document.getElementById('cancelBarcodeCamera').addEventListener('click', ()=> {
+    root.querySelector('#closeBarcodeCamera').addEventListener('click', finish);
+    root.querySelector('#cancelBarcodeCamera').addEventListener('click', ()=> {
         returnFocus = document.getElementById(opener?.dataset.cameraTarget);
         finish();
     });
     dialog.addEventListener('cancel', finish);
     dialog.addEventListener('close', ()=> { stop(); (returnFocus || opener)?.focus(); });
-    document.addEventListener('visibilitychange', ()=> { if (document.hidden && dialog.open) finish(); });
-    window.addEventListener('pagehide', finish);
+    document.addEventListener('visibilitychange', ()=> { if (document.hidden && dialog.open) finish(); }, { signal });
+    window.addEventListener('pagehide', finish, { signal });
+    signal?.addEventListener('abort', finish, { once: true });
 }

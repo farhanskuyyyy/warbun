@@ -94,6 +94,40 @@ class OperationsTest extends TestCase
             ->assertViewHas('dailySales', fn ($days) => $days->isEmpty())->assertDontSee('id="dashboard-sales-trend"', false);
     }
 
+    public function test_workspace_form_redirect_preserves_flash_and_the_destination_fragment(): void
+    {
+        $headers = ['Accept' => 'text/html', 'X-Requested-With' => 'XMLHttpRequest', 'X-Warbun-Workspace' => '1'];
+        $this->from(route('opnames.index'))->post(route('opnames.store'), [
+            'reason' => 'Workspace count', 'items' => [['product_id' => $this->product->id, 'physical_stock' => 17]],
+        ], $headers)->assertNoContent()->assertHeader('X-Warbun-Location', route('opnames.index').'#opname-history')
+            ->assertSessionHas('success');
+        $this->assertDatabaseHas('stock_opnames', ['reason' => 'Workspace count']);
+        $this->assertEquals(20, $this->product->fresh()->current_stock);
+
+        $this->from(route('opnames.index'))->post(route('opnames.store'), ['reason' => 'Keep this input'], $headers)
+            ->assertNoContent()->assertHeader('X-Warbun-Location', route('opnames.index'))
+            ->assertSessionHasErrors('items')->assertSessionHasInput('reason', 'Keep this input');
+        $this->assertDatabaseCount('stock_opnames', 1);
+    }
+
+    public function test_workspace_header_does_not_allow_direct_access_or_stock_changes(): void
+    {
+        $customer = $this->customer();
+        $headers = ['Accept' => 'text/html', 'X-Requested-With' => 'XMLHttpRequest', 'X-Warbun-Workspace' => '1'];
+        $this->actingAs($customer->user)->get(route('inventory.index'), $headers)->assertForbidden();
+        $this->post(route('inventory.stock-in'), ['product_id' => $this->product->id, 'quantity' => 5, 'reason' => 'Restock'], $headers)->assertForbidden();
+        $this->assertEquals(20, $this->product->fresh()->current_stock);
+    }
+
+    public function test_workspace_guest_redirect_retains_the_intended_page(): void
+    {
+        auth()->forgetGuards();
+        $this->get(route('dashboard'), ['Accept' => 'text/html', 'X-Requested-With' => 'XMLHttpRequest', 'X-Warbun-Workspace' => '1'])
+            ->assertNoContent()
+            ->assertHeader('X-Warbun-Location', route('login'))
+            ->assertSessionHas('url.intended', route('dashboard'));
+    }
+
     private function customer(): Customer
     {
         $user = User::factory()->create();
