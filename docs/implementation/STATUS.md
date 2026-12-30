@@ -27,7 +27,7 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 - Pekerjaan terakhir adalah verifikasi koneksi bot Telegram dan dukungan alias token `TELEGRAM_TOKEN` (`426e6bf`).
 - Perubahan pengguna pada `.DS_Store` berada di luar commit.
 - Pemeriksaan mencakup lookup Bot API live, format tiga ID topik, prioritas token, 16 tes Telegram pada SQLite in-memory, dan Pint.
-- Aktivasi berikutnya memerlukan `TELEGRAM_STAFF`, migrasi draft, dan uji pengiriman ke tiga topik. [Panduan aktivasi](../../README.md#pencatatan-utang-dan-kasir-pos-di-telegram).
+- Migrasi draft sudah dijalankan di MySQL development lokal. Aktivasi berikutnya memerlukan `TELEGRAM_STAFF`, worker, poller, dan uji pengiriman ke tiga topik. [Panduan aktivasi](../../README.md#pencatatan-utang-dan-kasir-pos-di-telegram).
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -49,6 +49,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Handoff berikutnya
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
+
+### 30 Desember 2026 · Persiapan tombol Telegram
+
+Pemetaan `TELEGRAM_STAFF` belum tersedia, sehingga tombol aksi belum dimasukkan ke pesan dan poller belum bisa berjalan. Hanya migrasi penyimpanan draft yang dijalankan pada database MySQL development lokal. Telegram mengonfirmasi bot dan tujuan forum saat pemeriksaan sebelumnya. [Hasil pemeriksaan](../../QA_REPORT.md#persiapan-tombol-telegram--30-desember-2026).
 
 ### 30 Desember 2026 · Verifikasi konfigurasi Telegram
 

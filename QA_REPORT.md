@@ -533,3 +533,8 @@ Commit `426e6bf`. Nama utama `TELEGRAM_BOT_TOKEN` diprioritaskan jika kedua nama
 - PASS — Lookup Telegram live mengautentikasi bot. Setelah menambahkan tanda minus pada Chat ID lokal, `getChat` menemukan supergrup dengan topik dan `getChatMember` mengonfirmasi bot adalah anggota. Mode lokal memakai polling dan bot tidak punya webhook aktif. Ketiga Thread ID terisi, berbeda, dan lolos validasi format.
 - PASS — Cek alias/prioritas token dengan nilai dummy, 16 tes dan 152 assertion Telegram di SQLite in-memory, Pint dan `git diff --check`.
 - NOT RUN — Pengiriman dan klik di topik live. `TELEGRAM_STAFF` masih kosong dan tabel draft belum tersedia pada database lokal. Pemeriksaan database bersifat baca saja.
+
+## Persiapan tombol Telegram · 30 Desember 2026
+
+- PASS — `php artisan migrate --path=database/migrations/2026_12_30_000001_create_telegram_operation_drafts.php --no-interaction` di MySQL development lokal. `migrate:status` mengonfirmasi migrasi tercatat. Upgrade dan rollback sudah diuji sebelumnya pada MySQL disposable.
+- BLOCKED — Tombol transaksi menunggu pemetaan `TELEGRAM_STAFF`. Saat pemeriksaan, pool worker dan poller belum berjalan dan antrean alert Telegram kosong. Pesan order memperoleh tombol aksi yang sesuai status ketika dirender setelah aktivasi.
