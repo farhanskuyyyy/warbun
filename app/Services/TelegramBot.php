@@ -94,14 +94,19 @@ class TelegramBot
             $response = Http::acceptJson()->connectTimeout(2)->timeout($timeout)->withoutRedirecting()
                 ->post("https://api.telegram.org/bot{$token}/{$method}", $payload);
         } catch (ConnectionException) {
-            throw new RuntimeException("Telegram {$method} connection failed.");
+            throw new TelegramTemporaryFailure("Telegram {$method} connection failed.");
         }
         if ($method === 'editMessageText' && $response->status() === 400
             && str_contains((string) $response->json('description'), 'message is not modified')) {
             return null;
         }
         if (! $response->successful() || $response->json('ok') !== true) {
-            throw new RuntimeException("Telegram {$method} failed (HTTP {$response->status()}).");
+            $status = $response->status();
+            $message = "Telegram {$method} failed (HTTP {$status}).";
+            if ($status === 429 || $status >= 500) {
+                throw new TelegramTemporaryFailure($message, max(1, (int) $response->json('parameters.retry_after', 3)));
+            }
+            throw new RuntimeException($message);
         }
 
         return $response->json('result');

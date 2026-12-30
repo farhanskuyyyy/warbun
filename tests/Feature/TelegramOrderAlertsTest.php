@@ -205,6 +205,34 @@ class TelegramOrderAlertsTest extends TestCase
         $this->postJson(route('telegram.webhook'), [])->assertNotFound();
     }
 
+    public function test_poller_recovers_from_temporary_errors_and_stops_on_invalid_credentials(): void
+    {
+        config(['telegram.callback_mode' => 'poll']);
+        $calls = 0;
+        Http::fake(function (Request $request) use (&$calls) {
+            $calls++;
+            if ($calls === 1) {
+                return Http::failedConnection();
+            }
+            if ($calls === 2) {
+                return Http::response(['ok' => false, 'parameters' => ['retry_after' => 1]], 429);
+            }
+            if ($calls === 3) {
+                return Http::response(['ok' => true, 'result' => [['update_id' => 740]]]);
+            }
+            $this->assertSame(741, $request['offset']);
+
+            return Http::response(['ok' => false], 401);
+        });
+
+        $this->artisan('warbun:telegram-poll')
+            ->expectsOutput('Telegram getUpdates connection failed. Retrying in 3 seconds.')
+            ->expectsOutput('Telegram getUpdates failed (HTTP 429). Retrying in 1 seconds.')
+            ->expectsOutput('Telegram getUpdates failed (HTTP 401).')
+            ->assertExitCode(1);
+        $this->assertSame(4, $calls);
+    }
+
     private function order(): Order
     {
         return Order::create([

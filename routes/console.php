@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\TelegramOrderAlerts;
+use App\Services\TelegramTemporaryFailure;
 use App\Services\TelegramUpdates;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -41,6 +42,7 @@ Artisan::command('warbun:telegram-poll {--once : Check for one update and exit}'
     $key = 'warbun:telegram:'.strstr((string) config('telegram.bot_token'), ':', before_needle: true);
     $lock = Cache::lock($key.':poll', 60);
     do {
+        $retryAfter = 0;
         if (! $lock->get()) {
             $this->error('A poller is already handling Telegram updates for this bot.');
 
@@ -62,12 +64,23 @@ Artisan::command('warbun:telegram-poll {--once : Check for one update and exit}'
                     $this->warn($error->getMessage());
                 }
             }
+        } catch (TelegramTemporaryFailure $error) {
+            if ($this->option('once')) {
+                $this->error($error->getMessage());
+
+                return 1;
+            }
+            $retryAfter = $error->retryAfter;
+            $this->warn($error->getMessage()." Retrying in {$retryAfter} seconds.");
         } catch (RuntimeException $error) {
             $this->error($error->getMessage());
 
             return 1;
         } finally {
             $lock->release();
+        }
+        if ($retryAfter) {
+            sleep($retryAfter);
         }
     } while (! $this->option('once'));
 
