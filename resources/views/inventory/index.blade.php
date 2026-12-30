@@ -5,75 +5,82 @@
 
 @section('content')
 <div class="space-y-4">
-    <!-- Stats Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-white rounded-xl p-4 border border-gray-100">
-            <p class="text-xs text-gray-500 uppercase">{{ __('Total Products') }}</p>
-            <p class="text-2xl font-bold text-primary">{{ $stockSummary->count() }}</p>
-        </div>
-        <div class="bg-white rounded-xl p-4 border border-gray-100">
-            <p class="text-xs text-gray-500 uppercase">{{ __('Low Stock') }}</p>
-            <p class="text-2xl font-bold text-orange-500">{{ $lowStockCount }}</p>
-        </div>
-        <div class="bg-white rounded-xl p-4 border border-gray-100">
-            <p class="text-xs text-gray-500 uppercase">{{ __('Out of Stock') }}</p>
-            <p class="text-2xl font-bold text-red-500">{{ $outOfStockCount }}</p>
+    <nav class="inventory-stock-filters" aria-label="{{ __('Filter stock by status') }}">
+        @foreach([
+            'all' => [__('All products'), $stockProducts->count()],
+            'restock' => [__('Needs restock'), $lowStockCount],
+            'out' => [__('Out of stock'), $outOfStockCount],
+        ] as $status => [$label, $count])
+            <a href="{{ route('inventory.index', $status === 'all' ? [] : ['stock_status' => $status]) }}#stock-summary"
+                @if($stockStatus === $status) aria-current="page" @endif>
+                <span>{{ $label }}</span>
+                <strong>{{ $count }}</strong>
+            </a>
+        @endforeach
+    </nav>
+
+    <div class="record-toolbar">
+        <div class="record-toolbar-actions">
+            @can('inventory.stock-in')
+                <button type="button" data-inventory-stock-in class="button-primary" aria-haspopup="dialog" aria-controls="stockInModal">{{ __('+ Stock In') }}</button>
+            @endcan
+            @can('inventory.stock-out')
+                <button type="button" onclick="document.getElementById('stockOutModal').showModal()" class="button-secondary">{{ __('- Stock Out') }}</button>
+            @endcan
+            @can('inventory.adjust')
+                <button type="button" onclick="document.getElementById('adjustModal').showModal()" class="button-secondary">{{ __('Adjust Stock') }}</button>
+            @endcan
         </div>
     </div>
 
-    <!-- Action Buttons -->
-    <div class="flex gap-2">
-        <button onclick="document.getElementById('stockInModal').showModal()" class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700">
-            {{ __('+ Stock In') }}
-        </button>
-        <button onclick="document.getElementById('stockOutModal').showModal()" class="px-4 py-2 bg-orange-500 text-white rounded-lg text-sm font-medium hover:bg-orange-600">
-            {{ __('- Stock Out') }}
-        </button>
-        <button onclick="document.getElementById('adjustModal').showModal()" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">
-            {{ __('Adjust Stock') }}
-        </button>
-    </div>
-
-    <!-- Stock Summary -->
-    <div class="bg-white rounded-xl border border-gray-100 overflow-x-auto">
-        <div class="px-4 py-3 border-b border-gray-200">
-            <h3 class="font-semibold text-gray-800">{{ __('Stock Summary') }}</h3>
+    <section id="stock-summary" class="record-section inventory-stock-summary" aria-labelledby="stock-summary-title">
+        <h2 id="stock-summary-title">{{ match($stockStatus) { 'restock' => __('Needs restock'), 'out' => __('Out of stock'), default => __('Stock Summary') } }}</h2>
+        <div class="record-table-frame">
+            <x-cms-table aria-labelledby="stock-summary-title" class="record-table text-sm">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ __('Product') }}</th>
+                        <th scope="col">{{ __('Supplier') }}</th>
+                        <th scope="col" class="record-number">{{ __('Min Stock') }}</th>
+                        <th scope="col" class="record-number">{{ __('Current Stock') }}</th>
+                        <th scope="col">{{ __('Status') }}</th>
+                        @can('inventory.stock-in')
+                            <th scope="col" class="record-action-cell" data-dt-order="disable">{{ __('Actions') }}</th>
+                        @endcan
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($stockSummary as $product)
+                        <tr data-stock-product="{{ $product->id }}">
+                            <td><strong class="record-name">{{ $product->name }}</strong><div class="record-reference">{{ $product->sku }}</div></td>
+                            <td>{{ $product->supplier?->name ?? __('No supplier assigned') }}</td>
+                            <td class="record-number">{{ $product->minimum_stock }}</td>
+                            <td class="record-number record-emphasis">{{ $product->current_stock }}</td>
+                            <td>
+                                @if($product->current_stock <= 0)
+                                    <span class="record-status record-status--negative">{{ __('Out of stock') }}</span>
+                                @elseif($product->current_stock <= $product->minimum_stock)
+                                    <span class="record-status">{{ __('Low Stock') }}</span>
+                                @else
+                                    <span class="record-status record-status--active">{{ __('In Stock') }}</span>
+                                @endif
+                            </td>
+                            @can('inventory.stock-in')
+                                <td class="record-action-cell">
+                                    <button type="button" class="record-link" data-inventory-stock-in="{{ $product->id }}" aria-haspopup="dialog"
+                                        aria-controls="stockInModal" aria-label="{{ __('Receive stock for :product', ['product' => $product->name]) }}">{{ __('Stock In') }}</button>
+                                </td>
+                            @endcan
+                        </tr>
+                    @empty
+                        <tr><td colspan="{{ auth()->user()->can('inventory.stock-in') ? 6 : 5 }}" class="record-empty">
+                            {{ match($stockStatus) { 'restock' => __('No products need restocking.'), 'out' => __('No products are out of stock.'), default => __('No products found') } }}
+                        </td></tr>
+                    @endforelse
+                </tbody>
+            </x-cms-table>
         </div>
-        <x-cms-table aria-label="{{ __('Stock summary') }}" class="w-full text-sm">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Product') }}</th>
-                    <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('SKU') }}</th>
-                    <th class="text-right px-4 py-3 font-medium text-gray-600">{{ __('Min Stock') }}</th>
-                    <th class="text-right px-4 py-3 font-medium text-gray-600">{{ __('Current Stock') }}</th>
-                    <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Status') }}</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($stockSummary as $product)
-                <tr class="border-t border-gray-100">
-                    <td class="px-4 py-3 font-medium">{{ $product->name }}</td>
-                    <td class="px-4 py-3 text-gray-500 font-mono text-xs">{{ $product->sku }}</td>
-                    <td class="px-4 py-3 text-right">{{ $product->minimum_stock }}</td>
-                    <td class="px-4 py-3 text-right font-bold {{ $product->current_stock <= 0 ? 'text-red-600' : ($product->current_stock <= $product->minimum_stock ? 'text-orange-500' : '') }}">
-                        {{ $product->current_stock }}
-                    </td>
-                    <td class="px-4 py-3">
-                        @if($product->current_stock <= 0)
-                            <span class="px-2 py-1 text-xs rounded-full bg-red-100 text-red-700">{{ __('Out of Stock') }}</span>
-                        @elseif($product->current_stock <= $product->minimum_stock)
-                            <span class="px-2 py-1 text-xs rounded-full bg-orange-100 text-orange-700">{{ __('Low Stock') }}</span>
-                        @else
-                            <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-700">{{ __('In Stock') }}</span>
-                        @endif
-                    </td>
-                </tr>
-                @empty
-                <tr><td colspan="5" class="px-4 py-8 text-center text-gray-500">{{ __('No products found') }}</td></tr>
-                @endforelse
-            </tbody>
-        </x-cms-table>
-    </div>
+    </section>
 
     <!-- Transaction History -->
     <div class="bg-white rounded-xl border border-gray-100 overflow-x-auto">
@@ -120,38 +127,49 @@
 </div>
 
 <!-- Stock In Modal -->
-<dialog id="stockInModal" aria-labelledby="stockInModal-title" class="w-full max-w-md rounded-xl p-0">
+@can('inventory.stock-in')
+@php($restoreStockIn = old('inventory_form') === 'stock-in' && $errors->any())
+<dialog id="stockInModal" aria-labelledby="stockInModal-title" class="w-full max-w-md rounded-xl p-0"
+    @if($restoreStockIn) data-restore-stock-in @endif>
     <div class="bg-white rounded-xl p-6 w-full max-w-md">
         <h3 id="stockInModal-title" class="text-lg font-semibold mb-4">{{ __('Stock In') }}</h3>
         <form action="{{ route('inventory.stock-in') }}" method="POST">
             @csrf
+            <input type="hidden" name="inventory_form" value="stock-in">
+            @if($restoreStockIn)
+                <ul class="record-negative mb-3" role="alert" data-stock-in-errors>
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            @endif
             <div class="space-y-4">
                 <div>
                     <label for="stockInModal-product_id" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Product *') }}</label>
                     <select id="stockInModal-product_id" name="product_id" required class="w-full px-4 py-2 border border-gray-300 rounded-lg">
                         <option value="">{{ __('Select Product') }}</option>
-                        @foreach(\App\Models\Product::where('is_active', true)->orderBy('name')->get() as $p)
-                            <option value="{{ $p->id }}">{{ $p->name }} ({{ $p->sku }})</option>
+                        @foreach($stockProducts as $p)
+                            <option value="{{ $p->id }}" @selected($restoreStockIn && old('product_id') == $p->id)>{{ $p->name }} ({{ $p->sku }})</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <label for="stockInModal-quantity" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Quantity *') }}</label>
-                        <input id="stockInModal-quantity" type="number" name="quantity" min="1" required class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                        <input id="stockInModal-quantity" type="number" name="quantity" min="1" required value="{{ $restoreStockIn ? old('quantity') : '' }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
                     </div>
                     <div>
                         <label for="stockInModal-unit_cost" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Unit Cost (Rp)') }}</label>
-                        <input id="stockInModal-unit_cost" type="number" name="unit_cost" min="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                        <input id="stockInModal-unit_cost" type="number" name="unit_cost" min="0" step="0.01" value="{{ $restoreStockIn ? old('unit_cost') : '' }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
                     </div>
                 </div>
                 <div>
                     <label for="stockInModal-reason" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Reason *') }}</label>
-                    <input id="stockInModal-reason" type="text" name="reason" required class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="{{ __('e.g., Purchase, Return') }}">
+                    <input id="stockInModal-reason" type="text" name="reason" required class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="{{ __('e.g., Purchase, Return') }}" value="{{ $restoreStockIn ? old('reason') : '' }}">
                 </div>
                 <div>
                     <label for="stockInModal-notes" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Notes') }}</label>
-                    <textarea id="stockInModal-notes" name="notes" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-lg"></textarea>
+                    <textarea id="stockInModal-notes" name="notes" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-lg">{{ $restoreStockIn ? old('notes') : '' }}</textarea>
                 </div>
             </div>
             <div class="flex gap-2 mt-6">
@@ -161,6 +179,33 @@
         </form>
     </div>
 </dialog>
+@push('scripts')
+<script type="module">
+    const stockIn = document.getElementById('stockInModal');
+    const form = stockIn.querySelector('form');
+    const product = form.elements.product_id;
+
+    document.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-inventory-stock-in]');
+        if (!button || stockIn.open) return;
+
+        const productId = button.dataset.inventoryStockIn;
+        for (const name of ['quantity', 'unit_cost', 'reason', 'notes']) {
+            form.elements.namedItem(name).value = '';
+        }
+        const errors = form.querySelector('[data-stock-in-errors]');
+        if (errors) errors.hidden = true;
+        product.value = productId || '';
+        stockIn.showModal();
+        (product.value ? form.elements.quantity : product).focus();
+    });
+
+    if (stockIn.hasAttribute('data-restore-stock-in')) {
+        stockIn.showModal();
+    }
+</script>
+@endpush
+@endcan
 
 <!-- Stock Out Modal -->
 <dialog id="stockOutModal" aria-labelledby="stockOutModal-title" class="w-full max-w-md rounded-xl p-0">
@@ -173,7 +218,7 @@
                     <label for="stockOutModal-product_id" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Product *') }}</label>
                     <select id="stockOutModal-product_id" name="product_id" required class="w-full px-4 py-2 border border-gray-300 rounded-lg">
                         <option value="">{{ __('Select Product') }}</option>
-                        @foreach(\App\Models\Product::where('is_active', true)->where('current_stock', '>', 0)->orderBy('name')->get() as $p)
+                        @foreach($stockProducts->where('current_stock', '>', 0) as $p)
                             <option value="{{ $p->id }}">{{ $p->name }} ({{ $p->sku }}) - {{ __('Stock') }}: {{ $p->current_stock }}</option>
                         @endforeach
                     </select>
@@ -210,7 +255,7 @@
                     <label for="adjustModal-product_id" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Product *') }}</label>
                     <select id="adjustModal-product_id" name="product_id" required class="w-full px-4 py-2 border border-gray-300 rounded-lg">
                         <option value="">{{ __('Select Product') }}</option>
-                        @foreach(\App\Models\Product::where('is_active', true)->orderBy('name')->get() as $p)
+                        @foreach($stockProducts as $p)
                             <option value="{{ $p->id }}">{{ $p->name }} ({{ $p->sku }}) - {{ __('Current') }}: {{ $p->current_stock }}</option>
                         @endforeach
                     </select>

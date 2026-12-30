@@ -85,6 +85,57 @@ const routes = {
         assert.match(await rows.first().innerText(), /Kapal Api/);
 
         await page.setViewportSize({ width: 1440, height: 960 });
+        await page.evaluate(() => localStorage.setItem('warbun_theme', 'light'));
+        await page.goto('/inventory');
+        const stockProduct = await page.locator('#adjustModal-product_id option').filter({ hasText: /\(IND-001\)/ }).getAttribute('value');
+        const stockCsrf = await page.locator('#adjustModal [name=_token]').inputValue();
+        const adjustment = await page.request.post('/inventory/adjust', {
+            form: { _token: stockCsrf, product_id: stockProduct, new_quantity: '0', reason: 'QA empty stock' },
+            maxRedirects: 0,
+        });
+        assert.equal(adjustment.status(), 302);
+        await page.goto('/dashboard');
+        await page.locator('a[href$="stock_status=restock#stock-summary"]').click();
+        assert.equal(new URL(page.url()).searchParams.get('stock_status'), 'restock');
+        const restock = page.locator('#stock-summary');
+        await restock.locator('.dt-container').waitFor();
+        const restockRow = restock.locator(`[data-stock-product="${stockProduct}"]`);
+        assert.match(await restockRow.innerText(), /Indomie Goreng/);
+        await page.screenshot({ path: path.join(output, 'inventory-restock-light.png') });
+
+        await page.locator('.inventory-stock-filters a[href$="stock_status=out#stock-summary"]').click();
+        assert.equal(new URL(page.url()).searchParams.get('stock_status'), 'out');
+        const stockLink = restockRow.locator('[data-inventory-stock-in]');
+        await stockLink.press('Enter');
+        const receive = page.locator('#stockInModal');
+        assert(await receive.isVisible());
+        assert.equal(await receive.locator('[name=product_id]').inputValue(), stockProduct);
+        assert(await receive.locator('[name=quantity]').evaluate(field => field === document.activeElement));
+        await page.keyboard.press('Escape');
+        await receive.waitFor({ state: 'hidden' });
+        assert(await stockLink.evaluate(button => button === document.activeElement));
+
+        await page.evaluate(() => localStorage.setItem('warbun_theme', 'dark'));
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.reload();
+        await stockLink.click();
+        await receive.locator('[name=quantity]').fill('0');
+        await receive.locator('[name=reason]').fill('QA restock receipt');
+        await receive.locator('form').evaluate(form => { form.noValidate = true; });
+        await receive.locator('button[type=submit]').click();
+        await receive.locator('[data-stock-in-errors]').waitFor();
+        assert.equal(await receive.locator('[name=product_id]').inputValue(), stockProduct);
+        assert.equal(await receive.locator('[name=reason]').inputValue(), 'QA restock receipt');
+        await page.screenshot({ path: path.join(output, 'inventory-restock-correction-dark-mobile.png') });
+        await receive.locator('[name=quantity]').fill('500');
+        await receive.locator('[name=unit_cost]').fill('2500.25');
+        await receive.locator('button[type=submit]').click();
+        await receive.waitFor({ state: 'hidden' });
+        assert.equal(new URL(page.url()).searchParams.get('stock_status'), 'out');
+        assert.equal(await restockRow.count(), 0);
+        await page.locator('main [role=status]').filter({ hasText: /Stok/ }).waitFor();
+
+        await page.setViewportSize({ width: 1440, height: 960 });
         await page.goto('/stock-opnames');
         const stockTable = page.locator('.dt-container');
         const form = page.locator('form').filter({ has: stockTable });

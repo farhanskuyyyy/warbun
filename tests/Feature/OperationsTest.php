@@ -53,6 +53,29 @@ class OperationsTest extends TestCase
         app(StockService::class)->change($this->product->id, 20, 'Initial stock', 'initial');
     }
 
+    public function test_restock_filters_active_products_and_respects_stock_in_permissions(): void
+    {
+        $this->product->update(['minimum_stock' => 20]);
+        $out = $this->product->replicate();
+        $out->fill(['name' => 'Empty', 'sku' => 'EMPTY', 'current_stock' => 0])->save();
+        $healthy = $this->product->replicate();
+        $healthy->fill(['name' => 'Healthy', 'sku' => 'HEALTHY', 'current_stock' => 25])->save();
+        $archived = $this->product->replicate();
+        $archived->fill(['name' => 'Inactive', 'sku' => 'INACTIVE', 'current_stock' => 0, 'is_active' => false])->save();
+
+        $this->get(route('dashboard'))->assertOk()->assertSee(route('inventory.index', ['stock_status' => 'restock']).'#stock-summary');
+        $restock = $this->get(route('inventory.index', ['stock_status' => 'restock']))->assertOk()
+            ->assertViewHas('lowStockCount', 2)->assertViewHas('outOfStockCount', 1)
+            ->assertSee('data-inventory-stock-in="'.$out->id.'"', false)->viewData('stockSummary');
+        $this->assertSame([$out->id, $this->product->id], $restock->pluck('id')->values()->all());
+        $empty = $this->get(route('inventory.index', ['stock_status' => 'out']))->assertOk()->viewData('stockSummary');
+        $this->assertSame([$out->id], $empty->pluck('id')->values()->all());
+
+        $this->actingAs(User::where('email', 'kasir@warbun.local')->firstOrFail())
+            ->get(route('inventory.index', ['stock_status' => 'restock']))->assertOk()
+            ->assertDontSee('data-inventory-stock-in', false);
+    }
+
     private function customer(): Customer
     {
         $user = User::factory()->create();
