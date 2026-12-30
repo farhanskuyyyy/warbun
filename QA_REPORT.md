@@ -544,3 +544,15 @@ Commit `426e6bf`. Nama utama `TELEGRAM_BOT_TOKEN` diprioritaskan jika kedua nama
 - PASS — Bot API menerima pesan pairing dari satu pengirim di chat pribadi. Pemetaan lokal mengarah ke Admin Warbun ID 1 yang aktif. Prasyarat tabel draft, konfigurasi polling, dan queue database lulus.
 - PASS — `php artisan warbun:telegram-poll` dan `php artisan queue:work --sleep=2` berjalan sebagai proses lokal. Offset polling tersimpan dan jumlah update tertunda turun menjadi nol.
 - NOT RUN — Pengiriman pesanan dan draft transaksi ke topik grup oleh staf. Pengguna dapat memeriksa draft POS dengan perintah contoh lalu menekan Batal.
+
+## Aksi restok dan pemulihan poller Telegram · 30 Desember 2026
+
+Daftar Perlu Restok (`7a5805e`) dapat dibuka dari Dasbor. Persediaan bisa difilter untuk stok habis atau stok yang mencapai batas minimum. Tabel menampilkan pemasok dan membuka form Stok Masuk dengan produk terpilih bagi staf yang memiliki izin.
+
+- PASS — `node scripts/qa-cms-tables.cjs` di Chrome dengan SQLite disposable, mencakup 24 route dan 28 DataTable. Alur restok mencakup filter dari dasbor, aksi baris dengan keyboard, fokus jumlah dan pengembalian fokus saat Escape, koreksi input melalui form yang terbuka kembali, pencatatan stok dengan harga modal desimal, dan produk keluar dari filter Stok habis setelah tersimpan. Tampilan terang di desktop dan dialog koreksi gelap di mobile ditinjau.
+- PASS — `php vendor/bin/phpunit --no-progress` pada PHP 8.3 dan SQLite in-memory, 152 tes dan 1.348 assertion. Regresi mencakup batas minimum, produk nonaktif, izin aksi stok, serta gangguan koneksi dan pembatasan frekuensi polling. `npm run build`, `vendor/bin/pint --test`, `node --check scripts/qa-cms-tables.cjs`, dan `git diff --check` lulus.
+
+Poller lokal sebelumnya keluar setelah koneksi `getUpdates` gagal. Perbaikan (`e36e826`) mencoba lagi dengan offset yang sama setelah gangguan koneksi, HTTP 429, atau HTTP 5xx. Lock dilepas sebelum menunggu. Telegram menentukan jeda jika menyertakan `retry_after`. [Telegram Bot API](https://core.telegram.org/bots/api#responseparameters).
+
+- PASS — Poller dijalankan ulang pada konfigurasi lokal yang sudah dipasangkan. Worker dan poller terlihat aktif, dan jumlah update tertunda turun dari empat ke nol.
+- NOT RUN — Klik tombol dan konfirmasi draft transaksi di topik Telegram live. Pemeriksaan baca saja belum menemukan draft POS baru. Safari dan HP fisik juga belum diuji.

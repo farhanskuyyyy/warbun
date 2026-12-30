@@ -23,11 +23,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 ## Resume record
 
-- Branch awal `main` pada `4d20be9`.
-- Pekerjaan terakhir adalah verifikasi koneksi bot Telegram dan dukungan alias token `TELEGRAM_TOKEN` (`426e6bf`).
+- Branch awal `main` pada `3b0572b`.
+- Perlu Restok (`7a5805e`) dan pemulihan poller Telegram (`e36e826`) selesai di commit lokal.
 - Perubahan pengguna pada `.DS_Store` berada di luar commit.
-- Pemeriksaan mencakup lookup Bot API live, format tiga ID topik, prioritas token, 16 tes Telegram pada SQLite in-memory, dan Pint.
-- MySQL lokal sudah memiliki tabel draft. Akun Telegram yang diverifikasi telah dipasangkan ke Admin Warbun. Worker dan poller aktif saat diperiksa. Pemeriksaan berikutnya adalah kirim perintah di topik dan lihat draft yang terbentuk. [Panduan aktivasi](../../README.md#pencatatan-utang-dan-kasir-pos-di-telegram).
+- PHPUnit lulus 152 tes dan 1.348 assertion. Regresi CMS Chrome lulus di 24 route dan 28 tabel, termasuk alur koreksi dan pencatatan restok. Build dan Pint lulus.
+- Worker dan poller aktif saat diperiksa. Update Telegram tertunda turun ke nol. Saat staf siap, verifikasi alur grup dengan membuat draft di topik Kasir POS dan membatalkannya melalui tombol. [Panduan aktivasi](../../README.md#pencatatan-utang-dan-kasir-pos-di-telegram).
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -49,6 +49,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Handoff berikutnya
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
+
+### 30 Desember 2026 · Aksi restok dan pemulihan poller Telegram
+
+Commit `7a5805e` menambahkan filter persediaan, jalan pintas Dasbor, kolom pemasok, dan aksi Stok Masuk pada baris produk. Perubahan mencakup `InventoryController`, Blade Dasbor dan Persediaan, CSS, terjemahan, serta tes fitur dan browser CMS. Commit `e36e826` menambahkan percobaan ulang sementara pada `TelegramBot` dan perintah poller, dengan regresi di `TelegramOrderAlertsTest`. Verifikasi grup masih menunggu percobaan staf di topik yang dikonfigurasi. [Hasil QA](../../QA_REPORT.md#aksi-restok-dan-pemulihan-poller-telegram--30-desember-2026).
 
 ### 30 Desember 2026 · Pairing Admin dan polling Telegram lokal
 
