@@ -86,6 +86,33 @@ const routes = {
         await page.goto('/dashboard');
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
         await page.screenshot({ path: path.join(output, 'dashboard-overview-320-dark.png'), fullPage: true });
+
+        await page.setViewportSize({ width: 1440, height: 960 });
+        await page.goto('/pos/history');
+        const history = page.locator('.sales-history-frame');
+        const historyFilters = history.locator('[data-cms-table-filters]');
+        const historySearch = history.locator('.dt-search input');
+        await historySearch.waitFor();
+        const historyToolbar = history.locator('.dt-layout-row').filter({ has: page.locator('[data-cms-table-filters]') });
+        assert.equal(await historyToolbar.locator('.dt-search').count(), 1);
+        assert.equal(await history.evaluate(frame => getComputedStyle(frame).borderTopWidth), '0px');
+        const historyCells = history.locator('tbody tr').first().locator('td');
+        assert.equal(await historyCells.first().evaluate(cell => getComputedStyle(cell).borderInlineStartWidth), '0px');
+        assert.equal(await historyCells.last().evaluate(cell => getComputedStyle(cell).borderInlineEndWidth), '0px');
+        const date = (await history.locator('tbody time').first().getAttribute('datetime')).slice(0, 10);
+        await historySearch.fill('Demo Kasir');
+        await page.waitForURL(url => url.searchParams.get('table_search') === 'Demo Kasir');
+        await historyFilters.locator('[name="date_from"]').fill(date);
+        await historyFilters.locator('[name="date_to"]').fill(date);
+        await historyFilters.locator('button[type=submit]').click();
+        await page.waitForURL(url => url.searchParams.get('date_from') === date && url.searchParams.get('date_to') === date && url.searchParams.get('table_search') === 'Demo Kasir');
+        await historySearch.waitFor();
+        assert((await history.locator('tbody time').count()) > 0);
+        assert(await history.locator('tbody time').evaluateAll((times, date) => times.every(time => time.dateTime.startsWith(date)), date));
+        await page.screenshot({ path: path.join(output, 'cms-sales-history-1440-dark.png') });
+        await page.setViewportSize({ width: 320, height: 844 });
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+        await page.screenshot({ path: path.join(output, 'cms-sales-history-320-dark.png') });
         await page.evaluate(() => localStorage.setItem('warbun_theme', 'light'));
 
         for (const [url, count] of Object.entries(routes)) {

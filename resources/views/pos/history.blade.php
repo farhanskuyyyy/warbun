@@ -3,51 +3,56 @@
 @section('header', __('Sales History'))
 
 @section('content')
-<div class="space-y-4">
-    <div class="bg-white rounded-xl p-4 border border-gray-100">
-        <form method="GET" class="flex flex-wrap gap-2">
-            <input type="date" name="date_from" value="{{ request('date_from') }}" class="px-4 py-2 border border-gray-300 rounded-lg text-sm">
-            <span class="self-center text-gray-500">to</span>
-            <input type="date" name="date_to" value="{{ request('date_to') }}" class="px-4 py-2 border border-gray-300 rounded-lg text-sm">
-            <button type="submit" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200">{{ __('Filter') }}</button>
-        </form>
-    </div>
+<div class="record-table-frame sales-history-frame">
+    <form action="{{ route('pos.history') }}" method="GET" class="record-filters" data-cms-table-filters>
+        @php($tableSearch = request('table_search', ''))
+        <input type="hidden" name="table_search" value="{{ $tableSearch }}" data-preserve-table-search @disabled($tableSearch === '')>
+        <label class="field">
+            {{ __('From date') }}
+            <input type="date" name="date_from" value="{{ request('date_from') }}">
+        </label>
+        <label class="field">
+            {{ __('To date') }}
+            <input type="date" name="date_to" value="{{ request('date_to') }}">
+        </label>
+        <button type="submit" class="button-secondary">{{ __('Filter') }}</button>
+    </form>
 
-    <div class="bg-white rounded-xl border border-gray-100 overflow-x-auto">
-        <x-cms-table :records="$sales" class="w-full text-sm">
-            <thead class="bg-gray-50">
+    <x-cms-table :records="$sales" class="record-table sales-history-table" aria-label="{{ __('Sales History') }}">
+        <thead>
+            <tr>
+                <th scope="col">{{ __('Sale #') }}</th>
+                <th scope="col">{{ __('Customer') }}</th>
+                <th scope="col">{{ __('Cashier') }}</th>
+                <th scope="col" class="record-number">{{ __('Total') }}</th>
+                <th scope="col">{{ __('Payment') }}</th>
+                <th scope="col">{{ __('Status') }}</th>
+                <th scope="col">{{ __('Date') }}</th>
+                <th scope="col" class="record-action-cell" data-dt-order="disable">{{ __('Action') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($sales as $sale)
+                @php($paymentStatus = $sale->status === 'refunded' ? 'refunded' : ($sale->debt_amount > 0 ? 'debt' : 'paid'))
                 <tr>
-                    <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Sale #') }}</th>
-                    <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Customer') }}</th>
-                    <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Cashier') }}</th>
-                    <th class="text-right px-4 py-3 font-medium text-gray-600">{{ __('Total') }}</th>
-                    <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Payment') }}</th>
-                    <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Status') }}</th>
-                    <th class="text-left px-4 py-3 font-medium text-gray-600">{{ __('Date') }}</th>
-                    <th data-dt-order="disable" class="text-right px-4 py-3 font-medium text-gray-600">{{ __('Action') }}</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($sales as $sale)
-                <tr class="border-t border-gray-100">
-                    <td class="px-4 py-3 font-medium">{{ $sale->sale_number }}</td>
-                    <td class="px-4 py-3">{{ $sale->customer?->name ?? '-' }}</td>
-                    <td class="px-4 py-3">{{ $sale->user->name }}</td>
-                    <td class="px-4 py-3 text-right font-medium">{{ \App\Support\Money::format($sale->total) }}</td>
-                    <td class="px-4 py-3"><span class="block mb-2">{{ __('status.'.$sale->payment_method) }}</span><x-transaction-status :status="$sale->status === 'refunded' ? 'refunded' : ($sale->debt_amount > 0 ? 'debt' : 'paid')" /></td>
-                    <td class="px-4 py-3">
-                        <x-transaction-status :status="$sale->status" />
+                    <td class="record-reference">{{ $sale->sale_number }}</td>
+                    <td>{{ $sale->customer?->name ?? '—' }}</td>
+                    <td>{{ $sale->user->name }}</td>
+                    <td class="record-number record-emphasis">{{ \App\Support\Money::format($sale->total) }}</td>
+                    <td>
+                        <span class="sales-history-payment">
+                            @if($sale->payment_method !== $paymentStatus)<span>{{ __('status.'.$sale->payment_method) }}</span>@endif
+                            <x-transaction-status :status="$paymentStatus" />
+                        </span>
                     </td>
-                    <td class="px-4 py-3 text-gray-500">{{ $sale->created_at->translatedFormat('d M Y H:i') }}</td>
-                    <td class="px-4 py-3 text-right">
-                        <a href="{{ route('pos.receipt', $sale) }}" class="text-primary hover:text-primary-dark">{{ __('Receipt') }}</a>
-                    </td>
+                    <td><x-transaction-status :status="$sale->status" /></td>
+                    <td><time datetime="{{ $sale->created_at->toAtomString() }}">{{ $sale->created_at->translatedFormat('d M Y H:i') }}</time></td>
+                    <td class="record-action-cell"><a class="record-link" href="{{ route('pos.receipt', $sale) }}">{{ __('Receipt') }}</a></td>
                 </tr>
-                @empty
-                <tr><td colspan="8" class="px-4 py-8 text-center text-gray-500">{{ __('No sales found') }}</td></tr>
-                @endforelse
-            </tbody>
-        </x-cms-table>
-    </div>
+            @empty
+                <tr><td colspan="8" class="record-empty">{{ __('No sales found') }}</td></tr>
+            @endforelse
+        </tbody>
+    </x-cms-table>
 </div>
 @endsection

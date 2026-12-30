@@ -115,6 +115,8 @@ function enhance(table) {
     }));
     const empty = table.querySelector('tbody td[colspan]');
     const fallback = table.nextElementSibling;
+    const preceding = table.previousElementSibling;
+    const filters = preceding?.matches('[data-cms-table-filters]') ? preceding : null;
     const candidateSearch = document.querySelectorAll('main form[method="get" i] input[name="search"]');
     const externalSearch = paginated && candidateSearch.length === 1 ? candidateSearch[0] : null;
     const compactLayout = table.classList.contains('record-table');
@@ -155,7 +157,7 @@ function enhance(table) {
         info: !editable,
         language: { ...labels, emptyTable: empty?.textContent.trim() || labels.emptyTable || 'No records' },
         layout: editable ? { topStart: null, topEnd: null, bottomStart: null, bottomEnd: null } : {
-            topStart: null,
+            topStart: filters,
             topEnd: externalSearch ? null : 'search',
             bottomStart: ['info', 'pageLength'],
             bottomEnd: { paging: { type: 'simple_numbers' } },
