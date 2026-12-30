@@ -44,30 +44,6 @@ function mountMobileCart(root, signal) {
     }, { signal });
 }
 
-function mountMonitor(root, previous) {
-    const dialog = root.querySelector('#monitor-detail');
-    if (!dialog) return;
-    const orders = [...root.querySelectorAll('.monitor-order')];
-    const selected = root.querySelector('[data-monitor-selected]');
-    const dialogBody = dialog.querySelector('[data-monitor-dialog-body]');
-    function select(article, open = false) {
-        const copy = article.cloneNode(true);
-        copy.querySelector('[data-monitor-select]').remove();
-        copy.classList.add('is-detail');
-        selected.replaceChildren(copy.cloneNode(true));
-        if (open && innerWidth < 1200) {
-            dialogBody.replaceChildren(copy);
-            dialog.showModal();
-        }
-    }
-
-    for (const article of orders) article.querySelector('[data-monitor-select]').addEventListener('click', () => select(article, true));
-    dialog.querySelector('[data-monitor-close]').addEventListener('click', () => dialog.close());
-    const restored = previous && orders.find(article => article.dataset.monitorId === previous.monitorId && article.dataset.monitorSource === previous.monitorSource);
-    if (restored) select(restored, previous.open);
-    else if (orders.length) select(orders[0]);
-}
-
 function mountStockIn(root) {
     const dialog = root.querySelector('#stockInModal');
     if (!dialog) return;
@@ -146,7 +122,7 @@ function mountPermissionFilter(root) {
     });
 }
 
-export function mountWorkspacePage(root, signal, monitorState, navigate) {
+export function mountWorkspacePage(root, signal, navigate) {
     mountBarcodeCamera(root, signal);
     mountDeliveryMap(root, signal);
     mountAddressBook(root, signal);
@@ -157,7 +133,6 @@ export function mountWorkspacePage(root, signal, monitorState, navigate) {
     mountPos(root, signal);
     mountShiftClosure(root, navigate);
     mountMobileCart(root, signal);
-    mountMonitor(root, monitorState);
     mountStockIn(root);
     mountCustomerForm(root);
     mountPermissionFilter(root);

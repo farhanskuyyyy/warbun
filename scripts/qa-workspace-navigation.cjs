@@ -33,20 +33,50 @@ assert(output?.includes('warbun-qa-'));
         await page.waitForURL('**/orders/monitor');
 
         await page.setViewportSize({ width: 390, height: 844 });
-        const pendingOrder = page.locator('.monitor-orders [data-monitor-source="online"].status-tone-pending').first();
-        const id = await pendingOrder.getAttribute('data-monitor-id');
-        await pendingOrder.locator('[data-monitor-select]').click();
-        const dialog = page.locator('#monitor-detail');
-        await dialog.getByRole('button', { name: 'Konfirmasi pesanan', exact: true }).click();
-        await dialog.getByRole('button', { name: 'Mulai siapkan', exact: true }).waitFor();
-        assert.equal(await dialog.locator('.monitor-order').getAttribute('data-monitor-id'), id);
-        await page.screenshot({ path: path.join(output, 'monitor-after-save-mobile.png') });
-        await page.setViewportSize({ width: 320, height: 800 });
-        assert(await dialog.locator('.monitor-order footer').evaluate(footer => footer.scrollWidth <= footer.clientWidth));
-        await page.keyboard.press('Escape');
-        await page.locator('.monitor-filters [name="status"]').selectOption('confirmed');
+        const pendingOrder = page.locator('.monitor-order[data-monitor-source="online"]').filter({
+            has: page.locator('.monitor-order-info [data-transaction-status="pending"]'),
+        }).first();
+        const row = page.locator('#' + await pendingOrder.getAttribute('id'));
+        const details = row.locator('details');
+        const prepare = row.getByRole('button', { name: 'Mulai siapkan', exact: true });
+        const toast = page.locator('[data-workspace-toast]');
+        assert.equal(await details.evaluate(element => element.open), false);
+        await row.getByRole('button', { name: 'Konfirmasi pesanan', exact: true }).click();
+        await prepare.waitFor();
+        assert(await prepare.evaluate(element => element === document.activeElement));
+        await toast.waitFor();
+        assert.match(await toast.innerText(), /Status pesanan diperbarui/);
+        await page.screenshot({ path: path.join(output, 'monitor-toast-light-mobile.png'), animations: 'disabled' });
+        await toast.getByRole('button', { name: 'Tutup notifikasi' }).click();
+        assert(await toast.isHidden());
+        await details.locator('summary').press('Enter');
+        assert(await details.evaluate(element => element.open));
+        await prepare.click();
+        const ready = row.getByRole('button', { name: 'Tandai siap', exact: true });
+        await ready.waitFor();
+        assert(await details.evaluate(element => element.open));
+        await ready.click();
+        const recordPayment = row.locator('a[href$="#order-payment"]');
+        await recordPayment.waitFor();
+        assert.equal(await row.locator('input[name=status][value=completed]').count(), 0);
+        await recordPayment.click();
+        await page.waitForURL('**/orders/*#order-payment');
+        assert(await page.locator('#order-payment').evaluate(form => document.activeElement === form));
+        await page.goBack();
+        await row.waitFor();
+        for (const width of [320, 390, 834, 1440]) {
+            await page.setViewportSize({ width, height: 880 });
+            for (const theme of ['light', 'dark']) {
+                await page.locator('html').evaluate((html, theme) => { html.dataset.theme = theme; }, theme);
+                assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+                if ([320, 1440].includes(width)) {
+                    await page.screenshot({ path: path.join(output, `monitor-${theme}-${width}.png`), animations: 'disabled', fullPage: true });
+                }
+            }
+        }
+        await page.locator('.monitor-filters [name="status"]').selectOption('ready');
         await page.locator('.monitor-filters button').click();
-        await page.waitForURL(url => url.searchParams.get('status') === 'confirmed');
+        await page.waitForURL(url => url.searchParams.get('status') === 'ready');
         await page.goBack();
         await page.waitForFunction(() => document.querySelector('.monitor-filters select').value === 'active');
         await checkDocument();
@@ -84,6 +114,7 @@ assert(output?.includes('warbun-qa-'));
         } finally { release(); }
         await page.waitForURL('**/brands');
         await page.locator('tbody tr').filter({ hasText: 'Workspace QA brand' }).waitFor();
+        await toast.filter({ hasText: 'Merek' }).waitFor();
         assert.equal(posts, 1);
         await page.unroute('**/brands', delayPost);
         await checkDocument();

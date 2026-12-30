@@ -803,10 +803,12 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         results.push('POS mobile credit requires an eligible customer, keeps the choice through review, records debt, and closes both dialogs');
         await page.setViewportSize({width:390,height:844});
         await go('/orders/monitor');
-        await page.locator('[data-monitor-select]').first().click();
-        assert(await page.locator('#monitor-detail').evaluate(e=>e.open));
-        await page.keyboard.press('Escape');
-        results.push('Mobile monitor detail overlay');
+        const orderDetails = page.locator('.monitor-order details').first();
+        await orderDetails.locator('summary').press('Enter');
+        assert(await orderDetails.evaluate(element => element.open));
+        await orderDetails.locator('summary').press('Space');
+        assert.equal(await orderDetails.evaluate(element => element.open), false);
+        results.push('Mobile monitor details expand inline and close by keyboard');
         assert.deepEqual(errors, []);
         fs.writeFileSync(path.join(output,'results.json'), JSON.stringify({ status:'PASS', results, errors }, null,2));
         console.log(JSON.stringify({ status:'PASS', results }));

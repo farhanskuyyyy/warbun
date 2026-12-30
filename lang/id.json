@@ -1,6 +1,7 @@
 {
     "+ Keranjang": "+ Keranjang",
     "+ Record Payment": "+ Catat pembayaran",
+    "+ :count more items": "+ :count produk lain",
     "+ Stock In": "+ Stok masuk",
     "- Stock Out": "- Stok keluar",
     "1–30 days overdue": "Lewat 1–30 hari",
@@ -1062,6 +1063,9 @@
     "Saving…": "Menyimpan…",
     "Could not load the page. Try again.": "Halaman gagal dimuat. Coba lagi.",
     "Could not confirm this change. Check the latest data before submitting again.": "Perubahan belum bisa dikonfirmasi. Cek data terbaru sebelum mengirim lagi.",
+    "Dismiss notification": "Tutup notifikasi",
+    "Open order": "Buka pesanan",
+    "Order queue": "Antrean pesanan",
     "Your session expired. Sign in again before submitting.": "Sesi sudah berakhir. Masuk lagi sebelum mengirim.",
     "Your account cannot perform this action.": "Akun ini tidak punya izin untuk tindakan tersebut.",
     "This page or record is no longer available.": "Halaman atau data ini sudah tidak tersedia.",

@@ -103,7 +103,7 @@ assert(process.env.APP_ENV === 'testing' && /warbun-qa-/.test(process.env.DB_DAT
         await admin.evaluate(() => { window.orderDocument = true; });
         await admin.locator('select[name=method]').selectOption('transfer');
         await admin.locator('form[action$="/payments"] button').click();
-        const feedback = admin.locator('[data-workspace-feedback][role=status]');
+        const feedback = admin.locator('[data-workspace-toast]');
         await feedback.filter({ hasText: 'Pembayaran dicatat' }).waitFor();
         for (const status of ['confirmed', 'preparing', 'ready']) {
             const transition = admin.locator('form').filter({ has: admin.locator(`[name=status][value=${status}]`) });

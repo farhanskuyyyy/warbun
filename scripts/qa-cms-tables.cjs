@@ -224,7 +224,7 @@ const routes = {
         await receive.waitFor({ state: 'hidden' });
         assert.equal(new URL(page.url()).searchParams.get('stock_status'), 'out');
         assert.equal(await restockRow.count(), 0);
-        await page.locator('main [role=status]').filter({ hasText: /Stok/ }).waitFor();
+        await page.locator('[data-workspace-toast]').filter({ hasText: /Stok/ }).waitFor();
 
         await page.setViewportSize({ width: 1440, height: 960 });
         await page.goto('/stock-opnames');

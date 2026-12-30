@@ -36,7 +36,7 @@
 </div>
 @can('payments.create')
 @if(!in_array($order->status,['completed','cancelled','refunded']) && $remaining > 0)
-<form method="POST" action="{{ route('orders.payment',$order) }}" class="panel mt-6 space-y-4">@csrf<input type="hidden" name="request_key" value="{{ old('request_key',(string)\Illuminate\Support\Str::uuid()) }}"><h2 class="text-xl font-semibold">{{ __('Record Payment') }}</h2><label class="field">{{ __('Amount') }}<input name="amount" type="number" min="0.01" max="{{ \App\Support\Money::decimal($remaining) }}" step="0.01" value="{{ old('amount',\App\Support\Money::decimal($remaining)) }}" required></label><label class="field">{{ __('Method') }}<select name="method">@foreach(['cash','transfer','ewallet','qr'] as $method)<option value="{{ $method }}">{{ __('status.'.$method) }}</option>@endforeach</select></label><button class="button-primary">{{ __('Record Payment') }}</button></form>
+<form id="order-payment" tabindex="-1" method="POST" action="{{ route('orders.payment',$order) }}" class="panel mt-6 space-y-4">@csrf<input type="hidden" name="request_key" value="{{ old('request_key',(string)\Illuminate\Support\Str::uuid()) }}"><h2 class="text-xl font-semibold">{{ __('Record Payment') }}</h2><label class="field">{{ __('Amount') }}<input name="amount" type="number" min="0.01" max="{{ \App\Support\Money::decimal($remaining) }}" step="0.01" value="{{ old('amount',\App\Support\Money::decimal($remaining)) }}" required></label><label class="field">{{ __('Method') }}<select name="method">@foreach(['cash','transfer','ewallet','qr'] as $method)<option value="{{ $method }}">{{ __('status.'.$method) }}</option>@endforeach</select></label><button class="button-primary">{{ __('Record Payment') }}</button></form>
 @endif
 @endcan
 @endsection

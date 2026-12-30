@@ -34,6 +34,12 @@
         @include('components.account-menu', ['workspaceShopLink' => $hasWorkspaceMode])
     </div>
 </header>
+<div class="workspace-toast no-print" data-workspace-toast hidden>
+    <span class="workspace-toast-icon"><x-icon name="check" /></span>
+    <p data-workspace-toast-text></p>
+    <button type="button" data-workspace-toast-close aria-label="{{ __('Dismiss notification') }}"><x-icon name="xmark" /></button>
+</div>
+<p class="sr-only" role="status" aria-atomic="true" data-workspace-toast-announcement></p>
 <div class="workspace-request" data-workspace-request hidden
     data-loading="{{ __('Loading page…') }}" data-saving="{{ __('Saving…') }}"
     data-failed="{{ __('Could not load the page. Try again.') }}"

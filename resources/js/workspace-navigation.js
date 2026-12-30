@@ -16,12 +16,52 @@ function workspaceUrl(value) {
     return url && workspacePaths.test(url.pathname) && !standalonePaths.test(url.pathname) ? url : null;
 }
 
+function mountToast() {
+    const toast = document.querySelector('[data-workspace-toast]');
+    const text = toast.querySelector('[data-workspace-toast-text]');
+    const announcement = document.querySelector('[data-workspace-toast-announcement]');
+    let timer;
+
+    function dismiss() {
+        clearTimeout(timer);
+        toast.hidden = true;
+        announcement.textContent = '';
+    }
+
+    function schedule() {
+        clearTimeout(timer);
+        if (!toast.hidden && !toast.matches(':hover, :focus-within')) timer = setTimeout(dismiss, 8000);
+    }
+
+    toast.querySelector('[data-workspace-toast-close]').addEventListener('click', () => {
+        if (toast.contains(document.activeElement)) document.querySelector('main[data-workspace-page]').focus({ preventScroll: true });
+        dismiss();
+    });
+    for (const event of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) {
+        toast.addEventListener(event, () => requestAnimationFrame(schedule));
+    }
+
+    return {
+        dismiss,
+        show(root) {
+            const feedback = root.querySelector('[data-workspace-success]');
+            if (!feedback) return;
+            feedback.hidden = true;
+            text.textContent = feedback.textContent.trim();
+            toast.hidden = false;
+            announcement.textContent = text.textContent;
+            schedule();
+        },
+    };
+}
+
 export function mountWorkspaceNavigation(initial, mountPage) {
     let main = initial;
     let page = new AbortController();
     let displayed = new URL(location.href);
     let pending;
     let unconfirmed;
+    const toast = mountToast();
     const notice = document.querySelector('[data-workspace-request]');
     const message = notice.querySelector('[data-workspace-request-message]');
     const recheck = notice.querySelector('[data-workspace-recheck]');
@@ -58,18 +98,16 @@ export function mountWorkspaceNavigation(initial, mountPage) {
         document.querySelectorAll('.workspace-header input[name="_token"]').forEach(field => { field.value = csrf; });
     }
 
-    function updatePage(next, url, historyMode, mutating) {
+    function updatePage(next, url, historyMode, mutating, returnId) {
         const incoming = next.querySelector('main[data-workspace-page]');
         if (!incoming || next.body.dataset.workspaceAccount !== document.body.dataset.workspaceAccount
             || next.documentElement.lang !== document.documentElement.lang) {
             location.assign(url);
             return;
         }
-        const selectedOrder = main.querySelector('[data-monitor-selected] .monitor-order');
-        const monitorState = selectedOrder ? {
-            ...selectedOrder.dataset,
-            open: main.querySelector('#monitor-detail')?.open,
-        } : null;
+        const openDetails = displayed.pathname === url.pathname
+            ? new Set([...main.querySelectorAll('[data-workspace-disclosure][open]')].map(details => details.id))
+            : new Set();
         const keepScroll = displayed.pathname === url.pathname && !url.hash;
         const scrollTop = window.scrollY;
         incoming.querySelectorAll('script:not([type="application/json"])').forEach(script => script.remove());
@@ -84,14 +122,24 @@ export function mountWorkspaceNavigation(initial, mountPage) {
         main = incoming;
         unconfirmed = null;
         notice.hidden = true;
-        mountPage(main, page.signal, monitorState, navigate);
-        if (!main.querySelector('dialog[open]')) {
-            const target = mutating ? main.querySelector('[data-workspace-feedback]') ?? main : main;
-            target.focus({ preventScroll: true });
+        for (const disclosure of main.querySelectorAll('[data-workspace-disclosure]')) {
+            if (openDetails.has(disclosure.id)) disclosure.open = true;
         }
+        mountPage(main, page.signal, navigate);
+        toast.show(main);
+        let anchor;
         if (url.hash) {
-            try { document.getElementById(decodeURIComponent(url.hash.slice(1)))?.scrollIntoView(); } catch {}
+            try {
+                anchor = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+                anchor?.scrollIntoView();
+            } catch {}
         } else window.scrollTo(0, keepScroll ? scrollTop : 0);
+        if (main.querySelector('dialog[open]')) return;
+        const feedback = mutating && main.querySelector('[data-workspace-feedback]');
+        const row = returnId && document.getElementById(returnId);
+        const target = feedback || (row && (row.querySelector('[data-workspace-next]') ?? row))
+            || (!mutating && anchor?.hasAttribute('tabindex') && anchor) || main;
+        target.focus({ preventScroll: !feedback });
     }
 
     async function navigate(url, options = {}) {
@@ -112,6 +160,7 @@ export function mountWorkspaceNavigation(initial, mountPage) {
         const disabled = submitter?.disabled;
         if (submitter) submitter.disabled = true;
         form?.setAttribute('aria-busy', 'true');
+        toast.dismiss();
         show(mutating ? 'saving' : 'loading');
 
         try {
@@ -148,7 +197,7 @@ export function mountWorkspaceNavigation(initial, mountPage) {
                 if (!response.ok || !response.headers.get('Content-Type')?.includes('text/html')) throw new Error('Workspace response unavailable');
                 const html = await response.text();
                 signal.throwIfAborted();
-                updatePage(new DOMParser().parseFromString(html, 'text/html'), url, historyMode, operation.mutating);
+                updatePage(new DOMParser().parseFromString(html, 'text/html'), url, historyMode, operation.mutating, form?.dataset.workspaceReturn);
                 return true;
             }
             throw new Error('Too many workspace redirects');
@@ -210,5 +259,6 @@ export function mountWorkspaceNavigation(initial, mountPage) {
         if (event.target instanceof HTMLDialogElement && event.target.contains(notice)) noticePosition.after(notice);
     }, true);
     recheck.addEventListener('click', () => navigate(unconfirmed?.destination ?? displayed));
-    mountPage(main, page.signal, null, navigate);
+    mountPage(main, page.signal, navigate);
+    toast.show(main);
 }

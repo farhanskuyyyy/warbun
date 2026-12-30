@@ -171,9 +171,16 @@ class OrderMonitoringTest extends TestCase
     public function test_paid_online_order_cannot_skip_stages_and_unpaid_ready_order_cannot_finish(): void
     {
         $order = Order::create(['order_number' => 'ORD-unpaid', 'customer_id' => $this->customer->id, 'subtotal' => 100, 'shipping_cost' => 0, 'total' => 100, 'fulfillment_type' => 'pickup', 'status' => 'ready', 'payment_status' => 'pending']);
-        $this->get(route('orders.monitor'))->assertOk()->assertDontSee('name="status" value="completed"', false);
+        $paymentLink = route('orders.show', $order).'#order-payment';
+        $this->get(route('orders.monitor'))->assertOk()
+            ->assertSee($paymentLink)
+            ->assertDontSee('name="status" value="completed"', false);
         $this->putJson(route('orders.update-status', $order), ['status' => 'completed'])->assertUnprocessable();
-        $this->get(route('orders.show', $order))->assertOk();
+        $this->get(route('orders.show', $order))->assertOk()->assertSee('id="order-payment"', false);
+
+        $viewer = User::factory()->create();
+        $viewer->givePermissionTo('orders.view');
+        $this->actingAs($viewer)->get(route('orders.monitor'))->assertOk()->assertDontSee($paymentLink);
     }
 
     public function test_delivery_refund_restores_shipping_credit_and_stock_and_removes_active_entry(): void

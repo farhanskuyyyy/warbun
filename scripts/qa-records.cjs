@@ -210,7 +210,7 @@ async function login(page, email) {
         assert.equal(paymentResponse.status(), 204);
         assert.equal(new URL(paymentResponse.headers()['x-warbun-location']).pathname, '/debt/dashboard');
         await payment.waitFor({ state: 'hidden' });
-        await page.locator('main > p[role=status]').waitFor();
+        await page.locator('[data-workspace-toast]').waitFor();
         await page.locator('.debt-correction summary').press('Enter');
         assert(await page.locator('.debt-correction input[name=reason]').isVisible());
 
