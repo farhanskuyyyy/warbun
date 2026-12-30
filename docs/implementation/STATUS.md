@@ -23,11 +23,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 ## Resume record
 
-- Branch awal `main` pada `5e4fc47`.
-- Pekerjaan terakhir adalah notifikasi dan aksi pesanan online via Telegram (`f1dccdd`).
+- Branch awal `main` pada `96c29db`.
+- Pekerjaan terakhir adalah pencatatan POS, utang, dan pelunasan melalui topik Telegram (`c371a55`).
 - Perubahan pengguna pada `.DS_Store` berada di luar commit.
-- Pemeriksaan mencakup 142 tes dan 1.249 assertion SQLite in-memory, simulasi Bot API, Vite build, Pint, serta `qa-final-revamp.cjs` dengan database disposable.
-- Aktivasi berikutnya memerlukan bot, chat dan bila ada topik, serta pemetaan pengguna Telegram ke akun staf Warbun. Uji Telegram live menunggu konfigurasi itu. [Panduan aktivasi](../../README.md#notifikasi-pesanan-telegram).
+- Pemeriksaan mencakup 150 tes dan 1.331 assertion SQLite in-memory, Bot API simulasi, upgrade/rollback dan klik paralel MySQL disposable, Vite build, Pint, serta `qa-final-revamp.cjs`.
+- Aktivasi berikutnya memerlukan migrasi draft, bot, ID chat/topik, dan pemetaan pengguna Telegram ke staf Warbun. [Panduan aktivasi](../../README.md#pencatatan-utang-dan-kasir-pos-di-telegram).
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -49,6 +49,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Handoff berikutnya
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
+
+### 30 Desember 2026 · Pencatatan Utang dan Kasir POS di Telegram
+
+Commit teruji `c371a55`. Topik Pencatatan Utang menerima notif ledger dan mendukung utang manual serta cicilan/pelunasan. Topik Kasir POS mendukung penjualan langsung, termasuk metode utang. Perintah membuat draft 10 menit untuk dikonfirmasi oleh pembuat. Service transaksi Warbun memeriksa izin, harga, stok, pembayaran, saldo, dan shift. Perubahan mencakup konfigurasi topik, perintah dan klik Telegram, model/migrasi draft, alert ledger, README, dan tes. [Hasil QA](../../QA_REPORT.md#pencatatan-utang-dan-kasir-pos-di-telegram--30-desember-2026).
 
 ### 30 Desember 2026 · Telegram untuk pesanan online
 

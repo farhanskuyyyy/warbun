@@ -516,3 +516,12 @@ Commit `f1dccdd`. Ringkasan dikirim setelah checkout tersimpan. Bot bisa menerim
 - PASS — `php vendor/bin/phpunit --no-progress` pada PHP 8.3 dan SQLite in-memory, 142 tes dan 1.249 assertion. `npm run build`, Pint, dan `git diff --check` lulus.
 - PASS — `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` di Chrome dengan database disposable dan Telegram dinonaktifkan. Checkout storefront, transaksi POS, dan monitor lulus.
 - NOT RUN — pengiriman dan klik nyata di Telegram. Token, tujuan, dan akun staf belum dikonfigurasi. [Panduan aktivasi](README.md#notifikasi-pesanan-telegram).
+
+## Pencatatan Utang dan Kasir POS di Telegram · 30 Desember 2026
+
+Commit `c371a55`. Topik terpisah menerima pencatatan utang manual, cicilan dan pelunasan serta penjualan POS langsung. Ringkasan dikonfirmasi oleh akun staf pembuat draft. Pelanggan dicari dengan nama atau nomor HP dan produk dicari dengan nama, SKU, atau barcode. Harga dan saldo yang berubah memerlukan draft baru. Pesan notifikasi utang dibuat setelah commit, tanpa nama, telepon, alamat, atau catatan pelanggan.
+
+- PASS — `php vendor/bin/phpunit --no-progress --filter 'Telegram(Operations|OrderAlerts)Test'`. 16 tes dan 152 assertion. Bot API palsu menguji webhook dan polling, pencarian, izin, pemilik draft, transaksi, kedaluwarsa, pembatalan, harga dan saldo usang, dan klik berulang.
+- PASS — MySQL 9.4 disposable. `php artisan migrate`, `migrate:rollback --step=1`, lalu `migrate` mempertahankan data master fixture. Dua proses paralel mengonfirmasi draft POS yang sama dan dua proses mengonfirmasi draft utang yang sama. Hasilnya dua draft tersimpan dengan satu penjualan, satu pembayaran, satu pencatatan utang, satu pengurangan stok, dan dua entri audit atas operator. Database uji dibersihkan.
+- PASS — `php vendor/bin/phpunit --no-progress` pada PHP 8.3 dan SQLite in-memory, 150 tes dan 1.331 assertion. `npm run build`, Pint, `git diff --check`, serta `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` di Chrome dengan SQLite disposable lulus.
+- NOT RUN — Telegram live. Konfigurasi grup/topik dan pemetaan staf masih diperlukan. Migrasi diuji di database disposable. [Panduan aktivasi](README.md#pencatatan-utang-dan-kasir-pos-di-telegram).
