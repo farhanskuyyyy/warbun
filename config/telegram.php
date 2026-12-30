@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+    'bot_token' => env('TELEGRAM_BOT_TOKEN') ?: env('TELEGRAM_TOKEN'),
     'chat_id' => env('TELEGRAM_CHAT_ID'),
     'thread_id' => env('TELEGRAM_THREAD_ID'),
     'debt_chat_id' => env('TELEGRAM_DEBT_CHAT_ID'),
