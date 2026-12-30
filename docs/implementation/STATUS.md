@@ -50,6 +50,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 31 Desember 2026 · Antrean Monitor Pesanan dan toast CMS
+
+Commit `44baf06` mengganti panel detail Monitor dengan antrean dan aksi langsung per pesanan. Daftar barang, lokasi rak, catatan, alamat, peta, dan tautan pesanan atau struk tersedia lewat rincian yang dibuka dalam baris. Filter status memakai satu kontrol dengan hitungan antrean aktif. Form pembayaran dapat dibuka langsung dari pesanan siap yang menunggu pembayaran sesuai izin. Layout CMS menampilkan toast dari pesan sukses Laravel. Verifikasi PHP dan Chrome lulus. Uji pada Safari, HP fisik, dan sesi penggunaan langsung oleh staf tersedia sebagai tindak lanjut. [Hasil QA](../../QA_REPORT.md#antrean-monitor-pesanan-dan-toast-cms--31-desember-2026).
+
 ### 31 Desember 2026 · Aksi CMS tanpa reload halaman
 
 Commit `de24da3` menambahkan navigasi dan pengiriman form CMS melalui `workspace-navigation.js`, menginisialisasi ulang kontrol di `workspace-page.js`, dan menambahkan respons redirect CMS di middleware Laravel. Monitor mempertahankan detail pesanan saat status berubah. Filter, CRUD, restok, opname, pembayaran, retur, dan pengaturan mengikuti alur yang sama. Jika hasil simpan belum bisa dipastikan, pengguna bisa memuat data terbaru sebelum melanjutkan. Izin dan validasi transaksi diperiksa server. PHPUnit dan regresi Chrome lulus. Langkah verifikasi berikutnya adalah mengulang aksi monitor dan pembayaran di Safari serta HP fisik. [Hasil QA](../../QA_REPORT.md#aksi-cms-tanpa-reload-halaman--31-desember-2026).

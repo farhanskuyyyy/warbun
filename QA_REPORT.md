@@ -606,3 +606,13 @@ Commit `de24da3`. Navigasi CMS dan pengiriman form memperbarui isi halaman denga
 - PASS — `qa-barcode.cjs`, `qa-product-options.cjs`, dan `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` di Chrome dengan basis data disposable. Cakupan meliputi struk di tab terpisah, konfigurasi produk, pembayaran manual pesanan, perubahan status, retur, laporan opsi, keyboard, dan pergantian tema.
 - PASS — `npm run build`, `vendor/bin/pint --test`, `node --check` pada modul JavaScript dan skrip QA yang diubah, serta `git diff --check`. Login dan aset hasil build merespons HTTP 200 di server lokal port 8008.
 - NOT RUN — Safari dan perangkat fisik. Browser QA memakai SQLite disposable tanpa transaksi pada basis data toko.
+
+## Antrean Monitor Pesanan dan toast CMS · 31 Desember 2026
+
+Commit `44baf06`. Product Design SOP dan Antislop UI dipakai untuk meninjau frame Monitor FigCraft `27088` dan `27922`. Antrean satu kolom memprioritaskan urutan pesanan dan akses langsung ke langkah berikutnya. Rincian dalam baris mendukung papan ketik dan tetap terbuka saat aksi memperbarui antrean. Pada CMS, toast dibuat dari pesan sukses Laravel dan pengumumannya dapat dibaca melalui live region. Pesan validasi dapat dibaca kembali di halaman.
+
+- PASS — `php vendor/bin/phpunit --no-progress` dengan PHP 8.3 dan SQLite in-memory, 161 tes dan 1.461 assertion. Pemeriksaan mencakup tautan pembayaran untuk pesanan siap, izin, penolakan penyelesaian pesanan sebelum dibayar, serta transisi pengantaran POS.
+- PASS — `qa-workspace-navigation.cjs` di Chrome dengan CSRF aktif dan SQLite disposable. Konfirmasi, mulai siapkan, dan tandai siap berjalan tanpa reload. Rincian tetap terbuka, fokus mencapai aksi berikutnya, tombol Catat pembayaran membuka form, dan toast dapat ditutup. Filter, tombol Kembali, penolakan akses, dan penanganan koneksi yang putus lulus. Tema terang dan gelap diperiksa pada 320, 390, 834, dan 1440 px.
+- PASS — `qa-status-colors.cjs`, `qa-cms-tables.cjs`, `qa-product-options.cjs`, `qa-records.cjs`, dan `qa-final-revamp.cjs` dalam mode interaksi. Palet status, responsivitas, restok, opname, shift, pembayaran, retur, akses keyboard, dan toast pada form CMS lulus. Screenshot desktop dan mobile ditinjau, termasuk perbaikan lebar pilihan status serta posisi tombol muat ulang.
+- PASS — Vite build, Pint, pemeriksaan sintaks JavaScript, dan `git diff --check`. Aset terbaru dilayani di port lokal 8008.
+- NOT RUN — Safari, perangkat fisik, dan pengujian langsung oleh staf.
