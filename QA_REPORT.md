@@ -525,3 +525,11 @@ Commit `c371a55`. Topik terpisah menerima pencatatan utang manual, cicilan dan p
 - PASS — MySQL 9.4 disposable. `php artisan migrate`, `migrate:rollback --step=1`, lalu `migrate` mempertahankan data master fixture. Dua proses paralel mengonfirmasi draft POS yang sama dan dua proses mengonfirmasi draft utang yang sama. Hasilnya dua draft tersimpan dengan satu penjualan, satu pembayaran, satu pencatatan utang, satu pengurangan stok, dan dua entri audit atas operator. Database uji dibersihkan.
 - PASS — `php vendor/bin/phpunit --no-progress` pada PHP 8.3 dan SQLite in-memory, 150 tes dan 1.331 assertion. `npm run build`, Pint, `git diff --check`, serta `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` di Chrome dengan SQLite disposable lulus.
 - NOT RUN — Telegram live. Konfigurasi grup/topik dan pemetaan staf masih diperlukan. Migrasi diuji di database disposable. [Panduan aktivasi](README.md#pencatatan-utang-dan-kasir-pos-di-telegram).
+
+## Verifikasi konfigurasi Telegram · 30 Desember 2026
+
+Commit `426e6bf`. Nama utama `TELEGRAM_BOT_TOKEN` diprioritaskan jika kedua nama token diisi. PHPUnit memakai nilai kosong untuk kedua nama di luar tes yang menyetel token palsu.
+
+- PASS — Lookup Telegram live mengautentikasi bot. Setelah menambahkan tanda minus pada Chat ID lokal, `getChat` menemukan supergrup dengan topik dan `getChatMember` mengonfirmasi bot adalah anggota. Mode lokal memakai polling dan bot tidak punya webhook aktif. Ketiga Thread ID terisi, berbeda, dan lolos validasi format.
+- PASS — Cek alias/prioritas token dengan nilai dummy, 16 tes dan 152 assertion Telegram di SQLite in-memory, Pint dan `git diff --check`.
+- NOT RUN — Pengiriman dan klik di topik live. `TELEGRAM_STAFF` masih kosong dan tabel draft belum tersedia pada database lokal. Pemeriksaan database bersifat baca saja.

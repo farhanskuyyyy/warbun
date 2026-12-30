@@ -23,11 +23,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 ## Resume record
 
-- Branch awal `main` pada `96c29db`.
-- Pekerjaan terakhir adalah pencatatan POS, utang, dan pelunasan melalui topik Telegram (`c371a55`).
+- Branch awal `main` pada `4d20be9`.
+- Pekerjaan terakhir adalah verifikasi koneksi bot Telegram dan dukungan alias token `TELEGRAM_TOKEN` (`426e6bf`).
 - Perubahan pengguna pada `.DS_Store` berada di luar commit.
-- Pemeriksaan mencakup 150 tes dan 1.331 assertion SQLite in-memory, Bot API simulasi, upgrade/rollback dan klik paralel MySQL disposable, Vite build, Pint, serta `qa-final-revamp.cjs`.
-- Aktivasi berikutnya memerlukan migrasi draft, bot, ID chat/topik, dan pemetaan pengguna Telegram ke staf Warbun. [Panduan aktivasi](../../README.md#pencatatan-utang-dan-kasir-pos-di-telegram).
+- Pemeriksaan mencakup lookup Bot API live, format tiga ID topik, prioritas token, 16 tes Telegram pada SQLite in-memory, dan Pint.
+- Aktivasi berikutnya memerlukan `TELEGRAM_STAFF`, migrasi draft, dan uji pengiriman ke tiga topik. [Panduan aktivasi](../../README.md#pencatatan-utang-dan-kasir-pos-di-telegram).
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -49,6 +49,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Handoff berikutnya
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
+
+### 30 Desember 2026 · Verifikasi konfigurasi Telegram
+
+Commit `426e6bf` mendukung `TELEGRAM_TOKEN` sebagai alias ketika nama token utama kosong. Dua variabel token dikosongkan dalam PHPUnit agar pengujian terisolasi dari bot live. Tanda Chat ID di konfigurasi lokal dikoreksi dan Telegram mengonfirmasi grup forum serta keanggotaan bot. Aksi staf menunggu pemetaan akun dan tabel draft. [Hasil QA](../../QA_REPORT.md#verifikasi-konfigurasi-telegram--30-desember-2026).
 
 ### 30 Desember 2026 · Pencatatan Utang dan Kasir POS di Telegram
 
