@@ -595,3 +595,14 @@ Commit `ac8c009` mengganti pembungkus dan filter Riwayat Penjualan yang sebelumn
 - PASS — `node scripts/qa-cms-tables.cjs` di Chrome dengan SQLite disposable. Cakupan baru memeriksa toolbar gabungan, bingkai dan sisi baris tanpa garis, pencarian yang bertahan saat memfilter tanggal, serta hasil pada tanggal yang dipilih. Dark mode Riwayat Penjualan ditinjau di 1440 dan 320 px. Cek responsif, hover, urut, pagination, dan regresi 24 halaman CMS dengan 28 DataTable lulus.
 - PASS — `php vendor/bin/phpunit --no-progress` pada PHP 8.3 dan SQLite in-memory, 158 tes dan 1.434 assertion. Vite build, Pint, validasi sintaks JavaScript, dan `git diff --check` lulus. Server port 8008 mengarahkan pengunjung tanpa sesi ke login dan melayani CSS terbaru dengan HTTP 200.
 - NOT RUN — Safari dan perangkat fisik.
+
+## Aksi CMS tanpa reload halaman · 31 Desember 2026
+
+Commit `de24da3`. Navigasi CMS dan pengiriman form memperbarui isi halaman dengan respons Blade. Middleware membatasi navigasi hasil simpan ke GET setelah redirect, dan respons CMS menggunakan `Cache-Control: private, no-store`. Server memeriksa sesi, izin, CSRF, dan data transaksi. Login, logout, dan pemilihan bahasa memakai navigasi browser. Struk bisa dicetak di tab terpisah.
+
+- PASS — `php vendor/bin/phpunit --no-progress` pada PHP 8.3 dan SQLite in-memory. 161 tes dan 1.457 assertion, termasuk middleware untuk redirect, pemulihan form, pemeriksaan izin, dan tujuan login.
+- PASS — `node scripts/qa-workspace-navigation.cjs` di Chrome dan SQLite disposable. Server QA berjalan dengan CSRF aktif. Status pesanan di dialog mobile, filter, tombol Kembali, validasi, penolakan CSRF dan izin, serta pengalihan sesi yang berakhir lulus. Respons penyimpanan yang putus diuji setelah data tercatat. Klik ulang hanya menghasilkan satu catatan dan tombol Cek data terbaru memulihkan hasil ketika pembacaan setelah simpan gagal. Dialog monitor diperiksa pada lebar 320 dan 390 px.
+- PASS — `qa-cms-tables.cjs` memeriksa 24 rute CMS dan 28 DataTable, filter, restok, opname, dan review tutup shift. `qa-records.cjs` memeriksa 132 render dan alur data master, pelanggan, serta piutang. `qa-users.cjs` memeriksa pengelolaan staf, peran, dan batas akses. `qa-easy-mode.cjs` memeriksa cicilan, pelunasan, dan keranjang kasir.
+- PASS — `qa-barcode.cjs`, `qa-product-options.cjs`, dan `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` di Chrome dengan basis data disposable. Cakupan meliputi struk di tab terpisah, konfigurasi produk, pembayaran manual pesanan, perubahan status, retur, laporan opsi, keyboard, dan pergantian tema.
+- PASS — `npm run build`, `vendor/bin/pint --test`, `node --check` pada modul JavaScript dan skrip QA yang diubah, serta `git diff --check`. Login dan aset hasil build merespons HTTP 200 di server lokal port 8008.
+- NOT RUN — Safari dan perangkat fisik. Browser QA memakai SQLite disposable tanpa transaksi pada basis data toko.
