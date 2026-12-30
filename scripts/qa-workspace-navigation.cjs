@@ -81,14 +81,44 @@ assert(output?.includes('warbun-qa-'));
             }
         }
         const customer = await row.locator('h2').innerText();
-        await page.locator('.monitor-filters input[name="search"]').fill(customer);
-        await page.locator('.monitor-status-option').filter({ has: page.locator('input[value="ready"]') }).click();
-        await page.locator('.monitor-filters button').click();
+        const search = page.locator('#monitor-search');
+        const readyFilter = page.locator('.monitor-status-option[value="ready"]');
+        assert.equal(await page.locator('.monitor-filters button:visible').count(), 8);
+        assert.equal(await page.locator('.monitor-filters input[type=radio]').count(), 0);
+        await search.fill(customer);
+        await readyFilter.click();
         await page.waitForURL(url => url.searchParams.get('status') === 'ready' && url.searchParams.get('search') === customer);
         await row.waitFor();
-        assert(await page.locator('.monitor-filters input[value="ready"]').isChecked());
+        assert.equal(await readyFilter.getAttribute('aria-pressed'), 'true');
         await page.goBack();
-        await page.waitForFunction(() => document.querySelector('.monitor-filters input:checked')?.value === 'active');
+        await page.locator('.monitor-status-option[value="active"][aria-pressed="true"]').waitFor();
+        await search.fill('no-monitor-order-matches');
+        await page.waitForURL(url => url.searchParams.get('search') === 'no-monitor-order-matches');
+        await page.locator('.monitor-empty').waitFor();
+        assert(await search.evaluate(input => input === document.activeElement));
+        await search.clear();
+        await search.press('Enter');
+        await page.waitForURL(url => url.searchParams.get('search') === '');
+        await row.waitFor();
+
+        const delayedSearch = url => url.searchParams.get('search') === 'initial-lookup';
+        let releaseSearch;
+        const heldSearch = new Promise(resolve => { releaseSearch = resolve; });
+        await page.route(delayedSearch, async route => {
+            await heldSearch;
+            await route.continue();
+        }, { times: 1 });
+        const requested = page.waitForRequest(request => delayedSearch(new URL(request.url())));
+        await search.fill('initial-lookup');
+        try {
+            await requested;
+            await search.fill(customer);
+        } finally {
+            releaseSearch();
+        }
+        await page.waitForURL(url => url.searchParams.get('search') === customer);
+        assert.equal(await search.inputValue(), customer);
+        assert(await search.evaluate(input => input === document.activeElement));
         await checkDocument();
 
         await page.setViewportSize({ width: 1440, height: 960 });

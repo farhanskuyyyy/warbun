@@ -174,7 +174,7 @@ class OrderMonitoringTest extends TestCase
         $paymentLink = route('orders.show', $order).'#order-payment';
         $this->get(route('orders.monitor'))->assertOk()
             ->assertSee($paymentLink)
-            ->assertSee('type="radio" name="status" value="completed"', false)
+            ->assertSee('type="submit" name="status" value="completed"', false)
             ->assertDontSee('type="hidden" name="status" value="completed"', false);
         $this->putJson(route('orders.update-status', $order), ['status' => 'completed'])->assertUnprocessable();
         $this->get(route('orders.show', $order))->assertOk()->assertSee('id="order-payment"', false);

@@ -5,7 +5,8 @@
     <a class="button-secondary monitor-refresh" href="{{ route('orders.monitor', request()->only('status', 'search', 'page')) }}">{{ __('Refresh queue') }}</a>
 @endsection
 @section('content')
-<form method="GET" role="search" class="monitor-filters panel">
+<form method="GET" role="search" class="monitor-filters panel" data-workspace-live-filter>
+    <button type="submit" name="status" value="{{ $status }}" data-monitor-search-submit hidden>{{ __('Search') }}</button>
     <fieldset class="monitor-status-filter">
         <legend>{{ __('Status') }}</legend>
         <div class="monitor-status-options">
@@ -13,15 +14,13 @@
                 $statusCounts = ['active' => array_sum($counts)] + $counts + ['completed' => null, 'cancelled' => null, 'refunded' => null];
             @endphp
             @foreach($statusCounts as $stage => $count)
-                <label class="monitor-status-option">
-                    <input type="radio" name="status" value="{{ $stage }}" @checked($status === $stage)>
-                    <span>{{ $stage === 'active' ? __('Active queue') : __('status.'.$stage) }}@if($count !== null) <span class="monitor-status-count">({{ $count }})</span>@endif</span>
-                </label>
+                <button id="monitor-status-{{ $stage }}" type="submit" name="status" value="{{ $stage }}" class="monitor-status-option" aria-pressed="{{ $status === $stage ? 'true' : 'false' }}">
+                    {{ $stage === 'active' ? __('Active queue') : __('status.'.$stage) }}@if($count !== null) <span class="monitor-status-count">({{ $count }})</span>@endif
+                </button>
             @endforeach
         </div>
     </fieldset>
-    <label class="field">{{ __('Find customer or reference') }}<input name="search" type="search" value="{{ $search }}" maxlength="100"></label>
-    <button class="button-secondary">{{ __('Apply') }}</button>
+    <label class="field">{{ __('Find customer or reference') }}<input id="monitor-search" name="search" type="search" enterkeyhint="search" value="{{ $search }}" maxlength="100"></label>
 </form>
 
 @if($entries->isNotEmpty())

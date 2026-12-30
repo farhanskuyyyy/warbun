@@ -98,7 +98,7 @@ export function mountWorkspaceNavigation(initial, mountPage) {
         document.querySelectorAll('.workspace-header input[name="_token"]').forEach(field => { field.value = csrf; });
     }
 
-    function updatePage(next, url, historyMode, mutating, returnId) {
+    function updatePage(next, url, historyMode, mutating, returnId, liveFilter) {
         const incoming = next.querySelector('main[data-workspace-page]');
         if (!incoming || next.body.dataset.workspaceAccount !== document.body.dataset.workspaceAccount
             || next.documentElement.lang !== document.documentElement.lang) {
@@ -110,6 +110,13 @@ export function mountWorkspaceNavigation(initial, mountPage) {
             : new Set();
         const keepScroll = displayed.pathname === url.pathname && !url.hash;
         const scrollTop = window.scrollY;
+        const active = document.activeElement;
+        const filterFocus = liveFilter?.contains(active) ? active.id : '';
+        const oldSearch = liveFilter?.querySelector('input[type="search"]');
+        const newSearch = incoming.querySelector('[data-workspace-live-filter] input[type="search"]');
+        const editedDuringRequest = oldSearch && newSearch && oldSearch.value !== url.searchParams.get(oldSearch.name);
+        if (editedDuringRequest) newSearch.value = oldSearch.value;
+        const selection = oldSearch && oldSearch === active ? [oldSearch.selectionStart, oldSearch.selectionEnd] : null;
         incoming.querySelectorAll('script:not([type="application/json"])').forEach(script => script.remove());
         noticePosition.after(notice);
         page.abort();
@@ -126,6 +133,7 @@ export function mountWorkspaceNavigation(initial, mountPage) {
             if (openDetails.has(disclosure.id)) disclosure.open = true;
         }
         mountPage(main, page.signal, navigate);
+        if (editedDuringRequest) newSearch.dispatchEvent(new Event('input'));
         toast.show(main);
         let anchor;
         if (url.hash) {
@@ -138,8 +146,10 @@ export function mountWorkspaceNavigation(initial, mountPage) {
         const feedback = mutating && main.querySelector('[data-workspace-feedback]');
         const row = returnId && document.getElementById(returnId);
         const target = feedback || (row && (row.querySelector('[data-workspace-next]') ?? row))
-            || (!mutating && anchor?.hasAttribute('tabindex') && anchor) || main;
+            || (!mutating && anchor?.hasAttribute('tabindex') && anchor)
+            || (filterFocus && document.getElementById(filterFocus)) || main;
         target.focus({ preventScroll: !feedback });
+        if (selection && target === newSearch) newSearch.setSelectionRange(...selection);
     }
 
     async function navigate(url, options = {}) {
@@ -147,7 +157,7 @@ export function mountWorkspaceNavigation(initial, mountPage) {
         if (!url || pending?.mutating) return false;
         if (!main.dispatchEvent(new CustomEvent('warbun:before-navigate', { cancelable: true, detail: { saved: options.saved } }))) return false;
 
-        const { form, submitter, body, method = 'GET', historyMode, saved = false } = options;
+        const { form, submitter, body, method = 'GET', historyMode, saved = false, liveFilter } = options;
         const mutating = method !== 'GET';
         const action = mutating ? url.pathname : null;
         pending?.controller.abort();
@@ -197,7 +207,7 @@ export function mountWorkspaceNavigation(initial, mountPage) {
                 if (!response.ok || !response.headers.get('Content-Type')?.includes('text/html')) throw new Error('Workspace response unavailable');
                 const html = await response.text();
                 signal.throwIfAborted();
-                updatePage(new DOMParser().parseFromString(html, 'text/html'), url, historyMode, operation.mutating, form?.dataset.workspaceReturn);
+                updatePage(new DOMParser().parseFromString(html, 'text/html'), url, historyMode, operation.mutating, form?.dataset.workspaceReturn, liveFilter);
                 return true;
             }
             throw new Error('Too many workspace redirects');
@@ -240,7 +250,7 @@ export function mountWorkspaceNavigation(initial, mountPage) {
         const data = new FormData(form, submitter ?? undefined);
         if (method === 'GET') {
             url.search = new URLSearchParams(data).toString();
-            navigate(url);
+            navigate(url, { liveFilter: form.matches('[data-workspace-live-filter]') ? form : null });
         } else if (data.get('_token')) {
             navigate(url, { form, submitter, method, body: data });
         } else {

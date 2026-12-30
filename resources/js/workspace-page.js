@@ -122,6 +122,24 @@ function mountPermissionFilter(root) {
     });
 }
 
+function mountMonitorSearch(root, signal) {
+    const form = root.querySelector('[data-workspace-live-filter]');
+    if (!form) return;
+
+    const search = form.querySelector('input[type="search"]');
+    const submit = form.querySelector('[data-monitor-search-submit]');
+    let timer;
+    const cancel = () => clearTimeout(timer);
+    const schedule = event => {
+        cancel();
+        if (!event.isComposing) timer = setTimeout(() => form.requestSubmit(submit), 350);
+    };
+    search.addEventListener('input', schedule);
+    search.addEventListener('compositionend', schedule);
+    form.addEventListener('submit', cancel);
+    signal.addEventListener('abort', cancel, { once: true });
+}
+
 export function mountWorkspacePage(root, signal, navigate) {
     mountBarcodeCamera(root, signal);
     mountDeliveryMap(root, signal);
@@ -136,6 +154,7 @@ export function mountWorkspacePage(root, signal, navigate) {
     mountStockIn(root);
     mountCustomerForm(root);
     mountPermissionFilter(root);
+    mountMonitorSearch(root, signal);
     mountNamedDialogs(root);
 
     root.querySelectorAll('[data-barcode-field]').forEach(input => input.addEventListener('keydown', event => {
