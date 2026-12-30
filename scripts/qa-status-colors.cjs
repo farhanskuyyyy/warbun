@@ -50,11 +50,12 @@ const palette = {
         assert.equal(await page.locator('.order-detail-layout [data-transaction-status]').count(),2);
         results.push('Order detail displays separate colored fulfillment and payment statuses');
         await page.goto(base+'/orders/monitor');
-        const filter=page.locator('.monitor-filters [name=status]');
-        await filter.selectOption('pending');
+        const filter=page.locator('.monitor-filters input[name=status][value=pending]');
+        await page.locator('.monitor-filters input[name=status][value=active]').press('ArrowRight');
+        assert(await filter.isChecked());
         await page.locator('.monitor-filters button').press('Enter');
         await page.waitForURL(/status=pending/);
-        assert.equal(await filter.inputValue(),'pending');
+        assert(await filter.isChecked());
         const color=await page.locator('.monitor-order-info [data-transaction-status=pending]').first().evaluate(el=>getComputedStyle(el).color);
         assert.equal(color,palette.pending[0]);
         results.push('Keyboard status filter and selected semantic color work');

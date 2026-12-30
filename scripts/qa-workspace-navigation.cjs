@@ -69,16 +69,26 @@ assert(output?.includes('warbun-qa-'));
             for (const theme of ['light', 'dark']) {
                 await page.locator('html').evaluate((html, theme) => { html.dataset.theme = theme; }, theme);
                 assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+                await page.evaluate(() => window.scrollTo(0, 0));
+                const visibleOptions = await page.locator('.monitor-status-option').evaluateAll(options => options.filter(option => {
+                    const bounds = option.getBoundingClientRect();
+                    return bounds.top >= 0 && bounds.bottom <= innerHeight && bounds.left >= 0 && bounds.right <= innerWidth;
+                }).length);
+                assert.equal(visibleOptions, 8, `Status filters fit at ${width}px in ${theme} mode`);
                 if ([320, 1440].includes(width)) {
                     await page.screenshot({ path: path.join(output, `monitor-${theme}-${width}.png`), animations: 'disabled', fullPage: true });
                 }
             }
         }
-        await page.locator('.monitor-filters [name="status"]').selectOption('ready');
+        const customer = await row.locator('h2').innerText();
+        await page.locator('.monitor-filters input[name="search"]').fill(customer);
+        await page.locator('.monitor-status-option').filter({ has: page.locator('input[value="ready"]') }).click();
         await page.locator('.monitor-filters button').click();
-        await page.waitForURL(url => url.searchParams.get('status') === 'ready');
+        await page.waitForURL(url => url.searchParams.get('status') === 'ready' && url.searchParams.get('search') === customer);
+        await row.waitFor();
+        assert(await page.locator('.monitor-filters input[value="ready"]').isChecked());
         await page.goBack();
-        await page.waitForFunction(() => document.querySelector('.monitor-filters select').value === 'active');
+        await page.waitForFunction(() => document.querySelector('.monitor-filters input:checked')?.value === 'active');
         await checkDocument();
 
         await page.setViewportSize({ width: 1440, height: 960 });

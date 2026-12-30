@@ -6,18 +6,21 @@
 @endsection
 @section('content')
 <form method="GET" role="search" class="monitor-filters panel">
+    <fieldset class="monitor-status-filter">
+        <legend>{{ __('Status') }}</legend>
+        <div class="monitor-status-options">
+            @php
+                $statusCounts = ['active' => array_sum($counts)] + $counts + ['completed' => null, 'cancelled' => null, 'refunded' => null];
+            @endphp
+            @foreach($statusCounts as $stage => $count)
+                <label class="monitor-status-option">
+                    <input type="radio" name="status" value="{{ $stage }}" @checked($status === $stage)>
+                    <span>{{ $stage === 'active' ? __('Active queue') : __('status.'.$stage) }}@if($count !== null) <span class="monitor-status-count">({{ $count }})</span>@endif</span>
+                </label>
+            @endforeach
+        </div>
+    </fieldset>
     <label class="field">{{ __('Find customer or reference') }}<input name="search" type="search" value="{{ $search }}" maxlength="100"></label>
-    <label class="field">{{ __('Status') }}
-        <select name="status">
-            <option value="active" @selected($status === 'active')>{{ __('Active queue') }} ({{ array_sum($counts) }})</option>
-            @foreach($counts as $stage => $count)
-                <option value="{{ $stage }}" @selected($status === $stage)>{{ __('status.'.$stage) }} ({{ $count }})</option>
-            @endforeach
-            @foreach(['completed', 'cancelled', 'refunded'] as $stage)
-                <option value="{{ $stage }}" @selected($status === $stage)>{{ __('status.'.$stage) }}</option>
-            @endforeach
-        </select>
-    </label>
     <button class="button-secondary">{{ __('Apply') }}</button>
 </form>
 
