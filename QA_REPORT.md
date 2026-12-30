@@ -538,3 +538,9 @@ Commit `426e6bf`. Nama utama `TELEGRAM_BOT_TOKEN` diprioritaskan jika kedua nama
 
 - PASS — `php artisan migrate --path=database/migrations/2026_12_30_000001_create_telegram_operation_drafts.php --no-interaction` di MySQL development lokal. `migrate:status` mengonfirmasi migrasi tercatat. Upgrade dan rollback sudah diuji sebelumnya pada MySQL disposable.
 - BLOCKED — Tombol transaksi menunggu pemetaan `TELEGRAM_STAFF`. Saat pemeriksaan, pool worker dan poller belum berjalan dan antrean alert Telegram kosong. Pesan order memperoleh tombol aksi yang sesuai status ketika dirender setelah aktivasi.
+
+## Pairing Admin dan polling Telegram lokal · 30 Desember 2026
+
+- PASS — Bot API menerima pesan pairing dari satu pengirim di chat pribadi. Pemetaan lokal mengarah ke Admin Warbun ID 1 yang aktif. Prasyarat tabel draft, konfigurasi polling, dan queue database lulus.
+- PASS — `php artisan warbun:telegram-poll` dan `php artisan queue:work --sleep=2` berjalan sebagai proses lokal. Offset polling tersimpan dan jumlah update tertunda turun menjadi nol.
+- NOT RUN — Pengiriman pesanan dan draft transaksi ke topik grup oleh staf. Pengguna dapat memeriksa draft POS dengan perintah contoh lalu menekan Batal.

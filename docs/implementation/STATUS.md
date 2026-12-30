@@ -27,7 +27,7 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 - Pekerjaan terakhir adalah verifikasi koneksi bot Telegram dan dukungan alias token `TELEGRAM_TOKEN` (`426e6bf`).
 - Perubahan pengguna pada `.DS_Store` berada di luar commit.
 - Pemeriksaan mencakup lookup Bot API live, format tiga ID topik, prioritas token, 16 tes Telegram pada SQLite in-memory, dan Pint.
-- Migrasi draft sudah dijalankan di MySQL development lokal. Aktivasi berikutnya memerlukan `TELEGRAM_STAFF`, worker, poller, dan uji pengiriman ke tiga topik. [Panduan aktivasi](../../README.md#pencatatan-utang-dan-kasir-pos-di-telegram).
+- MySQL lokal sudah memiliki tabel draft. Akun Telegram yang diverifikasi telah dipasangkan ke Admin Warbun. Worker dan poller aktif saat diperiksa. Pemeriksaan berikutnya adalah kirim perintah di topik dan lihat draft yang terbentuk. [Panduan aktivasi](../../README.md#pencatatan-utang-dan-kasir-pos-di-telegram).
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -49,6 +49,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Handoff berikutnya
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
+
+### 30 Desember 2026 · Pairing Admin dan polling Telegram lokal
+
+Pesan pairing dari chat pribadi bot diterima dan satu pengirim diverifikasi. Akun itu dipasangkan ke Admin Warbun ID 1 di konfigurasi development lokal. Worker database dan poller Laravel berjalan saat diperiksa. [Hasil pemeriksaan](../../QA_REPORT.md#pairing-admin-dan-polling-telegram-lokal--30-desember-2026).
 
 ### 30 Desember 2026 · Persiapan tombol Telegram
 
