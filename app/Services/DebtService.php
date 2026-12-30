@@ -44,6 +44,7 @@ class DebtService
             $account->update(['total_debt' => Money::decimal(Money::cents($account->total_debt) + $amount), 'outstanding_balance' => Money::decimal($balance)]);
             $customer->update(['outstanding_balance' => Money::decimal($balance)]);
             AuditLog::log('debt.created', $entry, null, $entry->toArray());
+            app(TelegramDebtAlerts::class)->queue($entry);
 
             return $entry;
         });
@@ -90,6 +91,9 @@ class DebtService
             $account->update(['outstanding_balance' => Money::decimal($balance - $amount), 'total_paid' => Money::decimal(Money::cents($account->total_paid) + ($type === 'payment' ? $amount : 0))]);
             $customer->update(['outstanding_balance' => Money::decimal($balance - $amount)]);
             AuditLog::log('debt.'.$type, $entry, null, $entry->toArray());
+            if ($type === 'payment') {
+                app(TelegramDebtAlerts::class)->queue($entry);
+            }
 
             return $entry;
         });

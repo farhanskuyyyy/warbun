@@ -120,6 +120,23 @@ Warbun mengirim ringkasan pesanan online baru ke satu chat atau topik. Pesan mem
 
 Mulai ulang proses worker dan poller setelah mengubah konfigurasi. Jika konfigurasi dicache, perbarui dengan `php artisan config:cache`. Integrasi mati selama token dan chat kosong.
 
+### Pencatatan Utang dan Kasir POS di Telegram
+
+Jalankan `php artisan migrate` untuk menyiapkan penyimpanan draft. Buat topik **Pencatatan Utang** dan **Kasir POS**. Isi `TELEGRAM_DEBT_THREAD_ID` serta `TELEGRAM_POS_THREAD_ID` jika kedua topik berada di grup yang sama dengan Pesanan Masuk. Untuk grup staf terpisah, isi `TELEGRAM_DEBT_CHAT_ID` atau `TELEGRAM_POS_CHAT_ID` beserta ID topik jika ada. Gunakan grup privat staf karena ringkasan konfirmasi menampilkan nama pelanggan dan nominal.
+
+| Topik | Contoh perintah | Hasil |
+| --- | --- | --- |
+| Pencatatan Utang atau Kasir POS | `/pelanggan Sari` | Cari #ID pelanggan berdasarkan nama atau nomor HP. |
+| Kasir POS | `/produk Indomie` | Cari SKU berdasarkan nama, SKU, atau barcode. Bot menampilkan harga dan stok. |
+| Pencatatan Utang | `/utang #41 25000 Catatan pembelian` | Catat utang manual dengan termin toko. Gunakan POS untuk penjualan yang perlu mengurangi stok. |
+| Pencatatan Utang | `/bayarutang #41 10000 transfer` | Catat cicilan. Ganti `10000` dengan `lunas` untuk melunasi saldo saat draft dibuat. |
+| Kasir POS | `/pos tunai 20000 IND-001:2,TEH-001:1` | Catat penjualan langsung. Pakai `pas` untuk nominal tepat sesuai total. |
+| Kasir POS | `/pos utang 0 IND-001:2 #41` | Catat penjualan utang untuk pelanggan #41. Ganti `0` dengan uang muka jika ada. |
+
+Tulis nominal rupiah tanpa titik atau koma. Perintah transaksi menyiapkan ringkasan untuk diperiksa. **Simpan transaksi** berlaku selama 10 menit dan hanya bisa ditekan staf yang membuat draft. Warbun memeriksa ulang izin, stok, harga, limit kredit, saldo, dan shift sesuai jenis transaksi. Pembayaran tunai utang juga memerlukan shift aktif. Bot mengirim notifikasi utang baru dan pembayaran utang dari semua kanal ke topik Pencatatan Utang.
+
+Jika bot ada di beberapa grup, gunakan format `/pos@nama_bot` atau `/utang@nama_bot` untuk menyebut bot di grup. Jika menggunakan webhook yang sudah terpasang sebelum dukungan perintah, jalankan ulang `php artisan warbun:telegram-webhook` agar menerima pesan selain klik tombol. Polling memakai konfigurasi yang sama setelah prosesnya dimulai ulang.
+
 ## QA
 
 Ikon navigasi: Font Awesome Free 6.7.2 Solid, disimpan lokal sebagai SVG. Sumber: [Font Awesome](https://github.com/FortAwesome/Font-Awesome/tree/6.x/svgs/solid). Ikon berlisensi [CC BY 4.0](https://fontawesome.com/license/free); atribusi dan lisensi lengkap di `public/icons/LICENSE-fontawesome.txt`. Path asli dibungkus dalam symbol untuk dipakai ulang. QA: [ICON_QA_REPORT.md](ICON_QA_REPORT.md).

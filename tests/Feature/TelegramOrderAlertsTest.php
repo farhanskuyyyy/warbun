@@ -168,7 +168,7 @@ class TelegramOrderAlertsTest extends TestCase
         $this->assertSame('confirmed', $order->fresh()->status);
     }
 
-    public function test_registration_requires_https_and_registers_only_callback_updates(): void
+    public function test_registration_requires_https_and_subscribes_to_commands_and_buttons(): void
     {
         config(['app.url' => 'http://127.0.0.1:8080']);
         $this->artisan('warbun:telegram-webhook')->assertExitCode(1);
@@ -178,7 +178,7 @@ class TelegramOrderAlertsTest extends TestCase
         Http::fake(['api.telegram.org/*/setWebhook' => Http::response(['ok' => true])]);
         $this->artisan('warbun:telegram-webhook')->assertExitCode(0);
         Http::assertSent(fn (Request $request) => $request['url'] === 'https://warbun.example.test/telegram/webhook'
-            && $request['secret_token'] === self::SECRET && $request['allowed_updates'] === ['callback_query']);
+            && $request['secret_token'] === self::SECRET && $request['allowed_updates'] === ['message', 'callback_query']);
     }
 
     public function test_polling_advances_order_and_acknowledges_the_update_without_a_public_url(): void

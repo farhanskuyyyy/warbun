@@ -45,6 +45,9 @@ class PaymentService
                 $this->invalid('Payment exceeds outstanding balance.');
             }
             $account = DebtAccount::where('customer_id', $customer->id)->lockForUpdate()->firstOrFail();
+            if (isset($data['expected_outstanding']) && Money::cents($data['expected_outstanding']) !== Money::cents($account->outstanding_balance)) {
+                $this->invalid('The debt balance changed. Review the new balance and try again.');
+            }
             $shift = CashierShift::where('active_user_id', auth()->id())->lockForUpdate()->first();
             if ($data['method'] === 'cash' && ! $shift) {
                 $this->invalid('No active cashier shift.');

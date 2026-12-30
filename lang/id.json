@@ -949,6 +949,8 @@
     "Back to debt transactions": "Kembali ke transaksi piutang",
     "Credit limit (Rp)": "Limit kredit (Rp)",
     "Credit purchases require a linked account.": "Pembelian dengan utang memerlukan akun yang terhubung.",
+    "Product prices changed. Review the new total and try again.": "Harga produk berubah. Buat draft baru untuk melihat total terbaru.",
+    "The debt balance changed. Review the new balance and try again.": "Saldo utang berubah. Buat draft baru untuk melihat saldo terbaru.",
     "Choose a registered account before enabling credit.": "Pilih akun terdaftar sebelum mengaktifkan utang.",
     "Create a customer login account before enabling credit.": "Centang Buat akun login pelanggan sebelum mengaktifkan utang.",
     "The email above will be used to sign in.": "Email di atas dipakai pelanggan untuk masuk.",

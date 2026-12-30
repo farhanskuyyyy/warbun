@@ -1,7 +1,7 @@
 <?php
 
-use App\Services\TelegramOrderActions;
 use App\Services\TelegramOrderAlerts;
+use App\Services\TelegramUpdates;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
@@ -31,7 +31,7 @@ Artisan::command('warbun:telegram-webhook', function (TelegramOrderAlerts $teleg
     return 0;
 })->purpose('Register the Telegram callback webhook for the Warbun order bot');
 
-Artisan::command('warbun:telegram-poll {--once : Check for one update and exit}', function (TelegramOrderAlerts $telegram, TelegramOrderActions $actions) {
+Artisan::command('warbun:telegram-poll {--once : Check for one update and exit}', function (TelegramOrderAlerts $telegram, TelegramUpdates $updates) {
     if (! $telegram->pollingConfigured()) {
         $this->error('Set polling mode, the Telegram bot token, chat, and staff mapping first.');
 
@@ -53,7 +53,7 @@ Artisan::command('warbun:telegram-poll {--once : Check for one update and exit}'
                 continue;
             }
 
-            $answer = $actions->handle($update['callback_query'] ?? []);
+            $answer = $updates->handle($update);
             Cache::put($key.':offset', $update['update_id'] + 1, now()->addDay());
             if ($answer) {
                 try {

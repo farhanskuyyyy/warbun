@@ -11,10 +11,8 @@ use App\Models\User;
 use App\Notifications\OperationalNotification;
 use App\Support\DeliveryPoint;
 use App\Support\Money;
-use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -73,13 +71,7 @@ class OrderService
             AuditLog::log('order.created', $order, null, $order->toArray());
             auth()->user()->notify(new OperationalNotification('order.created', $order->id));
             if (app(TelegramOrderAlerts::class)->configured()) {
-                DB::afterCommit(function () use ($order): void {
-                    try {
-                        Bus::dispatch(new SendTelegramOrderAlert($order->id));
-                    } catch (Throwable) {
-                        Log::warning('Unable to dispatch Telegram order alert.', ['order_id' => $order->id]);
-                    }
-                });
+                app(TelegramBot::class)->queueAlert(new SendTelegramOrderAlert($order->id), 'order', $order->id);
             }
 
             return $order;

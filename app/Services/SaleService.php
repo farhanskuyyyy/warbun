@@ -52,6 +52,9 @@ class SaleService
                     $this->invalid('Insufficient stock or inactive product.');
                 }
                 $price = Money::cents($product->selling_price);
+                if (isset($data['expected_prices'][$id]) && Money::cents($data['expected_prices'][$id]) !== $price) {
+                    $this->invalid('Product prices changed. Review the new total and try again.');
+                }
                 $requested = array_unique($rows->pluck('unit_price')->filter(fn ($v) => $v !== null)->all());
                 if (count($requested) > 1) {
                     $this->invalid('Conflicting product prices.');
