@@ -556,3 +556,14 @@ Poller lokal sebelumnya keluar setelah koneksi `getUpdates` gagal. Perbaikan (`e
 
 - PASS — Poller dijalankan ulang pada konfigurasi lokal yang sudah dipasangkan. Worker dan poller terlihat aktif, dan jumlah update tertunda turun dari empat ke nol.
 - NOT RUN — Klik tombol dan konfirmasi draft transaksi di topik Telegram live. Pemeriksaan baca saja belum menemukan draft POS baru. Safari dan HP fisik juga belum diuji.
+
+## Ringkasan kas saat tutup shift · 30 Desember 2026
+
+Commit `a6d5d9c`. Kasir memasukkan tunai terhitung sebelum melihat ringkasan dan dapat menulis catatan opsional. POS menghitung ulang rincian kas dalam transaksi yang menyimpan penutupan. Riwayat menampilkan selisih dalam format rupiah dan dapat dicari berdasarkan catatan. Kolom `notes` yang sudah ada menyimpan catatan tanpa migrasi tambahan. Product Design SOP dan Antislop UI diterapkan dengan referensi POS FigCraft node `25060`.
+
+- PASS — `php vendor/bin/phpunit --no-progress` pada PHP 8.3 dan SQLite in-memory, 155 tes dan 1.395 assertion. Cakupan baru meliputi mata uang desimal, retur, pengecualian transaksi nontunai dari kas, izin dan shift milik kasir, perubahan total atau nominal setelah cek, konfirmasi lama, catatan dan audit.
+- PASS — `node scripts/qa-cms-tables.cjs` di Chrome dengan SQLite disposable, 24 halaman dan 28 DataTable. Alur shift mencakup fokus dari keyboard, pemulihan saat jaringan gagal, edit hitungan, pembatalan, penolakan ringkasan lama setelah penjualan, penyimpanan catatan, tautan riwayat, serta konfirmasi tanpa JavaScript. Ringkasan desktop 1440 px tema terang serta 390 dan 320 px tema gelap ditinjau. Label kas dan lebar tombol disesuaikan agar terbaca di 320 px.
+- PASS — `node scripts/qa-barcode.cjs` pada Chrome dan SQLite disposable. Regresi shift, scanner, keranjang, pembayaran, dan struk 58/80 mm lulus.
+- PASS — MySQL 9.4 disposable. Konfirmasi menunggu transaksi penjualan tunai memegang lock dan menolak ringkasan lama setelah penjualan commit. Dua konfirmasi serentak atas ringkasan baru hanya mencatat satu penutupan dan satu audit. Database QA dibersihkan.
+- PASS — `npm run build`, `vendor/bin/pint --test`, `node --check` untuk JS dan skrip yang diubah, `git diff --check`, dan kedua route tutup shift terdaftar.
+- NOT RUN — Safari dan HP fisik. Transaksi pengujian dilakukan di database disposable dan in-memory.

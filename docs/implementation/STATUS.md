@@ -23,11 +23,11 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 ## Resume record
 
-- Branch awal `main` pada `3b0572b`.
-- Perlu Restok (`7a5805e`) dan pemulihan poller Telegram (`e36e826`) selesai di commit lokal.
+- Branch awal `main` pada `492ff1f`, tersinkron dengan `origin/main` saat sesi dimulai.
+- Ringkasan kas dan catatan Tutup Shift (`a6d5d9c`) selesai di commit lokal. Perlu Restok dan pemulihan poller Telegram sudah dipush sebelumnya.
 - Perubahan pengguna pada `.DS_Store` berada di luar commit.
-- PHPUnit lulus 152 tes dan 1.348 assertion. Regresi CMS Chrome lulus di 24 route dan 28 tabel, termasuk alur koreksi dan pencatatan restok. Build dan Pint lulus.
-- Worker dan poller aktif saat diperiksa. Update Telegram tertunda turun ke nol. Saat staf siap, verifikasi alur grup dengan membuat draft di topik Kasir POS dan membatalkannya melalui tombol. [Panduan aktivasi](../../README.md#pencatatan-utang-dan-kasir-pos-di-telegram).
+- PHPUnit lulus 155 tes dan 1.395 assertion. Chrome lulus untuk alur tutup shift, CMS, dan barcode. MySQL disposable lulus untuk penjualan dan konfirmasi bersamaan. [Hasil QA](../../QA_REPORT.md#ringkasan-kas-saat-tutup-shift--30-desember-2026).
+- POS development di `127.0.0.1:8080` masih melayani login saat diperiksa. Perubahan bisa dicoba dari shift aktif. Jalur Telegram live sebelumnya sudah memproses antrean sampai nol, dengan klik tombol di grup masih menunggu verifikasi staf. [Panduan aktivasi Telegram](../../README.md#pencatatan-utang-dan-kasir-pos-di-telegram).
 
 
 ## Keputusan dan pertanyaan yang berpengaruh
@@ -49,6 +49,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 ## Handoff berikutnya
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
+
+### 30 Desember 2026 · Ringkasan kas saat tutup shift
+
+Commit `a6d5d9c` menambahkan cek ringkasan kas sebelum konfirmasi di POS serta catatan pada riwayat shift. Rincian dan validasi disatukan di `ShiftService`; endpoint preview dan close ada di `PosController`. Blade, JS POS, CSS, terjemahan, dan tes CMS/HTTP diperbarui. Langkah berikutnya adalah mencoba alur di shift aktif saat kasir siap menutup shift. Safari dan perangkat fisik belum diuji. [Hasil QA](../../QA_REPORT.md#ringkasan-kas-saat-tutup-shift--30-desember-2026).
 
 ### 30 Desember 2026 · Aksi restok dan pemulihan poller Telegram
 
