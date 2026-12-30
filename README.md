@@ -108,6 +108,18 @@ Jika memakai adapter tersebut, atur `PAYMENT_WEBHOOK_SECRET` minimal 32 karakter
 
 Provider live memerlukan adapter sesuai dokumentasi provider, pembuatan payment session, serta refund eksternal. Refund di aplikasi saat ini mencatat pengembalian yang dilakukan toko; aplikasi belum mengirim uang lewat API bank/gateway. Email eksternal mengikuti MAIL_* project dan belum diuji dengan provider sungguhan. Database notifications menyimpan event operasional untuk integrasi kanal lanjutan.
 
+## Notifikasi pesanan Telegram
+
+Warbun mengirim ringkasan pesanan online baru ke satu chat atau topik. Pesan memuat nomor, jenis pengambilan, total, status pesanan, dan status pembayaran. Staf yang diizinkan dapat menekan **Konfirmasi**, **Mulai siapkan**, lalu **Tandai siap**. Setiap aksi mengikuti izin, urutan status, dan audit yang sama dengan CMS. Untuk mencatat pembayaran, menyelesaikan, membatalkan, atau meretur pesanan, buka CMS.
+
+1. Tambahkan bot khusus Warbun ke grup dan izinkan pengiriman pesan di topik tujuan. Siapkan ID numerik chat, ID topik bila ada, serta ID pengguna Telegram staf. Jika perlu mencari ID, kirim perintah `/start@nama_bot` di topik dan periksa `message.chat.id`, `message.message_thread_id`, dan `message.from.id` lewat `getUpdates` sebelum poller atau webhook aktif. [Telegram Bot API](https://core.telegram.org/bots/api#getupdates).
+2. Isi `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, dan bila memakai topik, `TELEGRAM_THREAD_ID` di `.env` server. Untuk mengizinkan tombol, isi `TELEGRAM_STAFF` dengan pasangan `id_telegram:id_user_warbun` dipisah koma. ID akun Warbun ada di URL halaman edit staf. Setiap akun perlu aktif dan punya izin melihat serta mengubah pesanan. Tombol **Konfirmasi** memerlukan izin konfirmasi.
+3. Jalankan `php artisan queue:work` dengan `QUEUE_CONNECTION=database` untuk mengirim notifikasi di luar checkout. Gunakan `php artisan queue:failed` untuk memeriksa pengiriman yang gagal. Cek topik dulu sebelum mengulang pengiriman yang hasilnya belum diketahui.
+4. Untuk localhost, biarkan `TELEGRAM_CALLBACK_MODE=poll` dan jalankan `php artisan warbun:telegram-poll` di terminal lain. Poller memakai cache Laravel untuk menyimpan posisi update. Gunakan satu poller per bot. `--once` memproses paling banyak satu update dan keluar. Jika bot sudah punya webhook, hapus webhook lama lewat konfigurasi bot sebelum beralih ke polling. [Telegram Bot API](https://core.telegram.org/bots/api#getupdates).
+5. Untuk webhook, atur `TELEGRAM_CALLBACK_MODE=webhook`, `APP_URL` ke alamat HTTPS publik, dan `TELEGRAM_WEBHOOK_SECRET` ke nilai acak 32–256 karakter yang memakai huruf, angka, garis bawah, atau tanda hubung. Jalankan `php artisan warbun:telegram-webhook` untuk mendaftarkannya. Tombol **Buka pesanan** tersedia saat `APP_URL` memakai HTTPS. [Telegram Bot API](https://core.telegram.org/bots/api#setwebhook).
+
+Mulai ulang proses worker dan poller setelah mengubah konfigurasi. Jika konfigurasi dicache, perbarui dengan `php artisan config:cache`. Integrasi mati selama token dan chat kosong.
+
 ## QA
 
 Ikon navigasi: Font Awesome Free 6.7.2 Solid, disimpan lokal sebagai SVG. Sumber: [Font Awesome](https://github.com/FortAwesome/Font-Awesome/tree/6.x/svgs/solid). Ikon berlisensi [CC BY 4.0](https://fontawesome.com/license/free); atribusi dan lisensi lengkap di `public/icons/LICENSE-fontawesome.txt`. Path asli dibungkus dalam symbol untuk dipakai ulang. QA: [ICON_QA_REPORT.md](ICON_QA_REPORT.md).

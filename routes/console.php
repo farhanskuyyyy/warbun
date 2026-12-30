@@ -1,13 +1,78 @@
 <?php
 
+use App\Services\TelegramOrderActions;
+use App\Services\TelegramOrderAlerts;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+Artisan::command('warbun:telegram-webhook', function (TelegramOrderAlerts $telegram) {
+    if (! $telegram->webhookConfigured()) {
+        $this->error('Set webhook mode, a public HTTPS APP_URL, Telegram bot token, chat, webhook secret, and staff mapping first.');
+
+        return 1;
+    }
+    try {
+        $telegram->registerWebhook();
+    } catch (RuntimeException $error) {
+        $this->error($error->getMessage());
+
+        return 1;
+    }
+
+    $this->info('Warbun Telegram webhook registered.');
+
+    return 0;
+})->purpose('Register the Telegram callback webhook for the Warbun order bot');
+
+Artisan::command('warbun:telegram-poll {--once : Check for one update and exit}', function (TelegramOrderAlerts $telegram, TelegramOrderActions $actions) {
+    if (! $telegram->pollingConfigured()) {
+        $this->error('Set polling mode, the Telegram bot token, chat, and staff mapping first.');
+
+        return 1;
+    }
+
+    $key = 'warbun:telegram:'.strstr((string) config('telegram.bot_token'), ':', before_needle: true);
+    $lock = Cache::lock($key.':poll', 60);
+    do {
+        if (! $lock->get()) {
+            $this->error('A poller is already handling Telegram updates for this bot.');
+
+            return 1;
+        }
+
+        try {
+            $update = $telegram->nextUpdate((int) Cache::get($key.':offset', 0), $this->option('once') ? 0 : 15);
+            if (! $update) {
+                continue;
+            }
+
+            $answer = $actions->handle($update['callback_query'] ?? []);
+            Cache::put($key.':offset', $update['update_id'] + 1, now()->addDay());
+            if ($answer) {
+                try {
+                    $telegram->answerCallback($answer);
+                } catch (RuntimeException $error) {
+                    $this->warn($error->getMessage());
+                }
+            }
+        } catch (RuntimeException $error) {
+            $this->error($error->getMessage());
+
+            return 1;
+        } finally {
+            $lock->release();
+        }
+    } while (! $this->option('once'));
+
+    return 0;
+})->purpose('Process Telegram order buttons without a public Warbun URL');
 
 Artisan::command('warbun:setup {--skip-photos : Skip downloading demo product photos}', function () {
     if (! app()->environment('local')) {

@@ -24,10 +24,10 @@ class AuditLog extends Model
         return $this->belongsTo(User::class);
     }
 
-    public static function log($action, $entity = null, $oldValues = null, $newValues = null)
+    public static function log($action, $entity = null, $oldValues = null, $newValues = null, ?int $actorId = null)
     {
         return static::create([
-            'user_id' => auth()->id(),
+            'user_id' => $actorId ?? auth()->id(),
             'action' => $action,
             'entity_type' => $entity ? get_class($entity) : 'system',
             'entity_id' => $entity?->id,

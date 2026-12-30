@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Jobs\SendTelegramOrderAlert;
 use App\Models\AuditLog;
 use App\Models\Customer;
 use App\Models\Order;
@@ -10,10 +11,13 @@ use App\Models\User;
 use App\Notifications\OperationalNotification;
 use App\Support\DeliveryPoint;
 use App\Support\Money;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class OrderService
 {
@@ -48,7 +52,7 @@ class OrderService
             if (! empty($data['quote_token'])) {
                 try {
                     $quote = json_decode(Crypt::decryptString($data['quote_token']), true, 512, JSON_THROW_ON_ERROR);
-                } catch (\Throwable $exception) {
+                } catch (Throwable $exception) {
                     $this->invalid('Your quote has expired. Review the total and try again.');
                 }
                 if (($quote['user_id'] ?? null) !== auth()->id() || ($quote['expires'] ?? 0) < now()->timestamp || ! hash_equals($quote['fingerprint'] ?? '', $policy->fingerprint($priced['orders'], $charges, $data))) {
@@ -68,19 +72,30 @@ class OrderService
             Payment::create(['payment_number' => 'PAY-'.Str::uuid(), 'payable_type' => Order::class, 'payable_id' => $order->id, 'customer_id' => $customer->id, 'amount' => $order->total, 'method' => $data['payment_method'] ?? 'transfer', 'status' => 'pending', 'user_id' => auth()->id(), 'expires_at' => now()->addDay()]);
             AuditLog::log('order.created', $order, null, $order->toArray());
             auth()->user()->notify(new OperationalNotification('order.created', $order->id));
+            if (app(TelegramOrderAlerts::class)->configured()) {
+                DB::afterCommit(function () use ($order): void {
+                    try {
+                        Bus::dispatch(new SendTelegramOrderAlert($order->id));
+                    } catch (Throwable) {
+                        Log::warning('Unable to dispatch Telegram order alert.', ['order_id' => $order->id]);
+                    }
+                });
+            }
 
             return $order;
         }, 3);
     }
 
-    public function transition(Order $order, string $status): Order
+    public function transition(Order $order, string $status, ?User $actor = null): Order
     {
-        return DB::transaction(function () use ($order, $status) {
+        $actor ??= auth()->user();
+
+        return DB::transaction(function () use ($order, $status, $actor) {
             $order = Order::lockForUpdate()->findOrFail($order->id);
             $permission = match ($status) {
                 'confirmed' => 'orders.confirm','completed' => 'orders.complete','cancelled' => 'orders.cancel',default => 'orders.update'
             };
-            abort_unless(auth()->user()->can($permission), 403);
+            abort_unless($actor?->is_active && $actor->can($permission), 403);
             $next = ['pending' => ['confirmed', 'cancelled'], 'confirmed' => ['preparing', 'cancelled'], 'preparing' => ['ready', 'cancelled'], 'ready' => ['completed', 'cancelled']];
             if (! in_array($status, $next[$order->status] ?? [])) {
                 $this->invalid('Invalid order transition.');
@@ -99,7 +114,7 @@ class OrderService
             }
             $old = $order->status;
             $order->update(['status' => $status]);
-            AuditLog::log('order.status_updated', $order, ['status' => $old], ['status' => $status]);
+            AuditLog::log('order.status_updated', $order, ['status' => $old], ['status' => $status], actorId: $actor->id);
 
             return $order;
         }, 3);

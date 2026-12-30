@@ -23,6 +23,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ShelfController;
 use App\Http\Controllers\ShelfLayoutController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\TelegramWebhookController;
 use App\Http\Controllers\UnitController;
 use App\Http\Middleware\BackofficePermission;
 use Illuminate\Http\Request;
@@ -165,3 +166,4 @@ Route::middleware(['auth', BackofficePermission::class])->group(function () {
     Route::put('/settings', [ManagementController::class, 'saveSettings'])->name('settings.update');
 });
 Route::post('/payments/webhook', PaymentWebhookController::class)->middleware('throttle:60,1')->name('payments.webhook');
+Route::post('/telegram/webhook', TelegramWebhookController::class)->middleware('throttle:120,1')->name('telegram.webhook');
