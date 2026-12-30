@@ -182,6 +182,80 @@ const routes = {
         assert.equal(Number(await row.getAttribute('data-expected')), 0);
         assert(await record.locator('[data-transaction-status=completed]').isVisible());
 
+        await page.evaluate(() => localStorage.setItem('warbun_theme', 'light'));
+        await page.setViewportSize({ width: 1440, height: 960 });
+        await page.goto('/pos');
+        await page.locator('[name="opening_cash"]').fill('10000');
+        await page.locator('form[action$="/pos/open-shift"] button').click();
+        const shiftToggle = page.locator('.pos-shift > summary');
+        const closingCash = page.locator('[name="closing_cash"]');
+        await shiftToggle.press('Enter');
+        await page.waitForFunction(() => document.activeElement?.name === 'closing_cash');
+        const previewCash = page.locator('[data-pos-shift-preview]');
+        const confirmClose = page.locator('[data-pos-shift-confirm]');
+        const cashSummary = page.locator('[data-pos-shift-result]');
+        const shiftNote = page.locator('[name="shift_notes"]');
+        await closingCash.fill('9000');
+        assert(await cashSummary.isHidden());
+        assert(await confirmClose.isHidden());
+        await page.route('**/pos/close-shift/preview', route => route.abort(), { times: 1 });
+        await previewCash.press('Enter');
+        const closeError = page.locator('[data-pos-shift-error]');
+        await closeError.waitFor();
+        assert.equal(await closingCash.inputValue(), '9000');
+        await previewCash.press('Enter');
+        await cashSummary.waitFor();
+        assert(await cashSummary.locator('h2').evaluate(element => element === document.activeElement));
+        assert.match(await cashSummary.innerText(), /Kas kurang\s+Rp 1\.000/);
+        await page.locator('[data-pos-shift-cancel]').press('Enter');
+        await closingCash.waitFor({ state: 'hidden' });
+        assert(await shiftToggle.evaluate(element => element === document.activeElement));
+        await shiftToggle.click();
+        await closingCash.fill('10000');
+        await previewCash.click();
+        await cashSummary.waitFor();
+        assert.match(await cashSummary.innerText(), /Kas cocok\s+Rp 0/);
+        assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+        await page.screenshot({ path: path.join(output, 'shift-review-desktop-light.png') });
+
+        await closingCash.fill('9000');
+        assert(await confirmClose.isHidden());
+        await previewCash.click();
+        await cashSummary.waitFor();
+        await shiftNote.fill('QA cash recount');
+        const csrf = await page.locator('[data-pos-close-shift] [name="_token"]').inputValue();
+        const catalog = await page.request.get('/pos/products?search=Energen');
+        const [cashSaleProduct] = await catalog.json();
+        assert(cashSaleProduct?.id, 'A stocked product is required to change the shift total');
+        const sale = await page.request.post('/pos/process-sale', {
+            headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf },
+            data: { request_key: 'qa-shift-cash-sale', items: [{ product_id: cashSaleProduct.id, quantity: 1 }], payment_method: 'cash', paid_amount: '100000' },
+        });
+        assert.equal(sale.status(), 200, await sale.text());
+        await confirmClose.click();
+        await closeError.waitFor();
+        assert.match(await closeError.innerText(), /total transaksi berubah/);
+        assert.equal(await closingCash.inputValue(), '9000');
+        assert.equal(await shiftNote.inputValue(), 'QA cash recount');
+        assert(await confirmClose.isHidden());
+        await page.locator('.workspace-header [data-theme-toggle]').click();
+        await page.setViewportSize({ width: 390, height: 844 });
+        await previewCash.click();
+        await cashSummary.waitFor();
+        assert.match(await cashSummary.innerText(), /Penerimaan tunai/);
+        assert.doesNotMatch(await cashSummary.innerText(), /Penerimaan tunai\s+Rp 0\b/);
+        assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+        for (const width of [390, 320]) {
+            await page.setViewportSize({ width, height: 844 });
+            assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+            await page.locator('.pos-shift').screenshot({ path: path.join(output, `shift-review-${width}-dark.png`) });
+        }
+        await confirmClose.click();
+        await page.locator('.pos-shift-receipt').waitFor();
+        assert(await page.locator('[name="opening_cash"]').isVisible());
+        await page.locator('.pos-shift-receipt a').click();
+        await page.locator('.shift-history-note').filter({ hasText: 'QA cash recount' }).waitFor();
+
         const noScript = await browser.newContext({
             baseURL, javaScriptEnabled: false, storageState: await page.context().storageState(),
         });
@@ -190,9 +264,19 @@ const routes = {
         await fallback.locator('[data-table-fallback] a[href*="page=2"]:visible').first().click();
         assert.match(fallback.url(), /page=2/);
         assert.equal(await fallback.locator('table[data-table-page="2"]').count(), 1);
+        await fallback.goto('/pos');
+        await fallback.locator('[name="opening_cash"]').fill('0');
+        await fallback.locator('form[action$="/pos/open-shift"] button').click();
+        await fallback.locator('.pos-shift > summary').click();
+        await fallback.locator('[name="closing_cash"]').fill('0');
+        await fallback.locator('[data-pos-shift-preview]').click();
+        await fallback.locator('[data-pos-shift-review-title]').waitFor();
+        await fallback.locator('[data-pos-shift-confirm]').click();
+        await fallback.locator('.pos-shift-receipt').waitFor();
+        assert.equal(await fallback.locator('.pos-shift-receipt strong').innerText(), 'Rp 0');
         assert.deepEqual(errors, []);
         const tableCount = Object.values(routes).reduce((total, count) => total + count, 0);
-        console.log(`PASS: ${Object.keys(routes).length} CMS routes, ${tableCount} DataTables, server search and sorting, mobile ordering, error recovery, and partial stock count search, keyboard, submission, and approval.`);
+        console.log(`PASS: ${Object.keys(routes).length} CMS routes, ${tableCount} DataTables, restock, partial stock count, and shift closure review with stale totals, notes, and keyboard recovery.`);
     } finally {
         await browser.close();
     }

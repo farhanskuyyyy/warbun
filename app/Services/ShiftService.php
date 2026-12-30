@@ -26,19 +26,57 @@ class ShiftService
         }, 3);
     }
 
-    public function close(string $amount): CashierShift
+    public function previewClose(int $shiftId, string $amount): array
     {
-        return DB::transaction(function () use ($amount) {
+        return DB::transaction(function () use ($shiftId, $amount) {
             User::lockForUpdate()->findOrFail(auth()->id());
-            $shift = CashierShift::where('user_id', auth()->id())->where('status', 'active')->lockForUpdate()->firstOrFail();
-            $cash = Payment::where('cashier_shift_id', $shift->id)->where('method', 'cash')->whereIn('status', ['paid', 'refunded'])->get()->sum(fn ($p) => Money::cents($p->amount));
-            $refund = DB::table('refunds')->where('cashier_shift_id', $shift->id)->get()->sum(fn ($r) => Money::cents($r->cash_amount));
-            $expected = Money::cents($shift->opening_cash) + $cash - $refund;
-            $closing = Money::cents($amount);
-            $shift->update(['active_user_id' => null, 'closed_at' => now(), 'closing_cash' => Money::decimal($closing), 'expected_cash' => Money::decimal($expected), 'cash_variance' => Money::decimal($closing - $expected), 'status' => 'closed']);
+
+            return $this->cashSummary($this->lockActiveShift($shiftId), $amount);
+        }, 3);
+    }
+
+    public function close(string $amount, ?string $notes = null, ?array $review = null): CashierShift
+    {
+        return DB::transaction(function () use ($amount, $notes, $review) {
+            User::lockForUpdate()->findOrFail(auth()->id());
+            $shift = $this->lockActiveShift($review['shift_id'] ?? null);
+            $summary = $this->cashSummary($shift, $amount);
+            if ($review !== null && $review !== $summary) {
+                throw ValidationException::withMessages(['shift_review' => __('The cash count or shift totals changed. Review the cash summary again.')]);
+            }
+            $shift->update([
+                'active_user_id' => null,
+                'closed_at' => now(),
+                'closing_cash' => Money::decimal($summary['actual']),
+                'expected_cash' => Money::decimal($summary['expected']),
+                'cash_variance' => Money::decimal($summary['variance']),
+                'status' => 'closed',
+                'notes' => $notes ?? $shift->notes,
+            ]);
             AuditLog::log('shift.closed', $shift, null, $shift->toArray());
 
             return $shift;
         }, 3);
+    }
+
+    private function lockActiveShift(?int $shiftId): CashierShift
+    {
+        $shift = CashierShift::where('user_id', auth()->id())->where('status', 'active')
+            ->when($shiftId !== null, fn ($query) => $query->whereKey($shiftId))->lockForUpdate()->first();
+
+        return $shift ?? throw ValidationException::withMessages(['shift_review' => __('This shift is no longer available to close. Reload POS to check the active shift.')]);
+    }
+
+    private function cashSummary(CashierShift $shift, string $amount): array
+    {
+        $opening = Money::cents($shift->opening_cash);
+        $cash = Payment::where('cashier_shift_id', $shift->id)->where('method', 'cash')->whereIn('status', ['paid', 'refunded'])
+            ->pluck('amount')->sum(fn ($value) => Money::cents($value));
+        $refund = DB::table('refunds')->where('cashier_shift_id', $shift->id)->pluck('cash_amount')->sum(fn ($value) => Money::cents($value));
+        $expected = $opening + $cash - $refund;
+        $actual = Money::cents($amount);
+
+        return ['shift_id' => $shift->id, 'opening' => $opening, 'cash' => $cash, 'refund' => $refund, 'expected' => $expected,
+            'actual' => $actual, 'variance' => $actual - $expected];
     }
 }

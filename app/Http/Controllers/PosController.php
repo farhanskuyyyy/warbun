@@ -20,6 +20,8 @@ use App\Support\Money;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class PosController extends Controller
 {
@@ -180,11 +182,38 @@ class PosController extends Controller
         return back()->with('success', __('Shift opened successfully'));
     }
 
-    public function closeShift(Request $request)
+    public function previewCloseShift(Request $request, ShiftService $shifts)
     {
-        $v = $request->validate(['closing_cash' => 'required|decimal:0,2|min:0']);
-        app(ShiftService::class)->close((string) $v['closing_cash']);
+        $values = $request->validate(['shift_id' => 'required|integer|min:1', 'closing_cash' => 'required|decimal:0,2|min:0|max:999999999999.99']);
+        $summary = $shifts->previewClose((int) $values['shift_id'], (string) $values['closing_cash']);
+        $review = ['token' => (string) Str::uuid(), 'summary' => $summary];
+        $request->session()->put('pos_shift_review', $review);
 
-        return back()->with('success', __('Shift closed successfully'));
+        if ($request->expectsJson()) {
+            return response()->json(['html' => view('pos.shift-cash-review', $review)->render()]);
+        }
+
+        return redirect()->route('pos.index')->withInput()->with('show_shift_review', true);
+    }
+
+    public function closeShift(Request $request, ShiftService $shifts)
+    {
+        $values = $request->validate([
+            'shift_id' => 'required|integer|min:1', 'closing_cash' => 'required|decimal:0,2|min:0|max:999999999999.99',
+            'shift_review' => 'required|uuid', 'shift_notes' => 'nullable|string|max:500',
+        ]);
+        $review = $request->session()->get('pos_shift_review');
+        if (($review['token'] ?? null) !== $values['shift_review'] || ($review['summary']['shift_id'] ?? null) !== (int) $values['shift_id']) {
+            throw ValidationException::withMessages(['shift_review' => __('Review the cash summary before closing the shift.')]);
+        }
+
+        $shift = $shifts->close((string) $values['closing_cash'], $values['shift_notes'] ?? null, $review['summary']);
+        $request->session()->forget('pos_shift_review');
+        $request->session()->flash('success', __('Shift closed successfully'));
+        $request->session()->flash('closed_shift_variance', $shift->cash_variance);
+
+        return $request->expectsJson()
+            ? response()->json(['redirect' => route('pos.index')])
+            : redirect()->route('pos.index');
     }
 }

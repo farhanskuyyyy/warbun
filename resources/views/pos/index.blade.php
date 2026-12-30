@@ -3,6 +3,12 @@
 @section('header', __('Point of Sale'))
 @section('content')
 <x-barcode-camera />
+@if(session()->has('closed_shift_variance'))
+    <div class="panel pos-shift-receipt">
+        <p>{{ __('Cash variance') }} <strong>{{ \App\Support\Money::format(session('closed_shift_variance')) }}</strong></p>
+        <a href="{{ route('shifts.index') }}">{{ __('View shift history') }}</a>
+    </div>
+@endif
 @if(!$activeShift)
 <section class="panel pos-shift">
     <p>{{ __('Open a shift before making sales.') }}</p>
@@ -13,17 +19,7 @@
     </form>
 </section>
 @else
-<details class="panel pos-shift" @if($errors->has('closing_cash')) open @endif>
-    <summary>
-        <span><strong>{{ __('Active Shift') }}</strong> <time datetime="{{ $activeShift->opened_at->toAtomString() }}">{{ $activeShift->opened_at->translatedFormat('d M Y H:i') }}</time></span>
-        <span class="pos-shift-action">{{ __('Close Shift') }}</span>
-    </summary>
-    <form action="{{ route('pos.close-shift') }}" method="POST" class="pos-shift-form">
-        @csrf
-        <label class="field">{{ __('Closing cash') }}<input name="closing_cash" type="number" min="0" step="0.01" inputmode="decimal" value="{{ old('closing_cash') }}" required></label>
-        <button class="button-primary">{{ __('Confirm shift closure') }}</button>
-    </form>
-</details>
+    @include('pos.close-shift')
 @endif
 <button type="button" class="button-primary pos-mobile-cart" aria-expanded="false" aria-controls="pos-cart-dialog" data-pos-cart-toggle>
     <span><x-icon name="cart-shopping" /> {{ __('Cart') }} <span id="posDockCount"></span></span>

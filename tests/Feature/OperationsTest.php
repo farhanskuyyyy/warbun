@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AuditLog;
 use App\Models\CashierShift;
 use App\Models\Category;
 use App\Models\Customer;
@@ -645,6 +646,70 @@ class OperationsTest extends TestCase
         $this->actingAs($other);
         app(ShiftService::class)->open('42');
         $this->get('/shifts')->assertOk()->assertViewHas('shifts', fn ($shifts) => $shifts->count() === 1 && $shifts->first()->user_id === $other->id);
+    }
+
+    public function test_shift_close_reviews_cash_and_refunds_then_records_a_note_once(): void
+    {
+        $this->withSession(['locale' => 'id']);
+        $sale = $this->sale();
+        $this->sale(['payment_method' => 'transfer']);
+        app(RefundService::class)->process($sale, [['product_id' => $this->product->id, 'quantity' => 1]], 'return', (string) Str::uuid());
+        $shift = CashierShift::findOrFail($sale->cashier_shift_id);
+        $cash = ['shift_id' => $shift->id, 'closing_cash' => '13500.00'];
+        $preview = $this->postJson(route('pos.close-shift.preview'), $cash)->assertOk();
+        $this->assertStringContainsString('Rp 7.000,50', $preview->json('html'));
+        $this->assertStringContainsString('-Rp 3.500,25', $preview->json('html'));
+        $this->assertStringContainsString('Rp 13.500,25', $preview->json('html'));
+        $this->assertStringContainsString('Kas kurang', $preview->json('html'));
+        $this->assertTrue($shift->fresh()->isActive());
+
+        $confirm = $cash + ['shift_review' => session('pos_shift_review.token'), 'shift_notes' => 'Recounted <drawer>'];
+        $this->postJson(route('pos.close-shift'), $confirm)->assertOk()->assertJsonPath('redirect', route('pos.index'));
+        $this->assertDatabaseHas('cashier_shifts', [
+            'id' => $shift->id, 'status' => 'closed', 'expected_cash' => '13500.25', 'closing_cash' => '13500.00',
+            'cash_variance' => '-0.25', 'notes' => 'Recounted <drawer>',
+        ]);
+        $this->get('/shifts?table_search=Recounted')->assertOk()->assertSee('Recounted <drawer>')->assertSee('-Rp 0,25');
+
+        $next = app(ShiftService::class)->open('0');
+        $this->postJson(route('pos.close-shift'), $confirm)->assertUnprocessable()->assertJsonValidationErrors('shift_review');
+        $this->assertTrue($next->fresh()->isActive());
+        $this->assertDatabaseCount('cashier_shifts', 2);
+        $this->assertSame(1, AuditLog::where('action', 'shift.closed')->count());
+    }
+
+    public function test_shift_close_rejects_a_changed_count_or_cash_summary_and_can_be_reviewed_again(): void
+    {
+        $shift = app(ShiftService::class)->open('10000');
+        $cash = ['shift_id' => $shift->id, 'closing_cash' => '10000'];
+        $this->postJson(route('pos.close-shift'), $cash)->assertUnprocessable()->assertJsonValidationErrors('shift_review');
+        $this->post(route('pos.close-shift.preview'), $cash)->assertRedirect(route('pos.index'));
+        $this->get(route('pos.index'))->assertOk()->assertSee('data-pos-shift-review-title', false);
+        $confirm = $cash + ['shift_review' => session('pos_shift_review.token')];
+        $this->postJson(route('pos.close-shift'), array_replace($confirm, ['closing_cash' => '10001']))
+            ->assertUnprocessable()->assertJsonValidationErrors('shift_review');
+
+        $this->sale();
+        $this->postJson(route('pos.close-shift'), $confirm)->assertUnprocessable()->assertJsonValidationErrors('shift_review');
+        $this->assertTrue($shift->fresh()->isActive());
+        $this->assertNull($shift->fresh()->cash_variance);
+
+        $this->postJson(route('pos.close-shift.preview'), $cash)->assertOk();
+        $this->postJson(route('pos.close-shift'), $confirm)->assertUnprocessable()->assertJsonValidationErrors('shift_review');
+        $this->post(route('pos.close-shift'), array_replace($confirm, ['shift_review' => session('pos_shift_review.token')]))
+            ->assertRedirect(route('pos.index'))->assertSessionHas('closed_shift_variance', '-7000.50');
+        $this->assertNull($shift->fresh()->notes);
+    }
+
+    public function test_shift_cash_preview_is_scoped_to_the_active_cashier(): void
+    {
+        $shift = app(ShiftService::class)->open('10000');
+        $payload = ['shift_id' => $shift->id, 'closing_cash' => '10000'];
+        $this->actingAs(User::where('email', 'kasir@warbun.local')->firstOrFail());
+        $this->postJson(route('pos.close-shift.preview'), $payload)->assertUnprocessable()->assertJsonValidationErrors('shift_review');
+        $this->actingAs($this->customer()->user)->postJson(route('pos.close-shift.preview'), $payload)->assertForbidden();
+        $this->postJson(route('pos.close-shift'), $payload)->assertForbidden();
+        $this->assertTrue($shift->fresh()->isActive());
     }
 
     public function test_invalid_manual_payment_target_returns_validation_without_financial_writes(): void

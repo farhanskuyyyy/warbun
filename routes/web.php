@@ -85,6 +85,7 @@ Route::middleware(['auth', BackofficePermission::class])->group(function () {
     Route::get('/pos/receipt/{sale}', [PosController::class, 'receipt'])->name('pos.receipt');
     Route::get('/pos/history', [PosController::class, 'history'])->name('pos.history');
     Route::post('/pos/open-shift', [PosController::class, 'openShift'])->name('pos.open-shift');
+    Route::post('/pos/close-shift/preview', [PosController::class, 'previewCloseShift'])->name('pos.close-shift.preview');
     Route::post('/pos/close-shift', [PosController::class, 'closeShift'])->name('pos.close-shift');
 
     // Debt

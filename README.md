@@ -90,7 +90,7 @@ Alur scan kasir dan cetak struk 58/80 mm: [BARCODE_WORKFLOW.md](BARCODE_WORKFLOW
 5. Staf memproses pending → confirmed → preparing → ready → completed. Selesai memerlukan pelunasan. Pembatalan hanya untuk pesanan tanpa penerimaan uang; transaksi berbayar menggunakan retur.
 6. Retur memilih sumber transaksi, ID produk, jumlah, dan alasan. Sistem membatasi jumlah yang belum diretur, membalik utang terlebih dahulu, lalu mengalokasikan pengembalian uang ke receipt asal. Refund tunai memerlukan shift aktif.
 7. Stock Opname menyimpan expected stock ketika dibuat. Approve menolak hitungan jika stok sudah berubah.
-8. Kasir menutup shift dengan uang aktual. Sistem mencatat expected cash dan variance; kasir hanya melihat riwayat shift sendiri, manajer/owner dapat melihat seluruh staf.
+8. Di POS, buka **Tutup shift**, masukkan tunai yang dihitung, lalu pilih **Cek ringkasan kas**. Periksa kas awal, penerimaan dan retur tunai, lalu tambahkan catatan selisih bila diperlukan. Ringkasan harus dicek ulang jika total atau hitungan kas berubah. Kasir dapat melihat shift sendiri di riwayat. Staf dengan izin laporan staf dapat melihat shift seluruh kasir.
 
 Settings menyediakan nama toko, termin utang, ongkir, kontak toko opsional dan instruksi pembayaran. Keranjang memeriksa harga/stok terkini sebelum checkout, menampilkan ongkir sesuai metode penerimaan, dan menyimpan pilihan pelanggan ketika perlu login atau daftar. Profil pelanggan menyimpan identitas, telepon, alamat, dan riwayat pembelian. ID/EN tersedia melalui pemilih bahasa; default bahasa Indonesia dan timezone Asia/Jakarta.
 

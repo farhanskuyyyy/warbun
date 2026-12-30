@@ -6,6 +6,7 @@ import './checkout';
 import './catalog';
 import './product-options';
 import './pos';
+import './pos-close-shift';
 import './opname';
 import './receipt';
 import './barcode-camera';

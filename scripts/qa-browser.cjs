@@ -29,8 +29,11 @@ fs.mkdirSync(path.join(out, 'screenshots'), { recursive: true });
         const saleId = Number(new URL(page.url()).pathname.split('/').pop()); assert(saleId > 0); results.push('POS search, cart, tender, successful sale and receipt');
         await page.screenshot({ path: path.join(out,'screenshots','receipt-desktop.png'), fullPage: true });
         await goto('/refunds'); await page.locator('[name=source_id]').fill(String(saleId)); await page.locator('[name="items[0][product_id]"]').fill('1'); await page.locator('[name="items[0][quantity]"]').fill('1'); await page.locator('[name=reason]').fill('QA customer return'); await page.locator('form[action$="/refunds"] button').click(); await page.waitForLoadState('networkidle'); assert(await page.getByRole('status').count());results.push('Controlled cash refund through UI');
-        await goto('/pos'); await page.locator('.pos-shift > summary').click(); await page.locator('[name=closing_cash]').fill('10000'); await page.locator('form[action$="/pos/close-shift"] button').click(); await page.waitForLoadState('networkidle');results.push('Shift closes after net cash refund');
-        await goto('/shifts'); assert((await page.locator('tbody').innerText()).includes('0.00'));
+        await goto('/pos'); await page.locator('.pos-shift > summary').click(); await page.locator('[name=closing_cash]').fill('10000');
+        await page.locator('[data-pos-shift-preview]').click(); await page.locator('[data-pos-shift-review-title]').waitFor();
+        await page.locator('[data-pos-shift-confirm]').click(); await page.locator('.pos-shift-receipt').waitFor();
+        assert.equal(await page.locator('.pos-shift-receipt strong').innerText(), 'Rp 0'); results.push('Shift closes after net cash refund');
+        await goto('/shifts'); assert((await page.locator('tbody').innerText()).includes('Rp 0'));
         await page.setViewportSize({ width: 375, height: 812 });
         for (const url of ['/dashboard','/pos','/inventory','/debt','/users','/settings','/stock-opnames','/shop','/cart']) { await goto(url); await overflow('mobile '+url); }
         await goto('/pos'); await page.screenshot({ path:path.join(out,'screenshots','pos-mobile.png'),fullPage:true });results.push('375px mobile layout and table containment');

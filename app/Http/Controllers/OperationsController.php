@@ -77,8 +77,8 @@ class OperationsController extends Controller
         $shifts = CmsTable::paginate(
             CashierShift::with('user')->when(! auth()->user()->can('reports.staff'), fn ($q) => $q->where('user_id', auth()->id()))->latest(),
             30,
-            ['user.name', 'opened_at', 'status', 'expected_cash', 'closing_cash', 'cash_variance'],
-            ['user.name', 'status'],
+            ['user.name', 'opened_at', 'status', 'expected_cash', 'closing_cash', 'cash_variance', null],
+            ['user.name', 'status', 'notes'],
         );
 
         return CmsTable::view('operations.shifts', compact('shifts'));

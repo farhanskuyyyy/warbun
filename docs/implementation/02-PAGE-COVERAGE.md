@@ -142,7 +142,8 @@ Checklist endpoint berarti validasi/permission/error/idempotency yang relevan te
 | POST | `/payments/webhook` | `payments.webhook` | P09 | Existing guarded contract / regression suite |
 | POST | `/payments/{payment}/confirm` | `payments.confirm` | P09 | Existing guarded contract / regression suite |
 | POST | `/payments/{payment}/refund` | `payments.refund` | P09 | Existing guarded contract / regression suite |
-| POST | `/pos/close-shift` | `pos.close-shift` | P08 | Existing guarded contract / regression suite |
+| POST | `/pos/close-shift` | `pos.close-shift` | P08 | Confirm a reviewed cash count for the caller's active shift |
+| POST | `/pos/close-shift/preview` | `pos.close-shift.preview` | P08 | Review exact cash totals for the caller's active shift |
 | POST | `/pos/customers` | `pos.customers` | P08 | Existing guarded contract / regression suite |
 | POST | `/pos/customers/{customer}/addresses` | `pos.addresses.store` | P08 | Existing guarded contract / regression suite |
 | POST | `/pos/open-shift` | `pos.open-shift` | P08 | Existing guarded contract / regression suite |
