@@ -85,6 +85,56 @@ class OperationsTest extends TestCase
         return Customer::create(['user_id' => $user->id, 'name' => $user->name, 'phone' => '0800'.Str::random(10), 'email' => $user->email, 'is_active' => true, 'can_use_debt' => true, 'credit_limit' => '100000', 'debt_status' => 'eligible']);
     }
 
+    public function test_easy_debt_list_shows_open_balances_and_can_find_a_formatted_phone(): void
+    {
+        $overdue = $this->customer();
+        $overdue->update(['name' => 'Ibu Rina', 'phone' => '0812-3456-7890']);
+        $later = $this->customer();
+        $paid = $this->customer();
+        app(DebtService::class)->debit($overdue->id, 1000000, 'Test overdue', null, today()->subDay()->toDateString());
+        app(DebtService::class)->debit($later->id, 2000000, 'Test open', null, today()->addWeek()->toDateString());
+
+        $ledger = $this->get(route('debt.collect'))->assertOk()->viewData('customers');
+        $this->assertSame([$overdue->id, $later->id], $ledger->pluck('id')->all());
+        $this->get(route('debt.collect', ['q' => '0812 3456 7890']))->assertOk()
+            ->assertViewHas('customers', fn ($list) => $list->pluck('id')->all() === [$overdue->id]);
+        $this->get(route('debt.collect', ['q' => 'Rina']))->assertOk()->assertSee('Ibu Rina');
+        $this->get(route('debt.collect.customer', $paid))->assertRedirect(route('debt.collect'));
+        $this->get(route('debt.collect.customer', $overdue))->assertOk()->assertViewHas('canTakeCash', false);
+
+        $staff = User::factory()->create();
+        $staff->givePermissionTo('dashboard.view');
+        $this->actingAs($staff)->get(route('dashboard'))->assertOk()->assertDontSee(route('debt.collect'));
+        $this->get(route('debt.collect'))->assertForbidden();
+        $this->get(route('debt.collect.customer', $overdue))->assertForbidden();
+    }
+
+    public function test_easy_debt_payment_displays_the_saved_balance_and_rejects_stale_counts(): void
+    {
+        $customer = $this->customer();
+        app(DebtService::class)->debit($customer->id, 2000025, 'Test debt');
+        $cashier = User::where('email', 'kasir@warbun.local')->firstOrFail();
+        $this->actingAs($cashier);
+        $payload = [
+            'debt_form' => 'collect', 'customer_id' => $customer->id, 'expected_outstanding' => '20000.25',
+            'request_key' => (string) Str::uuid(), 'amount' => '5000', 'payment_method' => 'transfer',
+        ];
+        $paymentPage = route('debt.collect.customer', $customer);
+        $this->from($paymentPage)->post(route('debt.payment'), array_replace($payload, ['payment_method' => 'cash']))
+            ->assertRedirect($paymentPage)->assertSessionHasErrors('amount');
+        $this->post(route('debt.payment'), $payload)->assertRedirect(route('debt.collect'))
+            ->assertSessionHas('collected_debt', ['customer' => $customer->name, 'amount' => '5000.00', 'remaining' => '15000.25']);
+        $this->post(route('debt.payment'), $payload)->assertRedirect(route('debt.collect'));
+        $this->assertDatabaseCount('payments', 1);
+
+        $payload['request_key'] = (string) Str::uuid();
+        $this->from($paymentPage)->post(route('debt.payment'), $payload)->assertSessionHasErrors('amount');
+        $this->assertDatabaseCount('payments', 1);
+        $this->post(route('debt.payment'), array_replace($payload, ['expected_outstanding' => '15000.25', 'amount' => '15000.25']))
+            ->assertRedirect(route('debt.collect'))->assertSessionHas('collected_debt.remaining', '0.00');
+        $this->assertSame('0.00', $customer->fresh()->outstanding_balance);
+    }
+
     private function sale(array $overrides = []): Sale
     {
         if (! CashierShift::where('active_user_id', auth()->id())->exists()) {

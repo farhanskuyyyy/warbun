@@ -93,6 +93,8 @@ Route::middleware(['auth', BackofficePermission::class])->group(function () {
     Route::get('/debt/create', [DebtController::class, 'create'])->name('debt.create');
     Route::post('/debt', [DebtController::class, 'store'])->name('debt.store');
     Route::post('/debt/payment', [DebtController::class, 'payment'])->name('debt.payment');
+    Route::get('/debt/collect', [DebtController::class, 'collect'])->name('debt.collect');
+    Route::get('/debt/collect/{customer}', [DebtController::class, 'collectFrom'])->name('debt.collect.customer');
     Route::get('/debt/dashboard', [DebtController::class, 'dashboard'])->name('debt.dashboard');
 
     // Orders

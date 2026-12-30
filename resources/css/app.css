@@ -1097,6 +1097,68 @@ html:has(.store-cart-dock:not([hidden])) { scroll-padding-bottom:88px; }
 .cms-shell input:focus-visible,.cms-shell select:focus-visible,.cms-shell textarea:focus-visible { outline:3px solid var(--secondary); outline-offset:2px; }
 @media print { .desktop-sidebar,.workspace-header,.workspace-footer,.customer-bottom-nav,.store-cart-dock { display:none!important; } .workspace-body { margin:0!important; } }
 
+:root:not([data-workspace-mode="simple"]) .workspace-simple-only,
+:root[data-workspace-mode="simple"] .workspace-full-only { display:none; }
+.workspace-header:has(.workspace-mode-switch:not([hidden])) { display:grid; grid-template-columns:minmax(0,1fr) auto auto; }
+.workspace-mode-switch { display:inline-flex; gap:2px; padding:3px; border:1px solid var(--line); border-radius:8px; background:var(--paper); justify-self:end; }
+.workspace-mode-switch button { min-height:44px; padding:5px 10px; color:var(--muted); border:1px solid transparent; border-radius:5px; font-size:14px; font-weight:620; white-space:nowrap; }
+.workspace-mode-switch button[aria-pressed="true"] { color:var(--ink); border-color:var(--line); background:var(--surface); font-weight:720; }
+.workspace-mode-switch button:focus-visible,.workspace-task:focus-visible,.easy-debt-customer:focus-visible { outline:3px solid var(--secondary); outline-offset:2px; }
+.workspace-easy-navigation .nav-link { min-height:50px; font-size:16px; }
+.workspace-task-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; max-width:920px; }
+.workspace-task { display:grid; grid-template-columns:44px minmax(0,1fr) auto; align-items:center; gap:14px; min-height:110px; height:100%; padding:16px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); }
+.workspace-task:hover,.easy-debt-customer:hover { border-color:var(--secondary); background:var(--paper); }
+.workspace-task-icon { display:grid; place-items:center; width:44px; height:44px; border-radius:6px; background:var(--accent-panel); color:var(--secondary); }
+.workspace-task strong,.workspace-task strong + span { display:block; }
+.workspace-task strong { font-size:19px; line-height:1.25; }
+.workspace-task strong + span { margin-top:5px; color:var(--muted); font-size:15px; line-height:1.45; }
+.workspace-task > :last-child,.easy-debt-customer > :last-child { color:var(--secondary); font-size:25px; }
+@media(max-width:950px) {
+    .workspace-header:has(.workspace-mode-switch:not([hidden])) { grid-template-columns:minmax(0,1fr) auto; row-gap:6px; }
+    .workspace-mode-switch { grid-column:1 / -1; justify-self:start; }
+}
+@media(max-width:620px) { .workspace-task-list { grid-template-columns:1fr; } }
+
+.easy-debt { display:grid; gap:16px; max-width:720px; font-size:16px; }
+.easy-debt-search,.easy-debt-amount { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:8px; }
+.easy-debt .field { font-weight:650; }
+.easy-debt .field input { width:100%; min-height:48px; font-weight:500; }
+.easy-debt :is(.button-primary,.button-secondary) { min-height:48px; font-size:16px; }
+.easy-debt-list { display:grid; gap:8px; }
+.easy-debt-customer { display:grid; grid-template-columns:minmax(0,1fr) max-content auto; align-items:center; gap:8px 16px; min-height:76px; padding:12px 14px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); }
+.easy-debt-person,.easy-debt-balance { display:grid; gap:2px; overflow-wrap:anywhere; }
+.easy-debt-person strong { font-size:17px; }
+.easy-debt-person > span,.easy-debt-balance,.easy-debt-selected p { color:var(--muted); }
+.easy-debt-balance { text-align:right; font-size:14px; }
+.easy-debt-selected strong,.easy-debt-balance strong { color:var(--ink); }
+.easy-debt-balance strong,.easy-debt-selected strong { font-size:19px; font-variant-numeric:tabular-nums; }
+.easy-debt-links,.easy-debt-selected { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; }
+.easy-debt-link { display:inline-flex; align-items:center; min-height:44px; width:fit-content; font-weight:620; text-decoration:underline; text-underline-offset:3px; }
+.easy-debt-selected { justify-content:space-between; overflow-wrap:anywhere; }
+.easy-debt-selected h2,.easy-debt-receipt h2 { font-size:20px; font-weight:700; }
+.easy-debt-selected strong { display:block; }
+.easy-debt-payment { display:grid; gap:18px; }
+.easy-debt-methods legend { margin-bottom:8px; font-weight:650; }
+.easy-debt-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.easy-debt-choices label { display:flex; align-items:center; gap:10px; min-height:50px; padding:8px 12px; border:1px solid var(--line); border-radius:6px; background:var(--surface); cursor:pointer; }
+.easy-debt-choices label:has(:checked) { border-color:var(--secondary); background:var(--accent-panel); }
+.easy-debt-choices label:has(:focus-visible) { outline:3px solid var(--secondary); outline-offset:2px; }
+.easy-debt-choices label:has(:disabled) { color:var(--muted); cursor:default; }
+.easy-debt-choices input { flex-shrink:0; }
+.easy-debt-methods p { margin-top:8px; color:var(--muted); }
+.easy-debt-methods a { text-decoration:underline; }
+.easy-debt-save { justify-self:start; }
+.easy-debt-receipt { padding:16px; border:1px solid var(--line); border-radius:8px; color:var(--ink); background:var(--accent-panel); }
+.easy-debt-receipt dl { display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:10px; }
+.easy-debt-receipt dd { font-size:18px; font-weight:700; }
+@media(max-width:460px) {
+    .easy-debt-customer { grid-template-columns:minmax(0,1fr) auto; }
+    .easy-debt-customer > :last-child { grid-column:2; grid-row:1 / span 2; }
+    .easy-debt-balance { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:4px 8px; text-align:left; }
+    .easy-debt-amount { grid-template-columns:1fr; }
+    .easy-debt-save { justify-self:stretch; }
+}
+
 .pos-mobile-cart { display:none; }
 .pos-workbench { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr); gap:20px; align-items:start; }
 .pos-section-title { font-size:18px; font-weight:700; }

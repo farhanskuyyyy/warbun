@@ -55,6 +55,7 @@
         'orders.index' => ['orders.index', 'orders.show', 'orders.update-status', 'orders.payment'],
         'debt.index' => ['debt.index', 'debt.create'],
         'debt.dashboard' => ['debt.dashboard'],
+        'debt.collect' => ['debt.collect', 'debt.collect.customer'],
         'users.index' => ['users.*', 'roles.edit'],
     ];
     $isActive = fn (string $name) => request()->routeIs(...($activeRoutes[$name]
@@ -63,7 +64,7 @@
     $visibleQuickLinks = array_filter($quickLinks, $canView);
 @endphp
 
-<nav class="workspace-navigation" aria-label="{{ __('Main navigation') }}">
+<nav class="workspace-navigation workspace-full-only" aria-label="{{ __('Main navigation') }}">
     @if($visibleQuickLinks)
         <div class="workspace-nav-quick">
             @foreach($visibleQuickLinks as [$destination, $label, , $icon])
@@ -98,4 +99,19 @@
         </details>
     @endforeach
 </nav>
+@if($hasWorkspaceMode)
+    <nav class="workspace-navigation workspace-simple-only workspace-easy-navigation" aria-label="{{ __('Main navigation') }}">
+        @can('dashboard.view')
+            <a @class(['nav-link', 'is-active' => request()->routeIs('dashboard')]) href="{{ route('dashboard') }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>
+                <x-icon name="gauge-high" />{{ __('Daily tasks') }}
+            </a>
+        @endcan
+        @foreach($workspaceTasks as [$destination, $label, , $icon, , $parameters])
+            @php($active = $isActive($destination))
+            <a @class(['nav-link', 'is-active' => $active]) href="{{ route($destination, $parameters ?? []) }}" @if($active) aria-current="page" @endif>
+                <x-icon :name="$icon" />{{ __($label) }}
+            </a>
+        @endforeach
+    </nav>
+@endif
 <div class="sidebar-bottom"><span class="status-dot" aria-hidden="true"></span>{{ auth()->user()->name }}</div>

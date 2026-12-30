@@ -28,6 +28,7 @@ Dependency P08. Source OrderMonitorController, OrderController, PaymentControlle
 - [x] Detail delivery/map links menggunakan snapshot, transisi delivery sesuai aturan; cancel/complete memerlukan server validation dan feedback persisten. Order/paid cancellation mengikuti refund flow existing.
 - [x] Orders index/show dan manual payment actions, Payments index/create/show/confirm/refund, refunds list/form: breakdown uang, detail item, status, confirm destructive, reason, retry dan ownership.
 - [x] Debt index/create/dashboard/payment/correction: saldo/outstanding, due/aging, customer info, payment allocation dan audit. Jangan memformat debt sebagai pendapatan lunas.
+- [x] Mode Mudah membuka Catat cicilan dari pekerjaan harian. Pencarian nama dan nomor HP menampilkan pelanggan yang masih punya utang. Form menampilkan saldo, nominal yang diterima, dan metode bayar. Konfirmasi memakai alokasi existing dan menampilkan sisa utang dari transaksi yang tersimpan.
 - [x] Shifts list/details existing, report index + sales/inventory/payments/staff/debt dengan filter/periode/export yang sudah ada. Label definisi total mengikuti ARCHITECTURE/README; tidak mengubah formula agar mirip angka desain.
 - [x] Audit index/show: actor/action/time/entity, filter dan detail aman; tidak mengekspos secret. Read-only log bukan form edit.
 - [x] Badge semantic di semua layar ini, dashboard, produk, receipt/history terkait; unknown/partial/refunded/expired state terlihat dengan label.

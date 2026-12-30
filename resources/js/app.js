@@ -7,6 +7,8 @@ import './catalog';
 import './product-options';
 import './pos';
 import './pos-close-shift';
+import './workspace-mode';
+import './debt-collection';
 import './opname';
 import './receipt';
 import './barcode-camera';
@@ -41,7 +43,8 @@ drawerTrigger?.addEventListener('click', () => {
 });
 document.querySelector('[data-close-menu]')?.addEventListener('click', () => drawer.close());
 drawer?.addEventListener('close', () => {
-    const current = document.querySelector('.desktop-sidebar [aria-current="page"]');
+    const current = [...document.querySelectorAll('.desktop-sidebar [aria-current="page"]')]
+        .find(link => link.closest('nav')?.getClientRects().length);
     const focusTarget = desktopWorkspace.matches
         ? current?.closest('details:not([open])')?.querySelector('summary') ?? current ?? document.querySelector('.desktop-sidebar .workspace-brand')
         : drawerTrigger;

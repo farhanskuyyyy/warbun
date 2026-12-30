@@ -20,6 +20,7 @@ class BackofficePermission
             'pos.receipt' => 'sales.view', 'pos.history' => 'sales.view', 'pos.open-shift' => 'pos.access', 'pos.close-shift' => 'pos.access', 'pos.close-shift.preview' => 'pos.access',
             'inventory.index' => 'inventory.view', 'inventory.stock-in' => 'inventory.stock-in', 'inventory.stock-out' => 'inventory.stock-out', 'inventory.adjust' => 'inventory.adjust',
             'debt.index' => 'debt.view', 'debt.dashboard' => 'debt.view', 'debt.create' => 'debt.create', 'debt.store' => 'debt.create', 'debt.payment' => 'debt.pay',
+            'debt.collect' => 'debt.pay', 'debt.collect.customer' => 'debt.pay',
             'orders.payment' => 'payments.create', 'orders.index' => 'orders.view', 'orders.show' => 'orders.view', 'orders.update-status' => 'orders.update',
             'payments.index' => 'payments.view', 'payments.show' => 'payments.view', 'payments.create' => 'payments.create', 'payments.store' => 'payments.create',
             'payments.confirm' => 'payments.correct', 'payments.refund' => 'payments.refund', 'audit.index' => 'audit.view', 'audit.show' => 'audit.view',

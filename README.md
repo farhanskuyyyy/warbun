@@ -83,9 +83,11 @@ Untuk database toko yang sudah ada, jalankan migrasi pada salinan database terle
 
 Alur scan kasir dan cetak struk 58/80 mm: [BARCODE_WORKFLOW.md](BARCODE_WORKFLOW.md). Scanner yang didukung mengirim barcode sebagai keyboard dengan suffix Enter.
 
+Pilih **Mode Mudah** atau **Mode Lengkap** dari bagian atas ruang kerja. Mode Mudah membuka daftar pekerjaan harian sesuai izin akun. Mode Lengkap menampilkan dasbor dan menu operasional lengkap. Kasir mulai dari Mode Mudah, dan browser mengingat pilihan untuk tiap akun.
+
 1. Kasir membuka shift di POS, mencari nama/SKU/barcode, mengisi keranjang dan pembayaran, lalu mendapat struk.
 2. Pembelian utang harus memakai pelanggan yang terhubung ke akun terdaftar, aktif, eligible, dan mempunyai limit kredit.
-3. Pelunasan dapat dicatat per penjualan lewat Payments atau per pelanggan lewat Debt. Pembayaran pelanggan dialokasikan ke utang terbuka menurut due date dan ID.
+3. Untuk mencatat cicilan atau pelunasan, pilih **Catat cicilan** di Mode Mudah. Cari pelanggan dengan nama atau nomor HP, isi uang yang diterima, pilih metode, lalu simpan. Pembayaran per penjualan tersedia di menu Pembayaran. Pembayaran pelanggan dialokasikan ke utang terbuka menurut jatuh tempo dan ID.
 4. Pelanggan masuk ke Shop, checkout pickup/delivery, lalu melihat status pesanan miliknya. Checkout mengurangi stok sebagai reservasi.
 5. Staf memproses pending → confirmed → preparing → ready → completed. Selesai memerlukan pelunasan. Pembatalan hanya untuk pesanan tanpa penerimaan uang; transaksi berbayar menggunakan retur.
 6. Retur memilih sumber transaksi, ID produk, jumlah, dan alasan. Sistem membatasi jumlah yang belum diretur, membalik utang terlebih dahulu, lalu mengalokasikan pengembalian uang ke receipt asal. Refund tunai memerlukan shift aktif.

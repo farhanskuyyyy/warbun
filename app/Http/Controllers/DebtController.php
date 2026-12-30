@@ -69,11 +69,60 @@ class DebtController extends Controller
 
     public function payment(Request $request)
     {
-        $v = $request->validate(['request_key' => 'required|string|max:80', 'customer_id' => 'required|integer|exists:customers,id', 'amount' => 'required|decimal:0,2|min:0.01', 'payment_method' => 'required|in:cash,transfer,ewallet,qr,other', 'notes' => 'nullable|string|max:2000']);
+        $collect = $request->input('debt_form') === 'collect';
+        $v = $request->validate([
+            'request_key' => 'required|string|max:80', 'customer_id' => 'required|integer|exists:customers,id',
+            'amount' => 'required|decimal:0,2|min:0.01|max:999999999999.99', 'payment_method' => 'required|in:cash,transfer,ewallet,qr,other',
+            'notes' => 'nullable|string|max:2000', 'expected_outstanding' => $collect ? 'required|decimal:0,2|min:0|max:999999999999.99' : 'exclude',
+        ], [], $collect ? ['amount' => __('Amount received'), 'payment_method' => __('Payment Method')] : []);
         $v['method'] = $v['payment_method'];
-        app(PaymentService::class)->receive($v);
+        $payment = app(PaymentService::class)->receive($v);
+
+        if ($collect) {
+            $entry = DebtTransaction::with('customer:id,name')->where('payment_id', $payment->id)
+                ->where('customer_id', $v['customer_id'])->where('type', 'payment')->firstOrFail();
+
+            return redirect()->route('debt.collect')->with('collected_debt', [
+                'customer' => $entry->customer->name, 'amount' => $entry->credit_amount, 'remaining' => $entry->balance_after,
+            ]);
+        }
 
         return back()->with('success', __('Payment recorded successfully'));
+    }
+
+    public function collect(Request $request)
+    {
+        $filters = $request->validate(['q' => 'nullable|string|max:100']);
+        $search = trim($filters['q'] ?? '');
+        $customers = Customer::select(['id', 'name', 'phone', 'outstanding_balance'])->where('outstanding_balance', '>', 0)
+            ->withMin(['debtTransactions as first_due' => fn ($query) => $query->where('remaining_amount', '>', 0)], 'due_date');
+        if ($search !== '') {
+            $phone = preg_match('/^[0-9+().\s-]+$/D', $search) ? preg_replace('/\D/', '', $search) : '';
+            $customers->where(function ($query) use ($search, $phone) {
+                $query->where('name', 'like', '%'.$search.'%');
+                if ($phone !== '') {
+                    $query->orWhereRaw("replace(replace(replace(replace(replace(replace(phone, ' ', ''), '-', ''), '+', ''), '(', ''), ')', ''), '.', '') like ?", ['%'.$phone.'%']);
+                }
+            });
+        }
+
+        return view('debt.collect', [
+            'search' => $search,
+            'customers' => $customers->orderBy('first_due')->orderBy('name')->orderBy('id')->simplePaginate(12)->withQueryString(),
+        ]);
+    }
+
+    public function collectFrom(Customer $customer)
+    {
+        $balance = $customer->debtAccount()->value('outstanding_balance');
+        if ($balance === null || Money::cents($balance) === 0) {
+            return redirect()->route('debt.collect')->with('success', __(':customer has no outstanding debt.', ['customer' => $customer->name]));
+        }
+
+        return view('debt.collect-customer', [
+            'customer' => $customer, 'balance' => $balance,
+            'canTakeCash' => CashierShift::where('active_user_id', auth()->id())->exists(),
+        ]);
     }
 
     public function dashboard()

@@ -27,8 +27,10 @@ Halaman bertanda **Adaptasi** tidak punya frame khusus yang diverifikasi dalam p
 | `/customers/create` | `customers.create` | P07 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
 | `/customers/{customer}` | `customers.show` | P07 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
 | `/customers/{customer}/edit` | `customers.edit` | P07 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
-| `/dashboard` | `dashboard` | P06 | Dashboard final | [x] | [x] | [x] |
+| `/dashboard` | `dashboard` | P06 | Dashboard final dan pekerjaan harian Mode Mudah | [x] | [x] | [x] |
 | `/debt` | `debt.index` | P09 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
+| `/debt/collect` | `debt.collect` | P09 | Cari pelanggan dengan saldo utang di Mode Mudah | [x] | [x] | [x] |
+| `/debt/collect/{customer}` | `debt.collect.customer` | P09 | Form cicilan dan pelunasan dengan saldo terkini | [x] | [x] | [x] |
 | `/debt/create` | `debt.create` | P09 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
 | `/debt/dashboard` | `debt.dashboard` | P09 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
 | `/forgot-password` | `password.request` | P02 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
@@ -122,7 +124,7 @@ Checklist endpoint berarti validasi/permission/error/idempotency yang relevan te
 | DELETE | `/customers/{customer}` | `customers.destroy` | P07 | Existing guarded contract / regression suite |
 | POST | `/debt` | `debt.store` | P09 | Existing guarded contract / regression suite |
 | POST | `/debt/correction` | `debt.correction` | P09 | Existing guarded contract / regression suite |
-| POST | `/debt/payment` | `debt.payment` | P09 | Existing guarded contract / regression suite |
+| POST | `/debt/payment` | `debt.payment` | P09 | Alokasi dan audit existing, validasi saldo dan ringkasan tersimpan di Mode Mudah |
 | POST | `/email/verification-notification` | `verification.send` | P00/P11 | Existing guarded contract / regression suite |
 | POST | `/forgot-password` | `password.email` | P02 | Existing guarded contract / regression suite |
 | POST | `/inventory/adjust` | `inventory.adjust` | P07 | Existing guarded contract / regression suite |
