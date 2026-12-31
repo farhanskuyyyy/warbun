@@ -67,8 +67,10 @@
                             </td>
                             @can('inventory.stock-in')
                                 <td class="record-action-cell">
-                                    <button type="button" class="record-link" data-inventory-stock-in="{{ $product->id }}" aria-haspopup="dialog"
-                                        aria-controls="stockInModal" aria-label="{{ __('Receive stock for :product', ['product' => $product->name]) }}">{{ __('Stock In') }}</button>
+                                    <button type="button" class="table-action" data-inventory-stock-in="{{ $product->id }}" aria-haspopup="dialog"
+                                        aria-controls="stockInModal" aria-label="{{ __('Receive stock for :product', ['product' => $product->name]) }}">
+                                        <x-icon name="box" />{{ __('Stock In') }}
+                                    </button>
                                 </td>
                             @endcan
                         </tr>

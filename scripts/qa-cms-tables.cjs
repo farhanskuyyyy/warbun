@@ -14,6 +14,44 @@ const routes = {
     '/inventory': 2, '/stock-opnames': 1, '/customers': 1, '/customers/1': 2, '/debt': 1, '/users': 1, '/audit': 1,
     '/reports/sales': 2, '/reports/inventory': 1, '/reports/debt': 1, '/reports/payments': 1, '/reports/staff': 2,
 };
+const actionRoutes = {
+    '/pos/history': 'a.table-action[href*="/pos/receipt/"]',
+    '/orders': '.crud-action-view',
+    '/payments': '.crud-action-view',
+    '/products': '.crud-action-view, .crud-action-edit, .crud-action-delete',
+    '/categories': '.crud-action-edit, .crud-action-delete',
+    '/product-types': '.crud-action-edit, .crud-action-delete',
+    '/brands': '.crud-action-edit, .crud-action-delete',
+    '/units': '.crud-action-edit, .crud-action-delete',
+    '/suppliers': '.crud-action-edit, .crud-action-delete',
+    '/inventory': '[data-inventory-stock-in].table-action',
+    '/customers': '.crud-action-view, .crud-action-edit',
+    '/users': '.crud-action-edit',
+    '/audit': '.crud-action-view',
+};
+
+async function actionStyles(actions) {
+    return actions.evaluateAll(elements => {
+        const context = document.createElement('canvas').getContext('2d');
+        function luminance(color) {
+            context.fillStyle = color;
+            context.fillRect(0, 0, 1, 1);
+            const channels = [...context.getImageData(0, 0, 1, 1).data].slice(0, 3).map(channel => {
+                const value = channel / 255;
+                return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+            });
+            return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+        }
+        return elements.map(element => {
+            const { width, height } = element.getBoundingClientRect();
+            const styles = getComputedStyle(element);
+            const border = luminance(styles.borderTopColor);
+            const background = luminance(styles.backgroundColor);
+            const ratio = (Math.max(border, background) + 0.05) / (Math.min(border, background) + 0.05);
+            return { width, height, ratio, border: styles.borderTopWidth, color: styles.color };
+        });
+    });
+}
 
 (async () => {
     const browser = await chromium.launch({ channel: 'chrome' });
@@ -122,6 +160,22 @@ const routes = {
             for (const width of [1440, 390]) {
                 await page.setViewportSize({ width, height: 960 });
                 assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${url} at ${width}px`);
+            }
+            if (actionRoutes[url]) {
+                const table = page.locator('main .cms-data-table');
+                const selectors = actionRoutes[url].split(', ');
+                const actions = table.locator('tbody').locator(actionRoutes[url]);
+                for (const selector of selectors) await table.locator('tbody').locator(selector).first().waitFor();
+                for (const theme of ['light', 'dark']) {
+                    await page.locator('html').evaluate((html, theme) => { html.dataset.theme = theme; }, theme);
+                    const styles = await actionStyles(actions);
+                    for (const action of styles) {
+                        assert.equal(action.border, '1px', `${url} ${theme} action border`);
+                        assert(action.width >= 44 && action.height >= 44, `${url} ${theme} action target`);
+                        assert(action.ratio >= 3, `${url} ${theme} action border contrast ${action.ratio}`);
+                    }
+                    if (url === '/products') assert.equal(new Set(styles.map(action => action.color)).size, 3);
+                }
             }
         }
 

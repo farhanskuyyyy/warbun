@@ -47,7 +47,9 @@
                     </td>
                     <td><x-transaction-status :status="$sale->status" /></td>
                     <td><time datetime="{{ $sale->created_at->toAtomString() }}">{{ $sale->created_at->translatedFormat('d M Y H:i') }}</time></td>
-                    <td class="record-action-cell"><a class="record-link" href="{{ route('pos.receipt', $sale) }}">{{ __('Receipt') }}</a></td>
+                    <td class="record-action-cell">
+                        <a class="table-action" href="{{ route('pos.receipt', $sale) }}"><x-icon name="receipt" />{{ __('Receipt') }}</a>
+                    </td>
                 </tr>
             @empty
                 <tr><td colspan="8" class="record-empty">{{ __('No sales found') }}</td></tr>
