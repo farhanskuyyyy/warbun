@@ -50,6 +50,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 31 Desember 2026 · Audit prioritas desain
+
+Basis terverifikasi `c5b565b` sudah ada di `origin/main`. Audit Playwright Chrome dengan SQLite disposable mencakup beranda dan katalog, dasbor, Monitor, serta checkout POS tunai. Usulan pertama adalah satu panel tunai untuk pelanggan umum di Mode Mudah. Berikutnya indikator pesanan masuk, ringkasan hero beranda HP, dan posisi blok Perlu dicek. Pengamatan peserta lanjut usia belum dilakukan. [Temuan dan referensi](../../QA_REPORT.md#audit-prioritas-desain--31-desember-2026).
+
 ### 31 Desember 2026 · Layout halaman akun
 
 Commit teruji `dfec0e0`. `auth-layout.blade.php`, enam view auth, komponen feedback dan sandi, serta `app.css` memakai layout dua kolom di desktop dan form satu kolom di HP. Pesan validasi inline dikaitkan ke input dan pesan lain tetap muncul di area feedback. PHPUnit 161/1.462, 21 skenario Playwright, build, dan Pint lulus. Review dapat dibuka di `/login`, `/register`, dan `/forgot-password` pada port 8008. Safari, HP fisik, dan email provider aktif masih di luar cakupan verifikasi. [Hasil QA](../../QA_REPORT.md#layout-halaman-akun--31-desember-2026).

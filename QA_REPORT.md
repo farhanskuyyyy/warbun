@@ -677,3 +677,21 @@ Commit `dfec0e0`. Susunan visual dan form terpisah mengikuti referensi yang dibu
 - PASS — `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` di Chrome dan SQLite disposable. Sebanyak 48 render guest mencakup 320, 390, 834, dan 1440 px dalam mode terang dan gelap. Konfirmasi sandi dan verifikasi email diperiksa dalam delapan render tambahan pada 320 dan 1440 px. Pengujian interaksi meliputi keyboard, Ingat saya, tampilkan sandi, validasi dekat field, daftar, permintaan tautan reset, penolakan token uji, serta kirim ulang verifikasi dengan mailer array. Regresi katalog dan checkout juga lulus.
 - PASS — `php vendor/bin/phpunit --no-progress` pada PHP 8.3 dan SQLite in-memory, 161 tes dan 1.462 assertion. Vite build, Pint, sintaks skrip Playwright, dan `git diff --check` lulus. Login, daftar, lupa sandi, dan CSS baru tersedia melalui port lokal 8008 dengan HTTP 200.
 - NOT RUN — Safari, HP fisik, dan pengiriman email lewat provider aktif.
+
+## Audit prioritas desain · 31 Desember 2026
+
+Product Design SOP dan Antislop UI mengarahkan audit ke tugas belanja, kasir, dan penanganan pesanan. Chrome Playwright menampilkan halaman dari `c5b565b` dengan fixture SQLite disposable. Desktop diperiksa pada 1440 × 900 dan HP pada 390 × 844. Pengukuran posisi vertikal menggunakan CSS px dari awal halaman. Sampel POS berhenti di konfirmasi sebelum menyimpan penjualan.
+
+| Prioritas | Observasi | Usulan |
+| --- | --- | --- |
+| 1. POS Mode Mudah | Penjualan tunai pelanggan umum melewati empat tahap meski hanya nominal yang perlu diisi. Nominal fokus di tahap akhir, dengan satu pintasan Isi sesuai total. Pesan kekurangan langsung muncul ketika nilai awal masih nol. | Jalur **Bayar tunai langsung** membuka total, nominal, **Uang pas**, dan kembalian dalam satu panel. Tampilkan tindakan alternatif dan syarat pelanggan atau alamat saat dipilih. Konfirmasi dan simpan tetap eksplisit. |
+| 2. Monitor Pesanan | Delapan pilihan status dan pencarian mendahului antrean. Kartu pertama mulai pada y=623. Pembacaan antrean lewat tombol Muat ulang antrean. Uji lintas tab terdahulu melihat pesanan baru setelah muat ulang. | Perbarui indikator **Pesanan baru** dari data server. Staf dapat memuat antrean saat siap sambil mempertahankan filter, fokus, dan rincian yang terbuka. |
+| 3. Beranda HP | Kategori mulai di y=712 dan kartu produk pertama di y=1.197. Ilustrasi tampil setelah pencarian. Sembilan kategori dan tautan lihat semua memakai perlakuan visual yang seragam. | Ringkas hero dan tampilkan beberapa kategori utama serta produk yang bisa dibeli lebih awal. Pertahankan jalur ke katalog lengkap. |
+| 4. Dasbor Mode Lengkap | Pada HP, judul tren penjualan mulai di y=459. Judul Perlu dicek mulai di y=826. Mode Mudah sudah menampilkan empat tugas dengan label yang jelas. | Naikkan Perlu dicek di HP agar pesanan tertunda, stok menipis, dan pembayaran gagal terlihat sebelum grafik. |
+
+Alur umum mendapat tindakan utama dan pilihan lanjutan muncul sesuai konteks. Target sentuh 44 × 44 CSS px menjadi sasaran desain untuk kontrol utama. [NN/g mengenai progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/), [NN/g mengenai pengguna lanjut usia](https://www.nngroup.com/reports/senior-citizens-on-the-web/), [W3C mengenai target sentuh](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html).
+
+Gunakan perbedaan ukuran, posisi, dan kontras untuk menunjukkan prioritas. Indikator status memakai teks yang dapat dibedakan dari tombol. Beranda mobile memperlihatkan cakupan katalog melalui kategori dan produk yang tersedia. [NN/g mengenai hierarki visual](https://www.nngroup.com/articles/visual-hierarchy-ux-definition/), [GOV.UK mengenai tag status](https://design-system.service.gov.uk/components/tag/), [Baymard mengenai cakupan katalog pada beranda](https://baymard.com/research-articles/inferring-product-catalog-from-homepage).
+
+- PASS — Tinjau screenshot beranda dan katalog, dasbor kedua mode, Monitor, serta empat tahap pembayaran tunai. Catat posisi vertikal, kontrol yang terlihat, dan fokus saat masuk tahap nominal.
+- NOT RUN — Uji usability dengan kasir atau pembeli lanjut usia pada HP fisik. Audit ini menghasilkan prioritas dan belum mengukur waktu penyelesaian oleh pengguna.
