@@ -1,6 +1,5 @@
-<x-auth-layout :title="__('Login')">
-    <h1>{{ __('Welcome back') }}</h1>
-    <p class="auth-form-description">{{ session('url.intended') ? __('Sign in to continue your shopping. Your cart is saved in this browser.') : __('Sign in to see your orders or manage the store.') }}</p>
+<x-auth-layout :title="__('Login')" :heading="__('Sign in')" :inline-errors="['email', 'password']"
+    :description="session('url.intended') ? __('Sign in to continue your shopping. Your cart is saved in this browser.') : __('Sign in to see your orders or manage the store.')">
     <form method="POST" action="{{ route('login') }}" class="auth-form">
         @csrf
         <div class="field">

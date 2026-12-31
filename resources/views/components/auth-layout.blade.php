@@ -1,4 +1,4 @@
-@props(['title' => __('Login')])
+@props(['title' => __('Login'), 'heading' => null, 'description' => null, 'inlineErrors' => []])
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 <head>@include('components.theme-init')
@@ -10,18 +10,24 @@
     <a class="skip-link" href="#main">{{ __('Skip to content') }}</a>
     @include('components.store-header')
     <main id="main" class="auth-main" tabindex="-1">
-        <section class="auth-story" aria-label="{{ __('Warbun') }}">
-            <h2>{{ __('Everyday shopping, a little easier.') }}</h2>
-            <p class="auth-story-description">{{ __('Pickup or delivery. Your choice.') }}</p>
+        <figure class="auth-story">
             <x-storefront-illustration />
-        </section>
-        <section class="auth-form-section" aria-label="{{ $title }}">
+            <figcaption>{{ __('Pickup or delivery. Your choice.') }}</figcaption>
+        </figure>
+        <section class="auth-form-section" @if($heading) aria-labelledby="auth-heading" @else aria-label="{{ $title }}" @endif>
             <div class="auth-form-container">
-                @include('components.feedback')
-                @if(session('status'))<p class="auth-session-status" role="status">{{ session('status') === 'verification-link-sent' ? __('A new verification link has been sent to the email address you provided during registration.') : __(session('status')) }}</p>@endif
+                @if($heading)
+                    <header class="auth-form-header">
+                        <h1 id="auth-heading">{{ $heading }}</h1>
+                        @if($description)<p class="auth-form-description">{{ $description }}</p>@endif
+                    </header>
+                @endif
+                @include('components.feedback', ['inlineErrors' => $inlineErrors])
+                @if(session('status'))
+                    <p class="auth-session-status" role="status">{{ session('status') === 'verification-link-sent' ? __('A new verification link has been sent to the email address you provided during registration.') : __(session('status')) }}</p>
+                @endif
                 {{ $slot }}
             </div>
         </section>
     </main>
-    <footer class="auth-footer"><span>© {{ date('Y') }} Warbun</span></footer>
 </body></html>

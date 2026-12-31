@@ -64,10 +64,16 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
             await page.setViewportSize({ width, height: 960 });
             for (const theme of ['light', 'dark']) {
                 await page.evaluate(t => localStorage.setItem('warbun_theme', t), theme);
-                for (const [url, screen] of [['/', 'landing'], ['/login', 'login'], ['/register', 'register'], ['/forgot-password', 'forgot-password'], ['/shop', 'shop']]) {
+                for (const [url, screen] of [['/', 'landing'], ['/login', 'login'], ['/register', 'register'], ['/forgot-password', 'forgot-password'], ['/reset-password/ui-qa-token', 'reset-password'], ['/shop', 'shop']]) {
                     await go(url);
                     assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
                     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${url} ${width} ${theme}`);
+                    if (await page.locator('.auth-main').count()) {
+                        assert.equal(await page.locator('main h1').count(), 1);
+                        assert.equal(await page.locator('.auth-story').isVisible(), width >= 768);
+                        const submit = await page.locator('.auth-submit').boundingBox();
+                        assert(submit.height >= 44 && submit.y + submit.height < 960, `${url} submit ${width}px`);
+                    }
                     await page.screenshot({ path: path.join(output, `guest-${width}-${theme}-${screen}.png`), animations: 'disabled' });
                 }
             }
@@ -173,6 +179,11 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         assert.equal(await toggleTheme.getAttribute('aria-pressed'), 'false');
         await page.keyboard.press('Escape');
         assert.equal(await page.locator('html').getAttribute('lang'), 'id');
+        const remember = page.locator('.auth-options label');
+        await remember.click();
+        assert(await remember.locator('input').isChecked());
+        await remember.click();
+        assert(!(await remember.locator('input').isChecked()));
         const passwordField = page.locator('input[name=password]');
         const passwordToggle = page.locator('[data-password-toggle]');
         await passwordField.fill('invalid-qa-password');
@@ -184,7 +195,49 @@ const paths = ['/dashboard','/products','/products/create','/products/1','/produ
         await page.locator('.auth-submit').click();
         await page.locator('#error-email').waitFor({ state: 'visible' });
         assert.equal(await page.locator('#field-email').getAttribute('aria-invalid'), 'true');
-        results.push('40 guest renders at 320/390/834/1440px in light and dark, keyboard account/language controls, ID/EN and theme persistence, password visibility and login error');
+        assert.equal(await page.locator('.auth-form-section [role=alert]').count(), 0);
+        assert.equal(await page.locator('#field-email').getAttribute('aria-describedby'), 'error-email');
+        results.push('48 guest renders at 320/390/834/1440px in light and dark, keyboard account/language controls, ID/EN and theme persistence, password visibility and inline login error');
+
+        await page.locator('.auth-options a').press('Enter');
+        await page.waitForURL('**/forgot-password');
+        await page.locator('#field-email').fill('customer@warbun.local');
+        await page.locator('.auth-submit').click();
+        await page.locator('.auth-session-status').waitFor();
+        await page.locator('.auth-alternative a').click();
+        await page.waitForURL('**/login');
+        await go('/reset-password/ui-qa-token?email=customer@warbun.local');
+        await page.locator('#field-password').fill('QA-new-password');
+        await page.locator('#field-password_confirmation').fill('QA-new-password');
+        await page.locator('.auth-submit').click();
+        await page.locator('#error-email').waitFor();
+        assert.equal(await page.locator('#field-email').getAttribute('aria-describedby'), 'error-email');
+        await go('/register');
+        assert.equal(await page.locator('#field-password').getAttribute('aria-describedby'), 'help-password');
+        await page.locator('#field-name').fill('QA Auth');
+        await page.locator('#field-email').fill('qa-auth@warbun.local');
+        await page.locator('#field-password').fill('QA-register-password');
+        await page.locator('#field-password_confirmation').fill('QA-register-password');
+        await page.locator('.auth-submit').click();
+        await page.waitForURL('**/my-orders');
+        for (const width of [320, 1440]) {
+            await page.setViewportSize({ width, height: 844 });
+            for (const theme of ['light', 'dark']) {
+                await page.evaluate(value => localStorage.setItem('warbun_theme', value), theme);
+                for (const screen of ['confirm-password', 'verify-email']) {
+                    await go('/' + screen);
+                    assert(await page.locator('.auth-submit').isVisible());
+                    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+                    await page.screenshot({ path: path.join(output, `auth-${width}-${theme}-${screen}.png`), animations: 'disabled' });
+                }
+            }
+        }
+        await page.locator('.auth-submit').click();
+        await page.locator('.auth-session-status').waitFor();
+        await page.locator('.auth-alternative button').click();
+        await page.waitForURL('**/');
+        await page.setViewportSize({ width: 390, height: 844 });
+        results.push('Reset link request, invalid reset link inline error, registration, responsive password confirmation and verification prompt, resend and sign out');
 
         await page.evaluate(() => {
             localStorage.removeItem('warbun_cart');
