@@ -15,6 +15,8 @@ export function mountPos(root, signal) {
     const checkoutClose = checkout.querySelector('[data-pos-checkout-close]');
     const customerSearch = field('posCustomerSearch');
     let checkoutStep = 1;
+    let quickCash = false;
+    let amountEdited = false;
     const money = value => new Intl.NumberFormat(config.locale, {style: 'currency', currency: 'IDR', maximumFractionDigits: 2}).format(value);
     const cart = [];
     let requestKey = newRequestKey();
@@ -186,7 +188,7 @@ export function mountPos(root, signal) {
         field('creditInfo').classList.toggle('is-error', debt && !customer?.eligible);
         field('paymentCustomerSlot').hidden = !debt;
         if (field('newCustomerBtn')) field('newCustomerBtn').hidden = debt;
-        field('paidAmountLabel').textContent = debt ? labels.deposit : labels.paidAmount;
+        field('paidAmountLabel').textContent = debt ? labels.deposit : quickCash ? labels.cashReceived : labels.paidAmount;
         field('depositHelp').hidden = !debt;
         field('debtPreview').hidden = !debt;
         field('debtPreview').textContent = labels.debtRemaining + ': ' + money(remaining / 100) + (customer?.eligible && remaining > Math.round(Number(customer.available) * 100) ? ' · ' + labels.creditExceeded : '');
@@ -196,7 +198,9 @@ export function mountPos(root, signal) {
         field('posDockCount').textContent = '· ' + count;
         field('total').textContent = field('posDockTotal').textContent = deliveryPending ? '…' : money(total / 100);
         field('paymentTotal').textContent = money(subtotal / 100);
-        field('paymentHint').textContent = issue;
+        const promptCash = quickCash && !amountEdited && paid === 0 && total > 0;
+        field('paymentHint').textContent = promptCash ? labels.enterCash : issue;
+        field('paymentHint').classList.toggle('is-error', Boolean(issue) && !promptCash);
         field('paymentChange').hidden = debt;
         field('changeTotal').textContent = money(debt || deliveryPending ? 0 : Math.max(0, paid - total) / 100);
         field('exactAmount').hidden = debt;
@@ -415,6 +419,7 @@ export function mountPos(root, signal) {
         if (field('posDiscountOptions')) field('posDiscountOptions').open = false;
         field('receiptPaper').value = paper;
         customerSearch.value = '';
+        amountEdited = false;
         showCheckoutStep(1);
         field('customerId').dispatchEvent(new Event('change'));
         checkDelivery();
@@ -476,8 +481,15 @@ export function mountPos(root, signal) {
         if (picker.parentElement !== customerSlot) customerSlot.append(picker);
     }
 
-    function showCheckoutStep(step) {
+    function showCheckoutStep(step, cash = false) {
         checkoutStep = step;
+        quickCash = cash;
+        field('pos-checkout-title').textContent = cash ? checkout.dataset.posCashTitle : checkout.dataset.posPaymentTitle;
+        const exact = field('exactAmount');
+        exact.textContent = cash ? exact.dataset.posCashLabel : exact.dataset.posExactLabel;
+        checkout.querySelector('.pos-checkout-steps').hidden = cash;
+        checkout.querySelectorAll('[data-pos-guided-only]').forEach(element => { element.hidden = cash; });
+        checkout.querySelectorAll('[data-pos-cash-only]').forEach(element => { element.hidden = !cash; });
         checkout.querySelectorAll('[data-pos-checkout-step]').forEach(section => {
             section.hidden = Number(section.dataset.posCheckoutStep) !== step;
         });
@@ -485,7 +497,7 @@ export function mountPos(root, signal) {
             if (Number(indicator.dataset.posStepIndicator) === step) indicator.setAttribute('aria-current', 'step');
             else indicator.removeAttribute('aria-current');
         });
-        checkoutBack.hidden = step === 1;
+        checkoutBack.hidden = cash || step === 1;
         checkoutNext.hidden = step === 4;
         field('payBtn').hidden = step !== 4;
         placeCustomerPicker();
@@ -501,8 +513,13 @@ export function mountPos(root, signal) {
     }
 
     checkoutButton.addEventListener('click', () => {
+        const direct = document.documentElement.dataset.workspaceMode === 'simple' && (quickCash || checkoutStep === 1)
+            && paymentMethod() === 'cash' && !field('customerId').value && !isDelivery() && Number(field('discount')?.value ?? 0) === 0;
         checkout.showModal();
-        showCheckoutStep(checkoutStep);
+        showCheckoutStep(direct ? 4 : quickCash ? 1 : checkoutStep, direct);
+    });
+    checkout.querySelector('[data-pos-guided-checkout]').addEventListener('click', () => {
+        if (!loading) showCheckoutStep(1);
     });
     checkoutClose.addEventListener('click', () => checkout.close());
     checkoutNext.addEventListener('click', () => showCheckoutStep(checkoutStep + 1));
@@ -531,6 +548,7 @@ export function mountPos(root, signal) {
     for (const id of ['discount', 'customerId', 'paymentMethod', 'paidAmount', 'shippingAddress', 'saleNotes', 'posDelivery-latitude', 'posDelivery-longitude']) {
         field(id)?.addEventListener('input', () => {
             if (loading) return;
+            if (id === 'paidAmount') amountEdited = true;
             requestKey = newRequestKey();
             field('saleError').textContent = '';
             if (id === 'paymentMethod') {

@@ -32,6 +32,10 @@ fs.mkdirSync(output, { recursive: true });
         await page.locator('[name=password]').fill('password');
         await page.locator('form[action$="/login"] button[type=submit]').click();
         await page.waitForURL(/dashboard/);
+        if (await page.locator('html').getAttribute('data-workspace-mode') === 'simple') {
+            await page.locator('[data-workspace-mode-switch] summary').click();
+            await page.locator('[data-workspace-mode-choice=full]').click();
+        }
     }
     const barcode = '0012345678905';
     async function scan(code = barcode) {

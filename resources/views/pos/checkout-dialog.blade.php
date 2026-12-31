@@ -1,4 +1,5 @@
-<dialog id="pos-checkout-dialog" class="store-overlay" aria-labelledby="pos-checkout-title">
+<dialog id="pos-checkout-dialog" class="store-overlay" aria-labelledby="pos-checkout-title"
+        data-pos-payment-title="{{ __('Payment') }}" data-pos-cash-title="{{ __('Cash payment') }}">
     <header class="dialog-heading">
         <h2 id="pos-checkout-title">{{ __('Payment') }}</h2>
         <button type="button" class="dialog-close" data-pos-checkout-close aria-label="{{ __('Close') }}"><x-icon name="xmark" /></button>
@@ -81,7 +82,8 @@
                 <span id="posReviewTitle">{{ __('Total') }}</span>
                 <strong id="posReviewTotal">Rp 0</strong>
             </div>
-            <dl class="pos-checkout-review">
+            <p class="pos-quick-description" data-pos-cash-only hidden>{{ __('Walk-in customer') }} · {{ __('Direct sale') }}</p>
+            <dl class="pos-checkout-review" data-pos-guided-only>
                 <div><dt>{{ __('Payment Method') }}</dt><dd id="posReviewMethod"></dd></div>
                 <div><dt>{{ __('Customer') }}</dt><dd id="posReviewCustomer"></dd></div>
                 <div><dt>{{ __('Order type') }}</dt><dd id="posReviewOrder"></dd></div>
@@ -99,7 +101,7 @@
                                 aria-describedby="paymentHint depositHelp">
                         </span>
                     </label>
-                    <button id="exactAmount" type="button" class="button-secondary">{{ __('Use exact total') }}</button>
+                    <button id="exactAmount" type="button" class="button-secondary" data-pos-exact-label="{{ __('Use exact total') }}" data-pos-cash-label="{{ __('Exact cash') }}">{{ __('Use exact total') }}</button>
                 </div>
                 <p id="paymentHint" class="pos-credit-info" role="status"></p>
                 <p id="depositHelp" class="pos-credit-info" hidden>{{ __('For credit, enter the cash deposit or 0. The remainder becomes debt. For full payment, select another payment method.') }}</p>
@@ -110,7 +112,7 @@
                 <p id="debtPreview" class="pos-payment-result" role="status" hidden></p>
             </div>
 
-            <details id="posPaymentOptions" class="pos-payment-options">
+            <details id="posPaymentOptions" class="pos-payment-options" data-pos-guided-only>
                 <summary>{{ __('Sale options') }}</summary>
                 <div class="pos-payment-option-fields">
                     <label class="field">{{ __('Order notes') }}<input id="saleNotes" maxlength="2000"></label>
@@ -121,6 +123,7 @@
                 </div>
             </details>
             <label class="pos-print-choice"><input id="printReceipt" type="checkbox" checked><span>{{ __('Print automatically when the receipt opens') }}</span></label>
+            <button type="button" class="button-secondary pos-quick-options" data-pos-guided-checkout data-pos-cash-only hidden>{{ __('Other methods, customer or delivery') }}</button>
         </section>
     </div>
     <footer class="pos-checkout-actions">

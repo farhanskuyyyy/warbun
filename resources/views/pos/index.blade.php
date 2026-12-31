@@ -136,6 +136,7 @@
         'noCustomers' => __('No customers match your search.'),
         'refineCustomerSearch' => __('Search by name or phone to narrow the list.'),
         'shortfall' => __('Payment is short by :amount.'),
+        'cashReceived' => __('Cash received from customer'), 'enterCash' => __('Enter the cash received.'),
         'discountAboveSubtotal' => __('The discount cannot exceed the subtotal.'),
         'zeroTotal' => __('The sale total must be greater than zero. Check the discount.'),
         'depositTooHigh' => __('The deposit must be below the total. Select another payment method to pay in full.'),

@@ -793,6 +793,8 @@ html:has(.store-cart-dock:not([hidden])) { --store-fixed-clearance:88px; }
 .pos-checkout-review > div { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 8px; }
 .pos-checkout-review dt { color:var(--muted); font-size:13px; }
 .pos-checkout-review dd { font-size:14px; font-weight:650; overflow-wrap:anywhere; }
+.pos-quick-description { color:var(--muted); font-size:14px; }
+.pos-quick-options { justify-self:start; }
 #posReviewAddress { white-space:pre-line; overflow-wrap:anywhere; }
 .pos-checkout-actions .button-primary { flex:1; }
 #pos-checkout-dialog .pos-payment-body label { gap:5px; margin:0; font-size:14px; }
@@ -834,8 +836,8 @@ html:has(.store-cart-dock:not([hidden])) { --store-fixed-clearance:88px; }
 .pos-payment-entry .button-secondary { padding-inline:10px; }
 .pos-payment-body .pos-credit-info { color:var(--muted); }
 .pos-payment-body .pos-credit-info:empty,#pos-checkout-dialog #saleError:empty { display:none; }
-#pos-checkout-dialog :is(#paymentHint,#saleError,.pos-credit-info.is-error) { color:#a92332; }
-:root[data-theme=dark] #pos-checkout-dialog :is(#paymentHint,#saleError,.pos-credit-info.is-error) { color:#ffb6be; }
+#pos-checkout-dialog :is(#saleError,.pos-credit-info.is-error) { color:#a92332; }
+:root[data-theme=dark] #pos-checkout-dialog :is(#saleError,.pos-credit-info.is-error) { color:#ffb6be; }
 .pos-payment-options { border-top:1px solid var(--line); }
 .pos-payment-options summary { padding-block:10px; font-size:14px; font-weight:650; cursor:pointer; }
 .pos-payment-option-fields { display:grid; gap:10px; padding-bottom:4px; }
