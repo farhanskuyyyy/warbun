@@ -50,6 +50,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 31 Desember 2026 · Implementasi prioritas desain
+
+Empat prioritas selesai dan diverifikasi. Kasir (`84830e0`) memakai panel tunai Mode Mudah melalui `pos.js` dan Blade pembayaran. Monitor (`471f6ea`) memakai endpoint ID aktif dan `monitor-arrivals.js` dengan pemulihan filter, fokus, dan rincian. Dasbor (`e2a49c8`) memprioritaskan Perlu dicek dan beranda (`526b3fe`) mempercepat akses kategori serta produk di HP. PHPUnit 162/1.472, Playwright, build, dan Pint lulus. Review terdekat dapat memakai `/pos`, `/orders/monitor`, `/dashboard`, dan `/` pada port 8008. Uji pengguna nyata masih terbuka. [Hasil QA](../../QA_REPORT.md#implementasi-prioritas-desain--31-desember-2026).
+
 ### 31 Desember 2026 · Audit prioritas desain
 
 Basis terverifikasi `c5b565b` sudah ada di `origin/main`. Audit Playwright Chrome dengan SQLite disposable mencakup beranda dan katalog, dasbor, Monitor, serta checkout POS tunai. Usulan pertama adalah satu panel tunai untuk pelanggan umum di Mode Mudah. Berikutnya indikator pesanan masuk, ringkasan hero beranda HP, dan posisi blok Perlu dicek. Pengamatan peserta lanjut usia belum dilakukan. [Temuan dan referensi](../../QA_REPORT.md#audit-prioritas-desain--31-desember-2026).

@@ -695,3 +695,14 @@ Gunakan perbedaan ukuran, posisi, dan kontras untuk menunjukkan prioritas. Indik
 
 - PASS — Tinjau screenshot beranda dan katalog, dasbor kedua mode, Monitor, serta empat tahap pembayaran tunai. Catat posisi vertikal, kontrol yang terlihat, dan fokus saat masuk tahap nominal.
 - NOT RUN — Uji usability dengan kasir atau pembeli lanjut usia pada HP fisik. Audit ini menghasilkan prioritas dan belum mengukur waktu penyelesaian oleh pengguna.
+
+## Implementasi prioritas desain · 31 Desember 2026
+
+- POS `84830e0`. Mode Mudah membuka panel tunai untuk penjualan langsung pelanggan umum. Input Uang diterima mendapat fokus, Uang pas mengisi total, dan kembalian diperbarui saat mengetik. Pilihan metode, pelanggan, dan antar dapat dibuka dari panel yang sama. Simpan memakai proses transaksi POS dan membuka struk di tab baru.
+- Monitor `471f6ea`. Indikator membandingkan ID pesanan aktif online dan antar POS yang baru terlihat dengan pembacaan antrean terakhir. Browser mengecek sekitar setiap 12 detik selama tab terlihat. Antrean serta rincian yang terbuka tetap berada di layar sampai staf menekan Muat ulang antrean. Filter, fokus, dan rincian dipulihkan setelah pembacaan. Endpoint JSON hanya melayani staf dengan `orders.view` dan data respons berupa ID.
+- Dasbor `e2a49c8` dan beranda `526b3fe`. Perlu dicek tampil sebelum grafik pada HP dan di kiri grafik pada desktop agar urutan baca dan fokus konsisten. Di HP, kategori Sembako, Makanan, Minuman, dan Camilan tampil di atas produk pertama. Pada 390 × 844, produk pertama mulai sekitar y=624 dari y=1.197 di audit. Ilustrasi warung tetap tampil dalam strip informasi pengambilan dan pengiriman.
+
+- PASS — `qa-design-priorities.cjs` pada Chrome dengan SQLite disposable. Dua sesi membuktikan pesanan sungguhan dari checkout pelanggan menambah indikator di Monitor sambil membiarkan antrean lama dan fokus detail tetap ada. Filter dan muat ulang tanpa reload diuji. POS mencakup nominal kurang, Uang pas, kembalian, peralihan ke kredit, penyimpanan tunai, dan struk terpisah. Screenshot 320, 390, dan 1440 px ditinjau. Header Monitor dipertahankan di atas saat menggulir setelah review.
+- PASS — `php vendor/bin/phpunit --no-progress` pada PHP 8.3 dan SQLite in-memory, 162 tes dan 1.472 assertion. Cakupan tambahan memeriksa daftar ID aktif, otorisasi, penghentian pesanan selesai, dan cache respons privat.
+- PASS — `qa-final-revamp.cjs` dengan 21 skenario, `qa-workspace-navigation.cjs`, `qa-cms-tables.cjs`, `qa-barcode.cjs`, `qa-loading-feedback.cjs`, dan `qa-easy-mode.cjs` pada Chrome. Vite build, Pint, sintaks JavaScript, JSON terjemahan, dan `git diff --check` lulus. Beranda, login, dan aset build bisa dibuka pada port lokal 8008.
+- NOT RUN — Safari, HP fisik, printer fisik, dan pengujian langsung dengan staf lanjut usia.
