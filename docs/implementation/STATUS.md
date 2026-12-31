@@ -50,6 +50,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 31 Desember 2026 · Uji satu shift kasir dengan Playwright
+
+Satu sesi Mode Mudah di emulasi Pixel 7 lulus dari buka shift, jual tunai, buka struk, catat cicilan, proses pesanan, sampai tutup shift dengan selisih Rp 0. Commit `2336579` memperbaiki tombol Keranjang mengambang yang menutupi konfirmasi tutup shift di HP. Langkah berikutnya adalah indikator pesanan masuk karena pesanan dari tab pelanggan muncul pada Monitor setelah Muat ulang antrean. [Hasil QA](../../QA_REPORT.md#uji-satu-shift-kasir-dengan-playwright--31-desember-2026).
+
 ### 31 Desember 2026 · Border tombol aksi tabel CMS
 
 Commit `39da5ee` memakai gaya outline berwarna untuk tombol aksi tabel di `app.css`, termasuk Struk dan Stok Masuk. Gaya berlaku juga pada baris DataTables yang dimuat ulang. PHPUnit, build, dan Chrome lulus. Safari dan perangkat fisik masih menjadi tindak lanjut. [Hasil QA](../../QA_REPORT.md#border-tombol-aksi-tabel-cms--31-desember-2026).

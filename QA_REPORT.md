@@ -637,3 +637,12 @@ Commit `39da5ee`. Tombol Lihat, Struk, dan Stok Masuk memakai aksen teal. Ubah m
 - PASS — `qa-cms-tables.cjs` di Chrome dan SQLite disposable. Border 1 px, target minimal 44 × 44 px, dan kontras border minimal 3:1 terhadap permukaan tombol lulus di 13 halaman dengan aksi tabel, pada tema terang dan gelap. Regresi mencakup 24 halaman dan 28 DataTable. Screenshot Produk, Pesanan, Pelanggan, dan Riwayat Penjualan ditinjau, termasuk lebar 320 px.
 - PASS — `qa-records.cjs` dan `qa-users.cjs` untuk alur data master, pelanggan, dan pengelolaan staf. PHPUnit lulus dengan 161 tes dan 1.462 assertion pada PHP 8.3 dan SQLite in-memory. Vite build, Pint, sintaks skrip JavaScript, dan `git diff --check` lulus.
 - NOT RUN — Safari dan perangkat fisik.
+
+## Uji satu shift kasir dengan Playwright · 31 Desember 2026
+
+Satu sesi Mode Mudah berjalan dengan input sentuh Playwright pada emulasi Pixel 7 di Chrome. Server QA memakai SQLite disposable dan CSRF aktif. Data demo menghasilkan kas awal Rp 10.000, penjualan tunai Rp 2.500, cicilan tunai Rp 1.500, dan kas akhir Rp 14.000 dengan selisih Rp 0. Penjualan membuka struk di tab terpisah dan memanggil dialog cetak yang disimulasikan. Pesanan baru dari sesi pelanggan tampak di Monitor setelah Muat ulang antrean. Penjualan tunai pelanggan umum melewati empat langkah checkout.
+
+- PASS — Alur shift dari buka sampai tutup, pencarian pelanggan dengan nomor HP, pencatatan cicilan, transisi pesanan dari antrean, dan pembacaan pesanan dari sesi pelanggan terpisah. Screenshot menampilkan Keranjang mengambang menutupi sebagian tombol Konfirmasi tutup shift. Perbaikan CSS di commit `2336579` menempatkan Keranjang di bawah formulir saat panel tutup shift terbuka. Uji ulang memastikan kedua tombol dapat dijangkau.
+- PASS — `qa-easy-mode.cjs`, `qa-workspace-navigation.cjs`, `qa-barcode.cjs`, dan `qa-cms-tables.cjs`. Dua skrip terakhir diulang setelah perbaikan. Regresi baru memeriksa tombol konfirmasi pada lebar 320 dan 390 px serta kembalinya Keranjang mengambang saat form selesai. Vite build, sintaks skrip QA, dan `git diff --check` lulus. CSS hasil build dilayani di port 8008.
+- PASS — 17 tes dan 158 assertion pada `TelegramOperationsTest` dan `TelegramOrderAlertsTest` dengan respons Telegram simulasi dan database in-memory.
+- NOT RUN — Perangkat dan printer fisik, Safari, dan grup Telegram aktif.
