@@ -1,5 +1,6 @@
 import { mountOptions } from './option-picker';
 import { productThumbnail, setProductThumbnailImage } from './product-thumbnail';
+import { pickerSkeleton, showSkeleton } from './loading-skeleton';
 
 const configNode = document.getElementById('store-overlay-config');
 if (configNode) {
@@ -9,7 +10,6 @@ if (configNode) {
     const body = dialog.querySelector('[data-store-body]');
     const footer = dialog.querySelector('footer');
     const title = dialog.querySelector('h2');
-    const notice = dialog.querySelector('[data-cart-dialog-notice]');
     const dock = document.querySelector('[data-store-dock]');
     const node = (tag, text, cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; return e; };
     const button = (text, fn, cls = 'button-secondary') => { const b = node('button', text, cls); b.type = 'button'; b.addEventListener('click', fn); return b; };
@@ -192,13 +192,14 @@ if (configNode) {
         controller?.abort();
         controller = new AbortController();
         const signal = controller.signal;
-        notice.textContent = '';
+        cart.dismissNotice(true);
 
         const loading = node('p', cfg.loading, 'picker-loading');
         loading.setAttribute('role', 'status');
         body.replaceChildren(loading);
         footer.replaceChildren();
         open(cfg.productDetails, pickerPage(id), fromHistory || Boolean(editItem && !returnToCart));
+        const finishLoading = showSkeleton(body, pickerSkeleton, { signal });
 
         try {
             const response = await fetch(`${shopPath}/${id}`, { headers: { Accept: 'application/json' }, signal });
@@ -326,6 +327,8 @@ if (configNode) {
                 failure.setAttribute('role', 'alert');
                 body.replaceChildren(failure, button(cfg.retry, () => picker(id, { trigger, fromHistory: true, editItem, previous, returnToCart })));
             }
+        } finally {
+            finishLoading();
         }
     }
     document.addEventListener('click', event => {
@@ -382,7 +385,13 @@ if (configNode) {
         }
         const link = event.target.closest('a[href]');
         if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        if (event.target.closest('[data-open-cart]') || (link && !link.dataset.checkoutNav && link.href === cfg.cartUrl && location.pathname !== new URL(cfg.cartUrl).pathname)) { event.preventDefault(); notice.textContent = ''; renderCart(); return; }
+        if (event.target.closest('[data-open-cart]') || (link && !link.dataset.checkoutNav && link.href === cfg.cartUrl && location.pathname !== new URL(cfg.cartUrl).pathname)) {
+            event.preventDefault();
+            cart.dismissNotice();
+            cart.dismissNotice(true);
+            renderCart();
+            return;
+        }
         const addProduct = event.target.closest('button[data-open-product]:not(:disabled)');
         const target = link && new URL(link.href);
         const productPath = target?.origin === location.origin && target.pathname.startsWith(shopPath + '/')
@@ -404,7 +413,7 @@ if (configNode) {
         delete dialog.dataset.mode;
         activeProduct = null;
         refreshPicker = null;
-        notice.textContent = '';
+        cart.dismissNotice(true);
         generation++;
         controller?.abort();
         cartImagesController?.abort();

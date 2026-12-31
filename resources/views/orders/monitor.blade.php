@@ -23,6 +23,9 @@
     <label class="field">{{ __('Find customer or reference') }}<input id="monitor-search" name="search" type="search" enterkeyhint="search" value="{{ $search }}" maxlength="100"></label>
 </form>
 
+<p class="sr-only" role="status" data-monitor-loading="{{ __('Loading orders…') }}"></p>
+<div data-monitor-skeleton>
+<div data-skeleton-content>
 @if($entries->isNotEmpty())
     <section class="monitor-queue panel" aria-label="{{ __('Order queue') }}">
         <div class="monitor-queue-head">
@@ -138,13 +141,15 @@
         @endforeach
     </section>
 @else
-    <div class="panel monitor-empty">
-        <h2>{{ __('No orders in this queue') }}</h2>
-        <p>{{ __('Choose another status or clear your search.') }}</p>
+    <div class="panel monitor-empty ui-state">
+        <h2>{{ $status === 'active' && $search === '' ? __('No active orders') : __('No orders match the filter') }}</h2>
+        <p>{{ $status === 'active' && $search === '' ? __('New orders will appear in the queue after it is refreshed.') : __('Choose another status or clear your search.') }}</p>
         @if($status !== 'active' || $search !== '')
             <a class="button-secondary" href="{{ route('orders.monitor') }}">{{ __('Show active orders') }}</a>
         @endif
     </div>
 @endif
 <div class="mt-6">{{ $entries->links() }}</div>
+</div>
+</div>
 @endsection

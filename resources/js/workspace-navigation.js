@@ -1,3 +1,6 @@
+import { monitorSkeleton, showSkeleton } from './loading-skeleton';
+import { mountFeedbackToast } from './feedback-toast';
+
 const workspacePaths = /^(?:\/(?:dashboard|categories|product-types|brands|units|suppliers|products|shelves|inventory|customers|pos|debt|orders|payments|reports|audit|stock-opnames|refunds|shifts|users|roles|settings|profile)(?:\/|$)|\/password$|\/email\/verification-notification$)/;
 const standalonePaths = /^\/(?:pos\/receipt|payments\/webhook)(?:\/|$)/;
 const headers = { Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest', 'X-Warbun-Workspace': '1' };
@@ -16,52 +19,14 @@ function workspaceUrl(value) {
     return url && workspacePaths.test(url.pathname) && !standalonePaths.test(url.pathname) ? url : null;
 }
 
-function mountToast() {
-    const toast = document.querySelector('[data-workspace-toast]');
-    const text = toast.querySelector('[data-workspace-toast-text]');
-    const announcement = document.querySelector('[data-workspace-toast-announcement]');
-    let timer;
-
-    function dismiss() {
-        clearTimeout(timer);
-        toast.hidden = true;
-        announcement.textContent = '';
-    }
-
-    function schedule() {
-        clearTimeout(timer);
-        if (!toast.hidden && !toast.matches(':hover, :focus-within')) timer = setTimeout(dismiss, 8000);
-    }
-
-    toast.querySelector('[data-workspace-toast-close]').addEventListener('click', () => {
-        if (toast.contains(document.activeElement)) document.querySelector('main[data-workspace-page]').focus({ preventScroll: true });
-        dismiss();
-    });
-    for (const event of ['pointerenter', 'pointerleave', 'focusin', 'focusout']) {
-        toast.addEventListener(event, () => requestAnimationFrame(schedule));
-    }
-
-    return {
-        dismiss,
-        show(root) {
-            const feedback = root.querySelector('[data-workspace-success]');
-            if (!feedback) return;
-            feedback.hidden = true;
-            text.textContent = feedback.textContent.trim();
-            toast.hidden = false;
-            announcement.textContent = text.textContent;
-            schedule();
-        },
-    };
-}
-
 export function mountWorkspaceNavigation(initial, mountPage) {
     let main = initial;
     let page = new AbortController();
     let displayed = new URL(location.href);
     let pending;
     let unconfirmed;
-    const toast = mountToast();
+    let failedRead;
+    const toast = mountFeedbackToast(document.querySelector('[data-workspace-toast]'));
     const notice = document.querySelector('[data-workspace-request]');
     const message = notice.querySelector('[data-workspace-request-message]');
     const recheck = notice.querySelector('[data-workspace-recheck]');
@@ -70,6 +35,13 @@ export function mountWorkspaceNavigation(initial, mountPage) {
     const historyState = () => ({ ...history.state, warbunWorkspace: true });
     const samePage = (left, right) => left.pathname === right.pathname && left.search === right.search;
 
+    function showSuccess() {
+        const feedback = main.querySelector('[data-workspace-success]');
+        if (!feedback) return;
+        feedback.hidden = true;
+        toast.show(feedback.textContent.trim());
+    }
+
     function show(state, error = false) {
         const dialog = main.querySelector('dialog[open]');
         if (dialog) dialog.prepend(notice);
@@ -77,7 +49,9 @@ export function mountWorkspaceNavigation(initial, mountPage) {
         notice.hidden = false;
         notice.classList.toggle('workspace-request-error', error);
         message.textContent = notice.dataset[state];
-        recheck.hidden = !unconfirmed && state !== 'expired' && state !== 'uncertain';
+        const retryRead = state === 'failed' && !unconfirmed;
+        recheck.textContent = retryRead ? notice.dataset.retry : notice.dataset.checkLatest;
+        recheck.hidden = !retryRead && !unconfirmed && state !== 'expired' && state !== 'uncertain';
         if (error) message.focus();
     }
 
@@ -134,7 +108,7 @@ export function mountWorkspaceNavigation(initial, mountPage) {
         }
         mountPage(main, page.signal, navigate);
         if (editedDuringRequest) newSearch.dispatchEvent(new Event('input'));
-        toast.show(main);
+        showSuccess();
         let anchor;
         if (url.hash) {
             try {
@@ -159,8 +133,10 @@ export function mountWorkspaceNavigation(initial, mountPage) {
 
         const { form, submitter, body, method = 'GET', historyMode, saved = false, liveFilter } = options;
         const mutating = method !== 'GET';
+        const requestedUrl = url;
         const action = mutating ? url.pathname : null;
         pending?.controller.abort();
+        failedRead = null;
         const controller = new AbortController();
         const operation = { controller, mutating: mutating || saved };
         pending = operation;
@@ -168,10 +144,28 @@ export function mountWorkspaceNavigation(initial, mountPage) {
         const signal = controller.signal;
         let redirected = false;
         const disabled = submitter?.disabled;
+        const buttonContent = mutating && submitter instanceof HTMLButtonElement && submitter.textContent.trim()
+            ? [...submitter.childNodes] : null;
         if (submitter) submitter.disabled = true;
+        if (buttonContent) submitter.textContent = notice.dataset.saving;
         form?.setAttribute('aria-busy', 'true');
         toast.dismiss();
-        show(mutating ? 'saving' : 'loading');
+        const monitor = !operation.mutating && url.pathname === displayed.pathname
+            ? main.querySelector('[data-monitor-skeleton]') : null;
+        const monitorStatus = monitor && main.querySelector('[data-monitor-loading]');
+        let finishMonitor;
+        function stopMonitor() {
+            finishMonitor?.();
+            monitor?.removeAttribute('aria-busy');
+            if (monitorStatus) monitorStatus.textContent = '';
+        }
+        if (monitor) {
+            notice.hidden = true;
+            monitorStatus.textContent = monitorStatus.dataset.monitorLoading;
+            monitor.setAttribute('aria-busy', 'true');
+            finishMonitor = showSkeleton(monitor, monitorSkeleton, { signal, cover: monitor.firstElementChild });
+            signal.addEventListener('abort', stopMonitor, { once: true });
+        } else show(mutating ? 'saving' : 'loading');
 
         try {
             for (let redirects = 0; redirects < 5; redirects++) {
@@ -214,12 +208,16 @@ export function mountWorkspaceNavigation(initial, mountPage) {
         } catch {
             if (pending !== operation) return false;
             if (operation.mutating) unconfirmed = { action, destination: redirected ? url : displayed };
+            else failedRead = { url: requestedUrl, liveFilter };
             show(operation.mutating ? 'uncertain' : 'failed', true);
             return false;
         } finally {
+            signal.removeEventListener('abort', stopMonitor);
+            if (!signal.aborted) stopMonitor();
             clearTimeout(timeout);
             if (pending === operation) pending = null;
             if (submitter) submitter.disabled = disabled;
+            if (buttonContent) submitter.replaceChildren(...buttonContent);
             form?.removeAttribute('aria-busy');
         }
     }
@@ -268,7 +266,10 @@ export function mountWorkspaceNavigation(initial, mountPage) {
     document.addEventListener('close', event => {
         if (event.target instanceof HTMLDialogElement && event.target.contains(notice)) noticePosition.after(notice);
     }, true);
-    recheck.addEventListener('click', () => navigate(unconfirmed?.destination ?? displayed));
+    recheck.addEventListener('click', () => {
+        if (failedRead && !unconfirmed) navigate(failedRead.url, { liveFilter: failedRead.liveFilter });
+        else navigate(unconfirmed?.destination ?? displayed);
+    });
     mountPage(main, page.signal, navigate);
-    toast.show(main);
+    showSuccess();
 }

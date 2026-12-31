@@ -128,6 +128,7 @@ assert(process.env.APP_ENV === 'testing' && /warbun-qa-/.test(process.env.DB_DAT
         await refund.locator('..').locator('summary').click();
         await refund.locator('[name=reason]').fill('Retur browser QA');
         await refund.locator('button').click();
+        await admin.locator('#action-confirmation [data-confirm-button]').click();
         await feedback.filter({ hasText: 'Pengembalian dicatat' }).waitFor();
         await go(admin, '/reports/sales?channel=online&option=Saus%20QA');
         assert(await admin.getByRole('cell', { name: 'Saus QA' }).isVisible());

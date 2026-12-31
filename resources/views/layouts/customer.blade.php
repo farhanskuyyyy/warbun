@@ -3,7 +3,7 @@
 <body class="store-shell">
 <a class="skip-link" href="#main">{{ __('Skip to content') }}</a>
 @include('components.store-header')
-<p id="cart-notice" class="cart-notice" role="status" aria-atomic="true"></p>
+<x-feedback-toast id="cart-notice" class="cart-notice" :cart-link="!request()->routeIs('customer.cart')" />
 <script id="shopping-messages" type="application/json">{!! json_encode([
     'inCart' => __(':count in cart'),
     'added' => __('Items added to cart: :count.'),
@@ -13,6 +13,7 @@
     'chooseQuantity' => __('Choose a quantity to add.'),
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 <main id="main" class="store-content" tabindex="-1">@include('components.feedback') @yield('content')</main>
+@include('components.action-confirmation')
 <footer class="store-footer">
     <div class="footer-top">
         <div><a href="{{ route('landing') }}" class="brand">warbun</a><p>{{ __('Everyday shopping, a little easier.') }}</p></div>

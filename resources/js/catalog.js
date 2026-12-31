@@ -1,3 +1,5 @@
+import { catalogSkeleton, showSkeleton } from './loading-skeleton';
+
 const catalog = document.getElementById('shop-products');
 
 if (catalog) {
@@ -7,6 +9,7 @@ if (catalog) {
     const search = form.elements.search;
     const category = form.elements.category;
     const content = document.getElementById('catalog-content');
+    const loadingArea = content.querySelector('[data-catalog-loading]');
     const status = document.getElementById('catalog-status');
     const pagination = content.querySelector('.catalog-pagination');
     const empty = content.querySelector('.catalog-empty');
@@ -138,7 +141,7 @@ if (catalog) {
 
             const control = stepper.getBoundingClientRect();
             let offset = 0;
-            for (const overlay of document.querySelectorAll('#cart-notice:not(:empty), [data-store-dock]:not([hidden])')) {
+            for (const overlay of document.querySelectorAll('#cart-notice:not([hidden]), [data-store-dock]:not([hidden])')) {
                 const bounds = overlay.getBoundingClientRect();
                 if (control.right > bounds.left && control.left < bounds.right) {
                     offset = Math.max(offset, control.bottom - bounds.top + 8);
@@ -223,6 +226,9 @@ if (catalog) {
         if (push && url.search !== location.search) history.pushState(null, '', url);
 
         content.setAttribute('aria-busy', 'true');
+        const finishLoading = showSkeleton(loadingArea, () => catalogSkeleton(catalog.dataset.view), {
+            signal, cover: loadingArea.querySelector('[data-skeleton-content]'),
+        });
         error.hidden = true;
         errorMessage.textContent = '';
         status.textContent = messages.loading;
@@ -238,6 +244,13 @@ if (catalog) {
             catalog.replaceChildren(...result.products.map(renderProduct));
             pagination.innerHTML = result.pagination;
             empty.hidden = result.products.length > 0;
+            if (!empty.hidden) {
+                const filtered = url.searchParams.has('search') || url.searchParams.has('category');
+                for (const label of empty.querySelectorAll('[data-filter-empty]')) {
+                    label.textContent = filtered ? label.dataset.filterEmpty : label.dataset.catalogEmpty;
+                }
+                empty.querySelector('[data-catalog-clear]').hidden = !filtered;
+            }
             viewSwitch.hidden = !empty.hidden;
             status.textContent = result.resultCount;
             updateQuantities();
@@ -248,6 +261,7 @@ if (catalog) {
             error.hidden = false;
             errorMessage.textContent = messages.error;
         } finally {
+            finishLoading();
             if (!signal.aborted) content.setAttribute('aria-busy', 'false');
         }
     }

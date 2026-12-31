@@ -45,7 +45,7 @@ const base = 'http://127.0.0.1:8765';
         await page.waitForFunction(() => document.querySelectorAll('#productList [data-pos-product-details]').length === 1);
         await choose(other.id);
         assert.equal(await page.locator('#productList [data-pos-product-details]').count(), 0);
-        assert.equal(await page.locator('#productState').textContent(), 'No products found');
+        assert.equal(await page.locator('#posCatalogEmpty [data-pos-empty-heading]').textContent(), 'No products found');
         await choose('');
         assert.deepEqual(await names(), [first.products[0].name]);
         await page.locator('#productList [data-pos-product-details]').click();

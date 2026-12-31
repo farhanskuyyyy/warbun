@@ -11,10 +11,12 @@ import { mountAddressBook } from './address-book';
 import { mountDeliveryMap } from './delivery-map';
 import { mountWorkspaceNavigation } from './workspace-navigation';
 import { mountWorkspacePage } from './workspace-page';
+import { mountActionConfirmation } from './action-confirmation';
 
 window.Alpine = Alpine;
 
 Alpine.start();
+mountActionConfirmation();
 
 document.addEventListener('click', event => {
     const button = event.target.closest('[data-password-toggle]');
@@ -95,7 +97,15 @@ function closeNamedModal(name) { document.querySelectorAll('[data-modal-name]').
 window.addEventListener('open-modal', event => { document.querySelectorAll('[data-modal-name]').forEach(d => { if (d.dataset.modalName === event.detail && !d.open) d.showModal(); }); });
 window.addEventListener('close-modal', event => closeNamedModal(event.detail));
 
-document.addEventListener('click', event => { const b=event.target.closest('[data-open-named-modal]'); if(b) { event.preventDefault(); window.dispatchEvent(new CustomEvent('open-modal',{detail:b.dataset.openNamedModal})); } });
+document.addEventListener('click', event => {
+    const close = event.target.closest('[data-dialog-close]');
+    if (close) close.closest('dialog')?.close();
+    const open = event.target.closest('[data-open-named-modal]');
+    if (open) {
+        event.preventDefault();
+        window.dispatchEvent(new CustomEvent('open-modal', { detail: open.dataset.openNamedModal }));
+    }
+});
 
 const workspace = document.querySelector('[data-workspace-page]');
 if (workspace) mountWorkspaceNavigation(workspace, mountWorkspacePage);

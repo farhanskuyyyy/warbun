@@ -1,12 +1,12 @@
 import { newRequestKey } from './request-key';
+import { mountFeedbackToast } from './feedback-toast';
 
 const cartKey = 'warbun_cart';
 const requestKey = 'warbun_checkout_key';
 const quantityLimit = 100000;
 const messages = JSON.parse(document.getElementById('shopping-messages')?.textContent || '{}');
-const toast = document.getElementById('cart-notice');
-const modalNotice = document.querySelector('[data-cart-dialog-notice]');
-let noticeTimer;
+const toast = mountFeedbackToast(document.getElementById('cart-notice'));
+const modalNotice = mountFeedbackToast(document.querySelector('[data-cart-dialog-notice]'));
 
 function read() {
     try {
@@ -18,16 +18,15 @@ function read() {
     } catch { return []; }
 }
 
-function notify(text, tone = 'success') {
-    const notice = modalNotice?.closest('dialog').open ? modalNotice : toast;
-    if (!notice) return;
+function notify(text, tone = 'success', showAction = false) {
+    const insideDialog = document.querySelector('#store-overlay[open]');
+    const notice = insideDialog ? modalNotice : toast;
+    (insideDialog ? toast : modalNotice)?.dismiss();
+    notice?.show(text, { tone, showAction });
+}
 
-    notice.dataset.tone = tone;
-    notice.textContent = text;
-    if (notice === toast) {
-        clearTimeout(noticeTimer);
-        noticeTimer = setTimeout(() => { notice.textContent = ''; }, 5500);
-    }
+function dismissNotice(insideDialog = false) {
+    (insideDialog ? modalNotice : toast)?.dismiss();
 }
 
 function resetCheckoutKey() {
@@ -122,7 +121,7 @@ function add(entries, onAdded) {
         const message = entries.length === 1
             ? messages.addedProduct.replace(':count', added).replace(':product', () => entries[0].product.name)
             : messages.added.replace(':count', added);
-        notify(limited ? message + ' ' + messages.limit : message, limited ? 'warning' : 'success');
+        notify(limited ? message + ' ' + messages.limit : message, limited ? 'warning' : 'success', true);
     } else {
         notify(limited ? messages.limit : messages.chooseQuantity, 'warning');
     }
@@ -147,7 +146,7 @@ document.addEventListener('click', event => {
     const button = event.target.closest('button[data-product]:not([data-open-product])');
     if (button && !button.disabled) add([{ product: JSON.parse(button.dataset.product), quantity: 1 }]);
 });
-window.WarbunCart = { read, write, add, currency, remaining, notify, checkoutKey, resetCheckoutKey, quantityFor, lineKey, maximum, replace, configurationText };
+window.WarbunCart = { read, write, add, currency, remaining, notify, dismissNotice, checkoutKey, resetCheckoutKey, quantityFor, lineKey, maximum, replace, configurationText };
 updateShoppingControls();
 window.addEventListener('warbun:cartchange', updateShoppingControls);
 window.addEventListener('pageshow', updateShoppingControls);

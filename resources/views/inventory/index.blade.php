@@ -25,10 +25,10 @@
                 <button type="button" data-inventory-stock-in class="button-primary" aria-haspopup="dialog" aria-controls="stockInModal">{{ __('+ Stock In') }}</button>
             @endcan
             @can('inventory.stock-out')
-                <button type="button" onclick="document.getElementById('stockOutModal').showModal()" class="button-secondary">{{ __('- Stock Out') }}</button>
+                <button type="button" data-open-named-modal="inventory-stock-out" aria-haspopup="dialog" aria-controls="stockOutModal" class="button-secondary">{{ __('- Stock Out') }}</button>
             @endcan
             @can('inventory.adjust')
-                <button type="button" onclick="document.getElementById('adjustModal').showModal()" class="button-secondary">{{ __('Adjust Stock') }}</button>
+                <button type="button" data-open-named-modal="inventory-adjust" aria-haspopup="dialog" aria-controls="adjustModal" class="button-secondary">{{ __('Adjust Stock') }}</button>
             @endcan
         </div>
     </div>
@@ -128,133 +128,71 @@
     </div>
 </div>
 
-<!-- Stock In Modal -->
-@can('inventory.stock-in')
-@php($restoreStockIn = old('inventory_form') === 'stock-in' && $errors->any())
-<dialog id="stockInModal" aria-labelledby="stockInModal-title" class="w-full max-w-md rounded-xl p-0"
-    @if($restoreStockIn) data-restore-stock-in @endif>
-    <div class="bg-white rounded-xl p-6 w-full max-w-md">
-        <h3 id="stockInModal-title" class="text-lg font-semibold mb-4">{{ __('Stock In') }}</h3>
-        <form action="{{ route('inventory.stock-in') }}" method="POST">
-            @csrf
-            <input type="hidden" name="inventory_form" value="stock-in">
-            @if($restoreStockIn)
-                <ul class="record-negative mb-3" role="alert" data-stock-in-errors>
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            @endif
-            <div class="space-y-4">
-                <div>
-                    <label for="stockInModal-product_id" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Product *') }}</label>
-                    <select id="stockInModal-product_id" name="product_id" required class="w-full px-4 py-2 border border-gray-300 rounded-lg">
-                        <option value="">{{ __('Select Product') }}</option>
-                        @foreach($stockProducts as $p)
-                            <option value="{{ $p->id }}" @selected($restoreStockIn && old('product_id') == $p->id)>{{ $p->name }} ({{ $p->sku }})</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label for="stockInModal-quantity" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Quantity *') }}</label>
-                        <input id="stockInModal-quantity" type="number" name="quantity" min="1" required value="{{ $restoreStockIn ? old('quantity') : '' }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+@foreach([
+    'stock-in' => ['stockInModal', 'Stock In', 'quantity', 'Quantity *', 'e.g., Purchase, Return', 'inventory.stock-in'],
+    'stock-out' => ['stockOutModal', 'Stock Out', 'quantity', 'Quantity *', 'e.g., Damaged, Expired', 'inventory.stock-out'],
+    'adjust' => ['adjustModal', 'Adjust Stock', 'new_quantity', 'New Quantity *', 'e.g., Stock opname, Correction', 'inventory.adjust'],
+] as $operation => [$modalId, $title, $quantityField, $quantityLabel, $reasonHint, $permission])
+    @can($permission)
+        @php
+            $restoring = old('inventory_form') === $operation && $errors->any();
+            $availableProducts = $operation === 'stock-out' ? $stockProducts->where('current_stock', '>', 0) : $stockProducts;
+        @endphp
+        <dialog id="{{ $modalId }}" class="warbun-dialog form-dialog inventory-dialog" aria-labelledby="{{ $modalId }}-title"
+            @if($operation === 'stock-in')
+                @if($restoring) data-restore-stock-in @endif
+            @else
+                data-modal-name="inventory-{{ $operation }}"
+                @if($restoring) data-initial-open @endif
+            @endif>
+            <x-dialog-heading :title="__($title)" :title-id="$modalId.'-title'" />
+            <form action="{{ route($permission) }}" method="POST">
+                @csrf
+                <input type="hidden" name="inventory_form" value="{{ $operation }}">
+                <div class="dialog-content record-form-fields">
+                    @if($restoring)
+                        <ul class="record-negative" role="alert" @if($operation === 'stock-in') data-stock-in-errors @endif>
+                            @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
+                        </ul>
+                    @endif
+                    <label class="field" for="{{ $modalId }}-product_id">{{ __('Product *') }}
+                        <select id="{{ $modalId }}-product_id" name="product_id" required autofocus>
+                            <option value="">{{ __('Select Product') }}</option>
+                            @foreach($availableProducts as $product)
+                                <option value="{{ $product->id }}" @selected($restoring && old('product_id') == $product->id)>
+                                    {{ $product->name }} ({{ $product->sku }})@if($operation !== 'stock-in') · {{ $product->current_stock }}@endif
+                                </option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <div @class(['record-fields-pair' => $operation === 'stock-in'])>
+                        <label class="field" for="{{ $modalId }}-{{ $quantityField }}">{{ __($quantityLabel) }}
+                            <input id="{{ $modalId }}-{{ $quantityField }}" type="number" name="{{ $quantityField }}"
+                                min="{{ $operation === 'adjust' ? 0 : 1 }}" max="1000000" inputmode="numeric" required
+                                value="{{ $restoring ? old($quantityField) : '' }}">
+                        </label>
+                        @if($operation === 'stock-in')
+                            <label class="field" for="{{ $modalId }}-unit_cost">{{ __('Unit Cost (Rp)') }}
+                                <input id="{{ $modalId }}-unit_cost" type="number" name="unit_cost" min="0" step="0.01"
+                                    inputmode="decimal" value="{{ $restoring ? old('unit_cost') : '' }}">
+                            </label>
+                        @endif
                     </div>
-                    <div>
-                        <label for="stockInModal-unit_cost" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Unit Cost (Rp)') }}</label>
-                        <input id="stockInModal-unit_cost" type="number" name="unit_cost" min="0" step="0.01" value="{{ $restoreStockIn ? old('unit_cost') : '' }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
-                    </div>
+                    <label class="field" for="{{ $modalId }}-reason">{{ __('Reason *') }}
+                        <input id="{{ $modalId }}-reason" name="reason" required maxlength="255" placeholder="{{ __($reasonHint) }}"
+                            value="{{ $restoring ? old('reason') : '' }}">
+                    </label>
+                    <label class="field" for="{{ $modalId }}-notes">{{ __('Notes') }}
+                        <textarea id="{{ $modalId }}-notes" name="notes" rows="2" maxlength="2000">{{ $restoring ? old('notes') : '' }}</textarea>
+                    </label>
                 </div>
-                <div>
-                    <label for="stockInModal-reason" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Reason *') }}</label>
-                    <input id="stockInModal-reason" type="text" name="reason" required class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="{{ __('e.g., Purchase, Return') }}" value="{{ $restoreStockIn ? old('reason') : '' }}">
-                </div>
-                <div>
-                    <label for="stockInModal-notes" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Notes') }}</label>
-                    <textarea id="stockInModal-notes" name="notes" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-lg">{{ $restoreStockIn ? old('notes') : '' }}</textarea>
-                </div>
-            </div>
-            <div class="flex gap-2 mt-6">
-                <button type="button" onclick="document.getElementById('stockInModal').close()" class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg">{{ __('Cancel') }}</button>
-                <button type="submit" class="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg font-medium">{{ __('Submit') }}</button>
-            </div>
-        </form>
-    </div>
-</dialog>
-@endcan
-
-<!-- Stock Out Modal -->
-<dialog id="stockOutModal" aria-labelledby="stockOutModal-title" class="w-full max-w-md rounded-xl p-0">
-    <div class="bg-white rounded-xl p-6 w-full max-w-md">
-        <h3 id="stockOutModal-title" class="text-lg font-semibold mb-4">{{ __('Stock Out') }}</h3>
-        <form action="{{ route('inventory.stock-out') }}" method="POST">
-            @csrf
-            <div class="space-y-4">
-                <div>
-                    <label for="stockOutModal-product_id" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Product *') }}</label>
-                    <select id="stockOutModal-product_id" name="product_id" required class="w-full px-4 py-2 border border-gray-300 rounded-lg">
-                        <option value="">{{ __('Select Product') }}</option>
-                        @foreach($stockProducts->where('current_stock', '>', 0) as $p)
-                            <option value="{{ $p->id }}">{{ $p->name }} ({{ $p->sku }}) - {{ __('Stock') }}: {{ $p->current_stock }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="stockOutModal-quantity" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Quantity *') }}</label>
-                    <input id="stockOutModal-quantity" type="number" name="quantity" min="1" required class="w-full px-4 py-2 border border-gray-300 rounded-lg">
-                </div>
-                <div>
-                    <label for="stockOutModal-reason" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Reason *') }}</label>
-                    <input id="stockOutModal-reason" type="text" name="reason" required class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="{{ __('e.g., Damaged, Expired') }}">
-                </div>
-                <div>
-                    <label for="stockOutModal-notes" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Notes') }}</label>
-                    <textarea id="stockOutModal-notes" name="notes" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-lg"></textarea>
-                </div>
-            </div>
-            <div class="flex gap-2 mt-6">
-                <button type="button" onclick="document.getElementById('stockOutModal').close()" class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg">{{ __('Cancel') }}</button>
-                <button type="submit" class="flex-1 px-4 py-2 bg-orange-500 text-white rounded-lg font-medium">{{ __('Submit') }}</button>
-            </div>
-        </form>
-    </div>
-</dialog>
-
-<!-- Adjust Modal -->
-<dialog id="adjustModal" aria-labelledby="adjustModal-title" class="w-full max-w-md rounded-xl p-0">
-    <div class="bg-white rounded-xl p-6 w-full max-w-md">
-        <h3 id="adjustModal-title" class="text-lg font-semibold mb-4">{{ __('Adjust Stock') }}</h3>
-        <form action="{{ route('inventory.adjust') }}" method="POST">
-            @csrf
-            <div class="space-y-4">
-                <div>
-                    <label for="adjustModal-product_id" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Product *') }}</label>
-                    <select id="adjustModal-product_id" name="product_id" required class="w-full px-4 py-2 border border-gray-300 rounded-lg">
-                        <option value="">{{ __('Select Product') }}</option>
-                        @foreach($stockProducts as $p)
-                            <option value="{{ $p->id }}">{{ $p->name }} ({{ $p->sku }}) - {{ __('Current') }}: {{ $p->current_stock }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="adjustModal-new_quantity" class="block text-sm font-medium text-gray-700 mb-1">{{ __('New Quantity *') }}</label>
-                    <input id="adjustModal-new_quantity" type="number" name="new_quantity" min="0" required class="w-full px-4 py-2 border border-gray-300 rounded-lg">
-                </div>
-                <div>
-                    <label for="adjustModal-reason" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Reason *') }}</label>
-                    <input id="adjustModal-reason" type="text" name="reason" required class="w-full px-4 py-2 border border-gray-300 rounded-lg" placeholder="{{ __('e.g., Stock opname, Correction') }}">
-                </div>
-                <div>
-                    <label for="adjustModal-notes" class="block text-sm font-medium text-gray-700 mb-1">{{ __('Notes') }}</label>
-                    <textarea id="adjustModal-notes" name="notes" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-lg"></textarea>
-                </div>
-            </div>
-            <div class="flex gap-2 mt-6">
-                <button type="button" onclick="document.getElementById('adjustModal').close()" class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg">{{ __('Cancel') }}</button>
-                <button type="submit" class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg font-medium">{{ __('Submit') }}</button>
-            </div>
-        </form>
-    </div>
-</dialog>
+                <footer class="dialog-actions">
+                    <button type="button" class="button-secondary" data-dialog-close>{{ __('Cancel') }}</button>
+                    <button type="submit" class="button-primary">{{ __($title) }}</button>
+                </footer>
+            </form>
+        </dialog>
+    @endcan
+@endforeach
 
 @endsection

@@ -27,20 +27,28 @@
         <button type="button" data-catalog-view="list" aria-pressed="false" aria-controls="shop-products">{{ __('List') }}</button>
     </div>
 </div>
-<div class="catalog-error" data-catalog-error hidden>
+<div class="catalog-error ui-state ui-state-error" data-catalog-error hidden>
     <p role="alert"></p>
     <button type="button" class="button-secondary" data-catalog-retry>{{ __('Try again') }}</button>
 </div>
 <div id="catalog-content" aria-busy="false">
-    <div class="catalog-grid" id="shop-products" data-view="grid">
-        @foreach($products as $product)
-            @include('customer.partials.catalog-product', ['product' => $product])
-        @endforeach
-    </div>
-    <div class="catalog-empty" @if($products->isNotEmpty()) hidden @endif>
-        <h2>{{ __('No products found') }}</h2>
-        <p>{{ __('Try a different name or choose another category.') }}</p>
-        <a class="button-primary" data-catalog-clear href="{{ route('customer.shop') }}">{{ __('View all products') }}</a>
+    <div data-catalog-loading>
+        <div data-skeleton-content>
+            <div class="catalog-grid" id="shop-products" data-view="grid">
+                @foreach($products as $product)
+                    @include('customer.partials.catalog-product', ['product' => $product])
+                @endforeach
+            </div>
+            <div class="catalog-empty ui-state" @if($products->isNotEmpty()) hidden @endif>
+                <h2 data-filter-empty="{{ __('No products found') }}" data-catalog-empty="{{ __('No products in the catalog yet') }}">
+                    {{ $search !== '' || $category !== '' ? __('No products found') : __('No products in the catalog yet') }}
+                </h2>
+                <p data-filter-empty="{{ __('Try a different name or choose another category.') }}" data-catalog-empty="{{ __('Check back when the store has added products.') }}">
+                    {{ $search !== '' || $category !== '' ? __('Try a different name or choose another category.') : __('Check back when the store has added products.') }}
+                </p>
+                <a class="button-secondary" data-catalog-clear href="{{ route('customer.shop') }}" @if($search === '' && $category === '') hidden @endif>{{ __('Clear filters') }}</a>
+            </div>
+        </div>
     </div>
     <div class="catalog-pagination">{{ $products->onEachSide(1)->links('customer.partials.catalog-pagination') }}</div>
 </div>

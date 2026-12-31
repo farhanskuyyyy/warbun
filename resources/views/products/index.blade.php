@@ -88,7 +88,8 @@
                                 <x-crud-action action="edit" :href="route('products.edit', $product)" />
                             @endcan
                             @can('products.archive')
-                                <form action="{{ route('products.destroy', $product) }}" method="POST" onsubmit="return confirm(@js(__('Archive this product?')))">
+                                <form action="{{ route('products.destroy', $product) }}" method="POST"
+                                    @include('components.confirm-action-attributes', ['prompt' => __('Archive this product?'), 'actionLabel' => __('Archive product'), 'recordName' => $product->name])>
                                     @csrf
                                     @method('DELETE')
                                     <x-crud-action action="delete" />

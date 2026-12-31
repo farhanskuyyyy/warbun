@@ -1,3 +1,5 @@
+import { confirmAction } from './action-confirmation';
+
 export function mountAddressBook(root, signal) {
     const configElement = root.querySelector('#address-book-config');
     if (!configElement) return;
@@ -85,7 +87,9 @@ export function mountAddressBook(root, signal) {
             main.hidden = address.is_default;
             main.addEventListener('click', () => saveRecord({...address, is_default:true}, address.id));
             card.querySelector('[data-delete]').addEventListener('click', async () => {
-                if (saving || !window.confirm(text.confirmDelete)) return;
+                if (saving) return;
+                const accepted = await confirmAction({ title: text.delete, label: text.delete, record: address.label, detail: text.confirmDelete });
+                if (!accepted || saving || signal?.aborted || !card.isConnected) return;
                 setSaving(true);
                 try {
                     const response = await mutate(url() + '/' + address.id, 'DELETE');

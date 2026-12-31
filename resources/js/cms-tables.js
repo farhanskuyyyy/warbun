@@ -1,4 +1,5 @@
 import DataTable from 'datatables.net-dt';
+import { showSkeleton, tableSkeleton } from './loading-skeleton';
 
 const indonesian = document.documentElement.lang === 'id';
 const labels = indonesian ? {
@@ -33,7 +34,7 @@ function readPage(table, draw) {
     };
 }
 
-function requestPage(failure, clearLegacySearch, lifetime) {
+function requestPage(table, failure, clearLegacySearch, lifetime) {
     let request;
     lifetime.addEventListener('abort', () => request?.abort(), { once: true });
     return async ({ draw, start, length, order, search }, callback) => {
@@ -54,6 +55,10 @@ function requestPage(failure, clearLegacySearch, lifetime) {
         }
 
         failure.hidden = true;
+        table.setAttribute('aria-busy', 'true');
+        const finishLoading = showSkeleton(table.parentElement, () => tableSkeleton(table, length), {
+            signal, cover: table.tBodies[0],
+        });
         try {
             const response = await fetch(url, {
                 headers: { Accept: 'application/json', 'X-Warbun-Table': '1' },
@@ -72,6 +77,9 @@ function requestPage(failure, clearLegacySearch, lifetime) {
             if (signal.aborted) return;
             failure.hidden = false;
             callback({ draw, recordsTotal: 0, recordsFiltered: 0, data: [] });
+        } finally {
+            finishLoading();
+            if (signal === request.signal) table.removeAttribute('aria-busy');
         }
     };
 }
@@ -129,7 +137,7 @@ function enhance(table, root, signal) {
     const columns = headers.map(({ orderable }) => ({ orderable, searchable: orderable }));
     const lengthMenu = paginated ? [10, 15, 20, 25, 30, 50, 100] : [10, 25, 50, 100];
     const failure = document.createElement('div');
-    failure.className = 'cms-table-error';
+    failure.className = 'cms-table-error ui-state ui-state-error';
     failure.hidden = true;
     const notice = document.createElement('p');
     notice.setAttribute('role', 'alert');
@@ -171,7 +179,7 @@ function enhance(table, root, signal) {
             displayStart: (Number(table.dataset.tablePage) - 1) * pageLength,
             search: { search: searchValue },
             searchDelay: 350,
-            ajax: requestPage(failure, useLegacySearch, signal),
+            ajax: requestPage(table, failure, useLegacySearch, signal),
         }),
         createdRow(row, data, _index, cells) {
             cells.forEach((cell, index) => {

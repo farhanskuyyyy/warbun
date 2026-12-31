@@ -1,5 +1,6 @@
 import { newRequestKey } from './request-key';
 import { productThumbnail, setProductThumbnailImage } from './product-thumbnail';
+import { posSkeleton, showSkeleton } from './loading-skeleton';
 
 export function mountPos(root, signal) {
     const configElement = root.querySelector('#pos-config');
@@ -250,7 +251,6 @@ export function mountPos(root, signal) {
         field('productDialog').showModal();
     }
 
-    field('closeProductBtn').addEventListener('click', () => field('productDialog').close());
     field('addProductBtn').addEventListener('click', () => {
         if (dialogProduct && add(dialogProduct)) field('productDialog').close();
         else field('productDialogError').textContent = field('scanState').textContent;
@@ -261,10 +261,15 @@ export function mountPos(root, signal) {
         const controller = new AbortController();
         productsController = controller;
         field('productState').textContent = labels.loading;
-        field('productList').setAttribute('aria-busy', 'true');
+        const list = field('productList');
+        list.setAttribute('aria-busy', 'true');
+        const finishLoading = showSkeleton(list.parentElement, () => posSkeleton(append), {
+            signal: controller.signal, cover: append ? null : list,
+        });
+        field('posCatalogEmpty').hidden = true;
+        field('posCatalogError').hidden = true;
         field('moreProductsBtn').disabled = true;
-        field('retryProductsBtn').hidden = true;
-        if (!append) { productsPage = 1; field('productList').replaceChildren(); field('moreProductsBtn').hidden = true; }
+        if (!append) { productsPage = 1; field('moreProductsBtn').hidden = true; }
         try {
             const query = new URLSearchParams({search, category_id: selectedCategory, page: append ? productsPage + 1 : 1});
             if (selectedShelf === 'unassigned') query.set('unassigned', '1');
@@ -272,9 +277,9 @@ export function mountPos(root, signal) {
             const response = await fetch(config.productsUrl + '?' + query, {signal: controller.signal, headers: {Accept: 'application/json'}});
             if (!response.ok) throw new Error();
             const products = await response.json();
-            const list = field('productList');
             if (controller !== productsController) return;
             if (append) productsPage++;
+            else list.replaceChildren();
             for (const product of products) {
                 const card = text('article', '', 'pos-product-card');
                 const button = text('button', '', 'pos-product-details');
@@ -303,20 +308,34 @@ export function mountPos(root, signal) {
                 list.append(card);
             }
             syncProductActions();
-            field('productState').textContent = list.children.length ? '' : labels.empty;
+            field('productState').textContent = '';
+            if (!list.children.length) {
+                const empty = field('posCatalogEmpty');
+                const filtered = Boolean(search.trim() || selectedCategory || selectedShelf);
+                empty.querySelector('[data-pos-empty-heading]').textContent = filtered ? labels.empty : labels.emptyCatalog;
+                empty.querySelector('[data-pos-empty-help]').textContent = filtered ? labels.emptyFilterHelp : labels.emptyCatalogHelp;
+                field('resetProductFilters').hidden = !filtered;
+                empty.hidden = false;
+            }
             field('moreProductsBtn').hidden = response.headers.get('X-Has-More') !== '1';
         } catch (error) {
             if (error.name !== 'AbortError' && controller === productsController) {
-                field('productState').textContent = labels.error;
-                field('retryProductsBtn').hidden = false;
+                if (!append) list.replaceChildren();
+                field('productState').textContent = '';
+                field('posCatalogError').hidden = false;
                 field('retryProductsBtn').onclick = () => loadProducts(search, append);
             }
         } finally {
-            if (controller === productsController) { field('productList').setAttribute('aria-busy', 'false'); field('moreProductsBtn').disabled = false; }
+            finishLoading();
+            if (controller === productsController) { list.setAttribute('aria-busy', 'false'); field('moreProductsBtn').disabled = false; }
         }
     }
 
     field('moreProductsBtn').addEventListener('click', () => loadProducts(field('productSearch').value, true));
+    field('resetProductFilters').addEventListener('click', () => {
+        root.querySelector('[data-pos-shelf=""]').click();
+        field('productSearch').focus();
+    });
     root.querySelectorAll('[data-pos-shelf]').forEach(button => button.addEventListener('click', () => {
         clearTimeout(searchTimer);
         selectedShelf = button.dataset.posShelf;

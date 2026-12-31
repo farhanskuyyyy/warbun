@@ -15,13 +15,14 @@
     @if(($returnable[$item->id] ?? 0) > 0)
         <details class="my-3">
             <summary>{{ __('Refund this item') }}</summary>
-            <form action="{{ route('refunds.store') }}" method="POST" class="space-y-3 pt-2">
+            <form action="{{ route('refunds.store') }}" method="POST" class="space-y-3 pt-2"
+                @include('components.confirm-action-attributes', ['prompt' => __('Record this return?'), 'actionLabel' => __('Record refund'), 'recordName' => $order->order_number, 'detail' => $item->product_name ?? $item->product?->name])>
                 @csrf
                 <input type="hidden" name="source" value="order">
                 <input type="hidden" name="source_id" value="{{ $order->id }}">
                 <input type="hidden" name="request_key" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
                 <input type="hidden" name="items[0][order_item_id]" value="{{ $item->id }}">
-                <label class="field">{{ __('Quantity') }} <input name="items[0][quantity]" type="number" min="1" max="{{ $returnable[$item->id] }}" value="1" required></label>
+                <label class="field">{{ __('Quantity') }} <input name="items[0][quantity]" type="number" min="1" max="{{ $returnable[$item->id] }}" value="1" data-confirm-value="{{ __('Quantity') }}" required></label>
                 <label class="field">{{ __('Reason') }} <input name="reason" maxlength="255" required></label>
                 <button class="button-secondary">{{ __('Record refund') }}</button>
             </form>
@@ -31,7 +32,12 @@
     <section class="panel"><h2>{{ __('Status') }}</h2><dl><div><dt>{{ __('Order Status') }}</dt><dd><x-transaction-status :status="$order->status" /></dd></div><div><dt>{{ __('Payment Status') }}</dt><dd><x-transaction-status :status="$order->payment_status" /></dd></div><div><dt>{{ $order->fulfillment_type === 'delivery' ? __('Delivery address') : __('Pickup') }}</dt><dd>{{ $order->shipping_address ?: __('Collect at the store') }}<x-delivery-map-link :latitude="$order->shipping_latitude" :longitude="$order->shipping_longitude" /></dd></div><div><dt>{{ __('Phone') }}</dt><dd>{{ $order->customer?->phone }}</dd></div>@if($order->notes)<div><dt>{{ __('Order notes') }}</dt><dd>{{ $order->notes }}</dd></div>@endif</dl>
     @if($next === 'completed' && $order->payment_status !== 'paid')<p class="monitor-notice mb-4">{{ __('Record payment before completing this order.') }}</p>@endif
     @if($next && auth()->user()->can('orders.update') && auth()->user()->can($permission) && ($next !== 'completed' || $order->payment_status === 'paid'))<form method="POST" action="{{ route('orders.update-status',$order) }}">@csrf @method('PUT')<input name="status" type="hidden" value="{{ $next }}"><button class="button-primary w-full">{{ __($actions[$next]) }}</button></form>@endif
-    @if($next && ! $order->payments->whereIn('status',['paid','refunded'])->count() && !in_array($order->payment_status,['paid','partial']))@can('orders.update')@can('orders.cancel')<form method="POST" action="{{ route('orders.update-status',$order) }}" class="mt-4">@csrf @method('PUT')<input name="status" type="hidden" value="cancelled"><button class="button-secondary w-full">{{ __('Cancel Order') }}</button></form>@endcan @endcan @endif
+    @if($next && ! $order->payments->whereIn('status',['paid','refunded'])->count() && !in_array($order->payment_status,['paid','partial']))@can('orders.update')@can('orders.cancel')
+        <form method="POST" action="{{ route('orders.update-status',$order) }}" class="mt-4"
+            @include('components.confirm-action-attributes', ['prompt' => __('Cancel this order?'), 'actionLabel' => __('Cancel Order'), 'recordName' => $order->order_number])>
+            @csrf @method('PUT')<input name="status" type="hidden" value="cancelled"><button class="button-secondary w-full">{{ __('Cancel Order') }}</button>
+        </form>
+    @endcan @endcan @endif
     </section>
 </div>
 @can('payments.create')

@@ -59,7 +59,8 @@
     <div class="bg-white rounded-xl p-6 border border-gray-100">
         <h3 class="font-semibold mb-4">{{ __('Actions') }}</h3>
         <div class="flex gap-2">
-            <form action="{{ route('payments.confirm', $payment) }}" method="POST" onsubmit="return confirm(@js(__('Confirm this payment?')))">
+            <form action="{{ route('payments.confirm', $payment) }}" method="POST"
+                @include('components.confirm-action-attributes', ['prompt' => __('Confirm this payment?'), 'actionLabel' => __('Confirm'), 'recordName' => $payment->payment_number, 'detail' => \App\Support\Money::format($payment->amount), 'tone' => 'normal'])>
                 @csrf
             <input type="hidden" name="request_key" value="{{ old('request_key', (string) \Illuminate\Support\Str::uuid()) }}">
                 <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700">{{ __('✓ Confirm Payment') }}</button>
@@ -71,7 +72,8 @@
     @if($payment->status === 'paid' && in_array($payment->payable_type,[\App\Models\Sale::class,\App\Models\Order::class]))
     <div class="bg-white rounded-xl p-6 border border-gray-100">
         <h3 class="font-semibold mb-4">{{ __('Refund') }}</h3>
-        <form action="{{ route('payments.refund', $payment) }}" method="POST" onsubmit="return confirm(@js(__('Refund the entire transaction?')))">
+        <form action="{{ route('payments.refund', $payment) }}" method="POST"
+            @include('components.confirm-action-attributes', ['prompt' => __('Refund the entire transaction?'), 'actionLabel' => __('Record refund'), 'recordName' => $payment->payment_number, 'detail' => __('Recorded payment: :amount', ['amount' => \App\Support\Money::format($payment->amount)])])>
             @csrf
             <input type="hidden" name="request_key" value="{{ old('request_key', (string) \Illuminate\Support\Str::uuid()) }}">
             <input type="text" name="reason" placeholder="{{ __('Reason for refund') }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm mb-2">

@@ -1,4 +1,5 @@
 import { productThumbnail } from './product-thumbnail';
+import { afterLoadingDelay } from './loading-skeleton';
 
 const configElement = document.getElementById('checkout-config');
 if (configElement) {
@@ -8,6 +9,7 @@ if (configElement) {
     const form = document.getElementById('checkoutForm');
     const list = document.getElementById('cartItems');
     const status = document.getElementById('quote-status');
+    const totals = form.querySelector('.checkout-totals');
     const errors = document.getElementById('quote-errors');
     const retry = document.getElementById('quote-retry');
     const submit = document.getElementById('checkoutBtn');
@@ -94,6 +96,11 @@ if (configElement) {
         if (!items.length) { status.textContent = ''; return; }
         controller = new AbortController(); const signal = controller.signal;
         status.textContent = text.checking;
+        totals.setAttribute('aria-busy', 'true');
+        const finishLoading = afterLoadingDelay(signal, () => {
+            totals.setAttribute('data-skeleton', 'quote');
+            return () => totals.removeAttribute('data-skeleton');
+        }, () => totals.removeAttribute('aria-busy'));
         try {
             const response = await fetch(config.quoteUrl, {method:'POST', headers:{'Content-Type':'application/json', 'Accept':'application/json', 'X-CSRF-TOKEN':config.csrf}, body:JSON.stringify({items:orderItems(), delivery_type:form.delivery_type.value, payment_method:form.payment_method.value,payment_channel:form.payment_channel.value||null,address_id:form.address_id.value||null,shipping_latitude:form.shipping_latitude.value||null,shipping_longitude:form.shipping_longitude.value||null}), signal});
             if (!response.ok) { const failure=await response.json(); throw new Error(Object.values(failure.errors||{}).flat().join(' ') || text.error); }
@@ -108,6 +115,8 @@ if (configElement) {
         } catch (error) {
             if (error.name === 'AbortError') return;
             status.textContent = ''; errors.textContent = error.message || text.error; retry.hidden = false;
+        } finally {
+            finishLoading();
         }
     }
     form.querySelectorAll('[name=payment_choice]').forEach(radio=>radio.addEventListener('change',()=>{form.payment_method.value=radio.value;form.payment_channel.value=radio.dataset.channel;form.payment_method.dispatchEvent(new Event('change',{bubbles:true}));}));

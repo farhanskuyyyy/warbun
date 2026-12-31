@@ -56,8 +56,18 @@
             </div>
         </div>
         <p id="productState" role="status"></p>
-        <button id="retryProductsBtn" type="button" class="button-secondary" hidden>{{ __('Try again') }}</button>
-        <div id="productList" class="pos-product-grid"></div>
+        <div id="posCatalogError" class="ui-state ui-state-error" hidden>
+            <p role="alert">{{ __('Unable to load products. Try searching again.') }}</p>
+            <button id="retryProductsBtn" type="button" class="button-secondary">{{ __('Try again') }}</button>
+        </div>
+        <div id="posCatalogEmpty" class="ui-state" hidden>
+            <h3 role="status" data-pos-empty-heading></h3>
+            <p data-pos-empty-help></p>
+            <button id="resetProductFilters" type="button" class="button-secondary">{{ __('Clear filters') }}</button>
+        </div>
+        <div data-pos-product-loading>
+            <div id="productList" class="pos-product-grid" data-skeleton-content></div>
+        </div>
         <button id="moreProductsBtn" type="button" class="button-secondary" hidden>{{ __('Load more products') }}</button>
     </section>
     <section class="panel pos-cart-panel" id="pos-cart-panel">
@@ -90,12 +100,20 @@
     </form>
 </dialog>
 @endcan
-<dialog id="productDialog" class="pos-customer-dialog pos-product-dialog" aria-labelledby="productDialogTitle">
-    <div class="pos-customer-heading"><h2 id="productDialogTitle"></h2><button id="closeProductBtn" type="button" class="button-secondary" aria-label="{{ __('Close') }}"><x-icon name="xmark" /></button></div>
-    <x-product-thumbnail id="productDialogPhoto" />
-    <p id="productDialogPrice" class="product-dialog-price"></p><p id="productDialogDescription"></p>
-    <dl class="product-dialog-facts"><div><dt>{{ __('SKU') }}</dt><dd id="productDialogSku"></dd></div><div><dt>{{ __('Barcode') }}</dt><dd id="productDialogBarcode"></dd></div><div><dt>{{ __('Category') }}</dt><dd id="productDialogCategory"></dd></div><div><dt>{{ __('Stock') }}</dt><dd id="productDialogStock"></dd></div><div><dt>{{ __('Location') }}</dt><dd id="productDialogLocation"></dd></div></dl>
-    <p id="productDialogError" role="alert" class="text-red-700"></p><button id="addProductBtn" type="button" class="button-primary w-full">{{ __('Add to cart') }}</button>
+<dialog id="productDialog" class="warbun-dialog form-dialog pos-product-dialog" aria-labelledby="productDialogTitle">
+    <x-dialog-heading title="" title-id="productDialogTitle" close-id="closeProductBtn" />
+    <div class="dialog-content product-dialog-content">
+        <div class="product-dialog-summary">
+            <x-product-thumbnail id="productDialogPhoto" />
+            <div>
+                <p id="productDialogPrice" class="product-dialog-price"></p>
+                <p id="productDialogDescription"></p>
+            </div>
+        </div>
+        <dl class="product-dialog-facts"><div><dt>{{ __('SKU') }}</dt><dd id="productDialogSku"></dd></div><div><dt>{{ __('Barcode') }}</dt><dd id="productDialogBarcode"></dd></div><div><dt>{{ __('Category') }}</dt><dd id="productDialogCategory"></dd></div><div><dt>{{ __('Stock') }}</dt><dd id="productDialogStock"></dd></div><div><dt>{{ __('Location') }}</dt><dd id="productDialogLocation"></dd></div></dl>
+        <p id="productDialogError" role="alert" class="text-red-700"></p>
+    </div>
+    <footer class="dialog-actions"><button id="addProductBtn" type="button" class="button-primary">{{ __('Add to cart') }}</button></footer>
 </dialog>
 <template id="product-thumbnail"><x-product-thumbnail /></template>
 <script id="pos-config" type="application/json">{!! json_encode([
@@ -103,7 +121,9 @@
     'customers' => $customers->map(fn($c) => ['id'=>$c->id,'name'=>$c->name,'phone'=>$c->phone,'address'=>$c->address,'latitude'=>$c->latitude,'longitude'=>$c->longitude,'eligible'=>(bool)($c->user?->is_active && $c->can_use_debt && $c->debt_status === 'eligible' && (!$c->debtAccount || $c->debtAccount->status === 'active')), 'available'=>\App\Support\Money::decimal(max(0,\App\Support\Money::cents($c->credit_limit)-\App\Support\Money::cents($c->debtAccount?->outstanding_balance ?? $c->outstanding_balance)))]),
     'productsUrl' => route('pos.products'), 'barcodeUrl' => route('pos.barcode'), 'saleUrl' => route('pos.process-sale'),
     'csrf' => csrf_token(), 'activeShift' => (bool) $activeShift, 'locale' => app()->getLocale() === 'id' ? 'id-ID' : 'en-US',
-    'text' => ['loading' => __('Loading products...'), 'empty' => __('No products found'), 'error' => __('Unable to load products. Try searching again.'),
+    'text' => ['loading' => __('Loading products...'), 'empty' => __('No products found'),
+        'emptyCatalog' => __('No products in the catalog yet'), 'emptyCatalogHelp' => __('Products can be added from the product catalog in the workspace.'),
+        'emptyFilterHelp' => __('Try a different name or choose another category.'),
         'availableCredit'=>__('Available credit'), 'notEligible'=>__('Credit is unavailable. Select a registered customer with approved credit.'), 'debtRemaining'=>__('Debt remaining'), 'creditExceeded'=>__('Debt exceeds available credit.'), 'savedCustomer'=>__('Customer saved and selected.'), 'saveCustomer'=>__('Save and select customer'), 'customerFailed'=>__('Unable to save customer. Check the details and retry.'),
         'deposit'=>__('Cash deposit'), 'paidAmount'=>__('Paid amount'), 'unassigned'=>__('Location not assigned'), 'viewDetails'=>__('View product details'), 'unavailable'=>__('Not provided'),
         'emptyCart' => __('Find or scan a product to start a sale.'), 'stock' => __('Stock'), 'remove' => __('Remove'), 'processing' => __('Processing...'),

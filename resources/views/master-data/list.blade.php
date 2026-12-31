@@ -34,7 +34,8 @@
                                         <x-crud-action action="edit" :href="route($resource.'.edit', $record)" />
                                     @endcan
                                     @can('products.delete')
-                                        <form action="{{ route($resource.'.destroy', $record) }}" method="POST" onsubmit="return confirm(@js(__('Delete?')))">
+                                        <form action="{{ route($resource.'.destroy', $record) }}" method="POST"
+                                            @include('components.confirm-action-attributes', ['prompt' => __('Delete?'), 'actionLabel' => __('Delete'), 'recordName' => $record->name])>
                                             @csrf
                                             @method('DELETE')
                                             <x-crud-action action="delete" />

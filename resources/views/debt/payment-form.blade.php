@@ -1,17 +1,14 @@
 @php($paymentFailed = $errors->any() && old('debt_form') === 'payment')
 @php($method = $paymentFailed ? old('payment_method', 'cash') : 'cash')
 @php($method = $method === 'cash' && !$canTakeCash ? 'transfer' : $method)
-<dialog id="paymentModal" class="warbun-dialog debt-payment-dialog" data-modal-name="debt-payment"
+<dialog id="paymentModal" class="warbun-dialog form-dialog debt-payment-dialog" data-modal-name="debt-payment"
     aria-labelledby="paymentModal-title" @if($paymentFailed) data-initial-open @endif>
-    <header class="debt-dialog-heading">
-        <h2 id="paymentModal-title">{{ __('Record Debt Payment') }}</h2>
-        <button type="button" class="button-secondary" aria-label="{{ __('Close') }}" onclick="this.closest('dialog').close()"><x-icon name="xmark" /></button>
-    </header>
+    <x-dialog-heading :title="__('Record Debt Payment')" title-id="paymentModal-title" />
     <form action="{{ route('debt.payment') }}" method="POST" class="debt-payment-form">
         @csrf
         <input type="hidden" name="debt_form" value="payment">
         <input type="hidden" name="request_key" value="{{ $paymentFailed ? old('request_key') : (string) \Illuminate\Support\Str::uuid() }}">
-        <div class="record-form-fields">
+        <div class="dialog-content record-form-fields">
             @if($paymentFailed)
                 <x-input-error :messages="$errors->all()" class="record-dialog-errors" role="alert" />
             @endif
@@ -49,8 +46,8 @@
                 <textarea id="paymentModal-notes" name="notes" rows="2" maxlength="2000">{{ $paymentFailed ? old('notes') : '' }}</textarea>
             </label>
         </div>
-        <footer class="record-form-footer">
-            <button type="button" class="button-secondary" onclick="this.closest('dialog').close()">{{ __('Cancel') }}</button>
+        <footer class="dialog-actions">
+            <button type="button" class="button-secondary" data-dialog-close>{{ __('Cancel') }}</button>
             <button type="submit" class="button-primary">{{ __('Record Payment') }}</button>
         </footer>
     </form>

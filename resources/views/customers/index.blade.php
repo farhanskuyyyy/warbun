@@ -60,7 +60,8 @@
                                     <x-crud-action action="edit" :href="route('customers.edit', $customer)" />
                                 @endcan
                                 @can('customers.delete')
-                                    <form action="{{ route('customers.destroy', $customer) }}" method="POST" onsubmit="return confirm(@js(__('Delete?')))">
+                                    <form action="{{ route('customers.destroy', $customer) }}" method="POST"
+                                        @include('components.confirm-action-attributes', ['prompt' => __('Delete customer?'), 'actionLabel' => __('Delete'), 'recordName' => $customer->name])>
                                         @csrf
                                         @method('DELETE')
                                         <x-crud-action action="delete" />

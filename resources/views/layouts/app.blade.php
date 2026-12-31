@@ -34,14 +34,10 @@
         @include('components.account-menu', ['workspaceShopLink' => $hasWorkspaceMode])
     </div>
 </header>
-<div class="workspace-toast no-print" data-workspace-toast hidden>
-    <span class="workspace-toast-icon"><x-icon name="check" /></span>
-    <p data-workspace-toast-text></p>
-    <button type="button" data-workspace-toast-close aria-label="{{ __('Dismiss notification') }}"><x-icon name="xmark" /></button>
-</div>
-<p class="sr-only" role="status" aria-atomic="true" data-workspace-toast-announcement></p>
+<x-feedback-toast class="workspace-toast" data-workspace-toast />
 <div class="workspace-request" data-workspace-request hidden
     data-loading="{{ __('Loading page…') }}" data-saving="{{ __('Saving…') }}"
+    data-retry="{{ __('Try again') }}" data-check-latest="{{ __('Check latest data') }}"
     data-failed="{{ __('Could not load the page. Try again.') }}"
     data-uncertain="{{ __('Could not confirm this change. Check the latest data before submitting again.') }}"
     data-expired="{{ __('Your session expired. Sign in again before submitting.') }}"
@@ -58,6 +54,7 @@
     @include('components.feedback')
     @if(isset($slot)){{ $slot }}@else @yield('content') @endif
 </main>
+@include('components.action-confirmation')
 <footer class="workspace-footer"><span>Warbun · {{ __('Workspace') }}</span><a href="{{ route('customer.shop') }}">{{ __('Browse products') }} ↗</a></footer>
 </div>@stack('scripts')
 </body></html>

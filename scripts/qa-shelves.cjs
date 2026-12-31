@@ -78,7 +78,7 @@ const base = 'http://127.0.0.1:8765';
 
         await page.route('**/pos/products?*', route => route.fulfill({status:500,json:{message:'QA failure'}}));
         await page.locator('[data-pos-shelf=""]').click(); await ready();
-        assert.match(await page.locator('#productState').textContent(), /Unable to load/);
+        assert.match(await page.locator('#posCatalogError [role=alert]').textContent(), /Unable to load/);
         assert.equal(await page.locator('[data-pos-quantity]').textContent(), '1');
         await page.unroute('**/pos/products?*');
         await page.locator(`[data-pos-shelf="${option}"]`).click(); await ready();

@@ -1,7 +1,7 @@
 <dialog id="pos-checkout-dialog" class="store-overlay" aria-labelledby="pos-checkout-title">
-    <header>
+    <header class="dialog-heading">
         <h2 id="pos-checkout-title">{{ __('Payment') }}</h2>
-        <button type="button" data-pos-checkout-close aria-label="{{ __('Close') }}">×</button>
+        <button type="button" class="dialog-close" data-pos-checkout-close aria-label="{{ __('Close') }}"><x-icon name="xmark" /></button>
     </header>
     <ol class="pos-checkout-steps" aria-label="{{ __('Checkout steps') }}">
         <li data-pos-step-indicator="1" aria-current="step"><span>1</span>{{ __('Payment') }}</li>

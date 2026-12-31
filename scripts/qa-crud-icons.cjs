@@ -57,13 +57,10 @@ const base = 'http://127.0.0.1:8080';
             }
             const remove = page.locator('button.crud-action-delete').first();
             if (await remove.count()) {
-                let confirmation = false;
-                page.once('dialog', async dialog => {
-                    confirmation = dialog.type() === 'confirm';
-                    await dialog.dismiss();
-                });
                 await remove.click();
-                assert.equal(confirmation, true, path + ' original delete confirmation');
+                const confirmation = page.locator('#action-confirmation');
+                await confirmation.waitFor();
+                await confirmation.locator('button[value=cancel]').click();
                 assert.equal(new URL(page.url()).pathname, path);
             }
             results.push(path + ': local icons, labels/tooltips, 44px targets, keyboard destinations and applicable delete cancellation PASS');

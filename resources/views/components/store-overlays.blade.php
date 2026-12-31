@@ -1,7 +1,12 @@
 <nav class="customer-bottom-nav" aria-label="{{ __('Main navigation') }}">
 @foreach([['landing','house','Home'],['customer.shop','store','Shop'],['customer.history','bag-shopping','My orders'],['profile.edit','user','Account']] as [$destination,$icon,$label])<a href="{{ route($destination) }}" @if(request()->routeIs($destination)) aria-current="page" @endif><x-icon :name="$icon"/><span>{{ __($label) }}</span></a>@endforeach
 </nav>
-<dialog id="store-overlay" class="store-overlay" aria-labelledby="store-overlay-title"><header><h2 id="store-overlay-title" aria-live="polite"></h2><button type="button" data-store-close aria-label="{{ __('Close') }}">×</button></header><p class="cart-dialog-notice" data-cart-dialog-notice role="status" aria-atomic="true"></p><div data-store-body class="store-overlay-body"></div><footer data-store-footer></footer></dialog>
+<dialog id="store-overlay" class="store-overlay" aria-labelledby="store-overlay-title">
+    <header class="dialog-heading"><h2 id="store-overlay-title" aria-live="polite"></h2><button type="button" class="dialog-close" data-store-close aria-label="{{ __('Close') }}"><x-icon name="xmark" /></button></header>
+    <x-feedback-toast class="cart-dialog-notice" data-cart-dialog-notice />
+    <div data-store-body class="store-overlay-body"></div>
+    <footer data-store-footer></footer>
+</dialog>
 <aside class="store-cart-dock" data-store-dock hidden><button type="button" data-open-cart><x-icon name="cart-shopping"/><span data-dock-count></span><strong data-dock-total></strong><span aria-hidden="true">›</span></button></aside>
 <template id="store-product-placeholder"><x-icon name="box" /></template>
 <template id="product-thumbnail"><x-product-thumbnail /></template>
