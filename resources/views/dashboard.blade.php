@@ -30,30 +30,7 @@
             </dl>
         </section>
 
-        <div class="dashboard-columns">
-            @can('reports.sales')
-            <section class="panel dashboard-panel" aria-labelledby="dashboard-sales-trend">
-                <header class="dashboard-panel-heading">
-                    <div>
-                        <h2 id="dashboard-sales-trend">{{ __('Net sales by day') }}</h2>
-                        <p>{{ $weekStart->translatedFormat('d M') }} – {{ $today->translatedFormat('d M Y') }}</p>
-                    </div>
-                    <a class="record-link" href="{{ route('reports.sales', ['date_from' => $weekStart->toDateString(), 'date_to' => $today->toDateString()]) }}">{{ __('Sales report') }}</a>
-                </header>
-                <ol @class(['dashboard-trend', 'dashboard-trend-signed' => $chartHasNegativeDays]) aria-label="{{ __('Last seven days') }}">
-                    @foreach($dailySales as $day)
-                        <li @class(['dashboard-trend-today' => $day['date']->isSameDay($today)])>
-                            <time datetime="{{ $day['date']->toDateString() }}">{{ $day['date']->translatedFormat('d M') }}</time>
-                            <span class="dashboard-trend-track" aria-hidden="true">
-                                <span @class(['dashboard-trend-negative' => $day['negative']]) style="--bar-width:{{ $day['magnitude'] ? max(1, intdiv($day['magnitude'] * 100, $chartScale)) : 0 }}%"></span>
-                            </span>
-                            <strong>{{ \App\Support\Money::format($day['total']) }}</strong>
-                        </li>
-                    @endforeach
-                </ol>
-            </section>
-            @endcan
-
+        <div class="dashboard-columns dashboard-priority">
             <section class="panel dashboard-panel" aria-labelledby="dashboard-attention-title">
                 <header class="dashboard-panel-heading"><h2 id="dashboard-attention-title">{{ __('Needs attention') }}</h2></header>
                 <ul class="dashboard-attention">
@@ -78,6 +55,29 @@
                     @endforeach
                 </ul>
             </section>
+
+            @can('reports.sales')
+            <section class="panel dashboard-panel" aria-labelledby="dashboard-sales-trend">
+                <header class="dashboard-panel-heading">
+                    <div>
+                        <h2 id="dashboard-sales-trend">{{ __('Net sales by day') }}</h2>
+                        <p>{{ $weekStart->translatedFormat('d M') }} – {{ $today->translatedFormat('d M Y') }}</p>
+                    </div>
+                    <a class="record-link" href="{{ route('reports.sales', ['date_from' => $weekStart->toDateString(), 'date_to' => $today->toDateString()]) }}">{{ __('Sales report') }}</a>
+                </header>
+                <ol @class(['dashboard-trend', 'dashboard-trend-signed' => $chartHasNegativeDays]) aria-label="{{ __('Last seven days') }}">
+                    @foreach($dailySales as $day)
+                        <li @class(['dashboard-trend-today' => $day['date']->isSameDay($today)])>
+                            <time datetime="{{ $day['date']->toDateString() }}">{{ $day['date']->translatedFormat('d M') }}</time>
+                            <span class="dashboard-trend-track" aria-hidden="true">
+                                <span @class(['dashboard-trend-negative' => $day['negative']]) style="--bar-width:{{ $day['magnitude'] ? max(1, intdiv($day['magnitude'] * 100, $chartScale)) : 0 }}%"></span>
+                            </span>
+                            <strong>{{ \App\Support\Money::format($day['total']) }}</strong>
+                        </li>
+                    @endforeach
+                </ol>
+            </section>
+            @endcan
         </div>
 
         <div class="dashboard-columns">
