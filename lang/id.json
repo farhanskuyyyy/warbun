@@ -595,6 +595,8 @@
     "Reference": "Referensi",
     "Reference Number": "Nomor referensi",
     "Refresh queue": "Muat ulang antrean",
+    "One new order": "1 pesanan baru",
+    ":count new orders": ":count pesanan baru",
     "Refund": "Pengembalian",
     "Refund recorded": "Pengembalian dicatat",
     "Refund the entire transaction?": "Kembalikan seluruh transaksi ini?",

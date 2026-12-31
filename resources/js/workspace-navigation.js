@@ -72,7 +72,7 @@ export function mountWorkspaceNavigation(initial, mountPage) {
         document.querySelectorAll('.workspace-header input[name="_token"]').forEach(field => { field.value = csrf; });
     }
 
-    function updatePage(next, url, historyMode, mutating, returnId, liveFilter) {
+    function updatePage(next, url, historyMode, mutating, returnId, liveFilter, acknowledgeArrivals) {
         const incoming = next.querySelector('main[data-workspace-page]');
         if (!incoming || next.body.dataset.workspaceAccount !== document.body.dataset.workspaceAccount
             || next.documentElement.lang !== document.documentElement.lang) {
@@ -91,6 +91,14 @@ export function mountWorkspaceNavigation(initial, mountPage) {
         const editedDuringRequest = oldSearch && newSearch && oldSearch.value !== url.searchParams.get(oldSearch.name);
         if (editedDuringRequest) newSearch.value = oldSearch.value;
         const selection = oldSearch && oldSearch === active ? [oldSearch.selectionStart, oldSearch.selectionEnd] : null;
+        if (!acknowledgeArrivals) {
+            const previousArrivals = main.querySelector('[data-monitor-arrivals]');
+            const incomingArrivals = incoming.querySelector('[data-monitor-arrivals]');
+            if (previousArrivals && incomingArrivals) {
+                incomingArrivals.dataset.monitorSeen = previousArrivals.dataset.monitorSeen;
+                incomingArrivals.textContent = previousArrivals.textContent;
+            }
+        }
         incoming.querySelectorAll('script:not([type="application/json"])').forEach(script => script.remove());
         noticePosition.after(notice);
         page.abort();
@@ -131,7 +139,8 @@ export function mountWorkspaceNavigation(initial, mountPage) {
         if (!url || pending?.mutating) return false;
         if (!main.dispatchEvent(new CustomEvent('warbun:before-navigate', { cancelable: true, detail: { saved: options.saved } }))) return false;
 
-        const { form, submitter, body, method = 'GET', historyMode, saved = false, liveFilter } = options;
+        const { form, submitter, body, method = 'GET', historyMode, saved = false, liveFilter, acknowledgeArrivals } = options;
+        const returnId = form?.dataset.workspaceReturn ?? options.returnId;
         const mutating = method !== 'GET';
         const requestedUrl = url;
         const action = mutating ? url.pathname : null;
@@ -201,14 +210,14 @@ export function mountWorkspaceNavigation(initial, mountPage) {
                 if (!response.ok || !response.headers.get('Content-Type')?.includes('text/html')) throw new Error('Workspace response unavailable');
                 const html = await response.text();
                 signal.throwIfAborted();
-                updatePage(new DOMParser().parseFromString(html, 'text/html'), url, historyMode, operation.mutating, form?.dataset.workspaceReturn, liveFilter);
+                updatePage(new DOMParser().parseFromString(html, 'text/html'), url, historyMode, operation.mutating, returnId, liveFilter, acknowledgeArrivals);
                 return true;
             }
             throw new Error('Too many workspace redirects');
         } catch {
             if (pending !== operation) return false;
             if (operation.mutating) unconfirmed = { action, destination: redirected ? url : displayed };
-            else failedRead = { url: requestedUrl, liveFilter };
+            else failedRead = { url: requestedUrl, liveFilter, acknowledgeArrivals, returnId };
             show(operation.mutating ? 'uncertain' : 'failed', true);
             return false;
         } finally {
@@ -230,7 +239,8 @@ export function mountWorkspaceNavigation(initial, mountPage) {
         const url = workspaceUrl(link.href);
         if (!url || samePage(url, location) && url.hash) return;
         event.preventDefault();
-        navigate(url);
+        if (link.id === 'monitor-refresh') navigate(url, { acknowledgeArrivals: true, returnId: link.id });
+        else navigate(url);
     });
 
     document.addEventListener('submit', event => {
@@ -267,7 +277,7 @@ export function mountWorkspaceNavigation(initial, mountPage) {
         if (event.target instanceof HTMLDialogElement && event.target.contains(notice)) noticePosition.after(notice);
     }, true);
     recheck.addEventListener('click', () => {
-        if (failedRead && !unconfirmed) navigate(failedRead.url, { liveFilter: failedRead.liveFilter });
+        if (failedRead && !unconfirmed) navigate(failedRead.url, failedRead);
         else navigate(unconfirmed?.destination ?? displayed);
     });
     mountPage(main, page.signal, navigate);

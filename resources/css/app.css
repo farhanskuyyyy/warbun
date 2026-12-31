@@ -714,7 +714,11 @@ html:has(.store-cart-dock:not([hidden])) { --store-fixed-clearance:88px; }
 .status-tone-debt,.status-tone-partial { --status-ink:#9a3412; --status-bg:#ffedd5; --status-edge:#c2410c; }
 .transaction-status { display:inline-flex; align-items:center; gap:7px; max-width:100%; padding:6px 10px; border-radius:5px; background:var(--status-bg,#e2e8f0); color:var(--status-ink,#475569); font-size:12px; font-weight:600; line-height:1.5; overflow-wrap:anywhere; }
 .transaction-status-dot { flex:0 0 6px; width:6px; height:6px; border-radius:50%; background:currentColor; }
-.page-heading:has(> .monitor-refresh) { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; }
+.page-heading:has(> .monitor-refresh-actions) { position:sticky; top:0; z-index:12; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; background:var(--paper); }
+.monitor-filters :is(button, input), .monitor-order :is(button, a, summary) { scroll-margin-top:110px; }
+.monitor-refresh-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+.monitor-arrivals { font-size:14px; font-weight:650; color:var(--secondary); }
+.monitor-arrivals:empty { position:absolute; }
 .monitor-filters { display:grid; gap:12px; margin-bottom:20px; }
 .monitor-filters .field { min-width:0; }
 .monitor-status-filter { min-width:0; padding:0; border:0; }

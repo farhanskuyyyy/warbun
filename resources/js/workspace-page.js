@@ -2,6 +2,7 @@ import { mountAddressBook } from './address-book';
 import { mountBarcodeCamera } from './barcode-camera';
 import { mountDebtCollection } from './debt-collection';
 import { mountDeliveryMap } from './delivery-map';
+import { mountMonitorArrivals } from './monitor-arrivals';
 import { mountOpname } from './opname';
 import { mountPos } from './pos';
 import { mountShiftClosure } from './pos-close-shift';
@@ -155,6 +156,7 @@ export function mountWorkspacePage(root, signal, navigate) {
     mountCustomerForm(root);
     mountPermissionFilter(root);
     mountMonitorSearch(root, signal);
+    mountMonitorArrivals(root, signal);
     mountNamedDialogs(root);
 
     root.querySelectorAll('[data-barcode-field]').forEach(input => input.addEventListener('keydown', event => {

@@ -2,7 +2,11 @@
 @section('title', __('Order monitoring'))
 @section('header', __('Order monitoring'))
 @section('heading-actions')
-    <a class="button-secondary monitor-refresh" href="{{ route('orders.monitor', request()->only('status', 'search', 'page')) }}">{{ __('Refresh queue') }}</a>
+    <div class="monitor-refresh-actions">
+        <p class="monitor-arrivals" role="status" data-monitor-arrivals="{{ route('orders.arrivals') }}" data-monitor-seen="{{ json_encode($seenOrders) }}"
+           data-monitor-single="{{ __('One new order') }}" data-monitor-plural="{{ __(':count new orders') }}"></p>
+        <a id="monitor-refresh" class="button-secondary monitor-refresh" href="{{ route('orders.monitor', request()->only('status', 'search', 'page')) }}">{{ __('Refresh queue') }}</a>
+    </div>
 @endsection
 @section('content')
 <form method="GET" role="search" class="monitor-filters panel" data-workspace-live-filter>

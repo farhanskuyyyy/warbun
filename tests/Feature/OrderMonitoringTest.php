@@ -150,6 +150,30 @@ class OrderMonitoringTest extends TestCase
         $this->get(route('orders.show', $order))->assertForbidden();
     }
 
+    public function test_arrivals_expose_only_active_queue_ids_to_authorized_staff(): void
+    {
+        $order = Order::create(['order_number' => 'ORD-new', 'customer_id' => $this->customer->id, 'subtotal' => 100, 'shipping_cost' => 0, 'total' => 100, 'fulfillment_type' => 'pickup', 'status' => 'pending', 'payment_status' => 'pending']);
+        $this->postJson(route('pos.process-sale'), $this->payload())->assertOk();
+        $delivery = Sale::latest('id')->firstOrFail();
+        $this->postJson(route('pos.process-sale'), $this->payload(['fulfillment_type' => 'in_store']))->assertOk();
+
+        $arrivals = route('orders.arrivals');
+        $response = $this->getJson($arrivals)->assertOk()
+            ->assertExactJson(['online' => [$order->id], 'deliveries' => [$delivery->id]]);
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('private', $response->headers->get('Cache-Control'));
+
+        $order->update(['status' => 'cancelled']);
+        $delivery->update(['fulfillment_status' => 'completed']);
+        $this->getJson($arrivals)->assertExactJson(['online' => [], 'deliveries' => []]);
+        $viewer = User::factory()->create();
+        $viewer->givePermissionTo('orders.view');
+        $this->actingAs($viewer)->getJson($arrivals)->assertOk();
+        $this->actingAs($this->customer->user)->getJson($arrivals)->assertForbidden();
+        auth()->logout();
+        $this->getJson($arrivals)->assertUnauthorized();
+    }
+
     public function test_new_customer_modal_endpoint_creates_profile_and_optional_customer_only_login_without_credit(): void
     {
         $payload = ['name' => 'New customer', 'phone' => '081111111111', 'address' => 'Bandung', 'can_use_debt' => true, 'credit_limit' => 999999, 'role' => 'owner'];

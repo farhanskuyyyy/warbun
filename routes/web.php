@@ -100,6 +100,7 @@ Route::middleware(['auth', BackofficePermission::class])->group(function () {
     // Orders
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/monitor', [OrderMonitorController::class, 'index'])->name('orders.monitor');
+    Route::get('/orders/monitor/arrivals', [OrderMonitorController::class, 'arrivals'])->middleware('throttle:60,1')->name('orders.arrivals');
     Route::put('/orders/deliveries/{sale}/status', [OrderMonitorController::class, 'updateDelivery'])->name('orders.delivery-status');
     Route::post('/orders/{order}/payments', [OrderController::class, 'payment'])->name('orders.payment');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');

@@ -11,13 +11,16 @@ use Illuminate\Validation\ValidationException;
 
 class OrderMonitorController extends Controller
 {
+    private const ACTIVE_STAGES = ['pending', 'confirmed', 'preparing', 'ready'];
+
     public function index(Request $request)
     {
         $filters = $request->validate(['status' => 'nullable|in:active,pending,confirmed,preparing,ready,completed,cancelled,refunded', 'search' => 'nullable|string|max:100']);
         $status = $filters['status'] ?? 'active';
         $search = $filters['search'] ?? '';
+        $seenOrders = $this->activeOrderIds();
         $counts = [];
-        foreach (['pending', 'confirmed', 'preparing', 'ready'] as $stage) {
+        foreach (self::ACTIVE_STAGES as $stage) {
             $counts[$stage] = Order::where('status', $stage)->count() + Sale::where('fulfillment_type', 'delivery')->where('status', 'completed')->where('fulfillment_status', $stage)->count();
         }
         $online = Order::query()->selectRaw("id, created_at, status as stage, 'online' as source");
@@ -31,12 +34,17 @@ class OrderMonitorController extends Controller
             }
         }
         $queue = DB::query()->fromSub($online->unionAll($deliveries)->toBase(), 'queue');
-        $status === 'active' ? $queue->whereIn('stage', ['pending', 'confirmed', 'preparing', 'ready']) : $queue->where('stage', $status);
+        $status === 'active' ? $queue->whereIn('stage', self::ACTIVE_STAGES) : $queue->where('stage', $status);
         $entries = $queue->orderBy('created_at', $status === 'active' ? 'asc' : 'desc')->orderBy('source')->orderBy('id')->paginate(12)->withQueryString();
         $orders = Order::with('customer', 'items.product.shelf')->whereIn('id', $entries->where('source', 'online')->pluck('id'))->get()->keyBy('id');
         $sales = Sale::with('customer', 'items.product.shelf')->whereIn('id', $entries->where('source', 'pos')->pluck('id'))->get()->keyBy('id');
 
-        return view('orders.monitor', compact('entries', 'orders', 'sales', 'counts', 'status', 'search'));
+        return view('orders.monitor', compact('entries', 'orders', 'sales', 'counts', 'status', 'search', 'seenOrders'));
+    }
+
+    public function arrivals()
+    {
+        return response()->json($this->activeOrderIds())->header('Cache-Control', 'private, no-store');
     }
 
     public function updateDelivery(Request $request, Sale $sale)
@@ -55,5 +63,14 @@ class OrderMonitorController extends Controller
         }, 3);
 
         return back()->with('success', __('Order status updated'));
+    }
+
+    private function activeOrderIds(): array
+    {
+        return [
+            'online' => Order::whereIn('status', self::ACTIVE_STAGES)->pluck('id')->all(),
+            'deliveries' => Sale::where('fulfillment_type', 'delivery')->where('status', 'completed')
+                ->whereIn('fulfillment_status', self::ACTIVE_STAGES)->pluck('id')->all(),
+        ];
     }
 }
