@@ -390,14 +390,20 @@ async function actionStyles(actions) {
         assert.match(await cashSummary.innerText(), /Penerimaan tunai/);
         assert.doesNotMatch(await cashSummary.innerText(), /Penerimaan tunai\s+Rp 0\b/);
         assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+        const mobileCart = page.locator('[data-pos-cart-toggle]');
         for (const width of [390, 320]) {
             await page.setViewportSize({ width, height: 844 });
             assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+            assert.equal(await mobileCart.evaluate(cart => getComputedStyle(cart).position), 'static');
+            const cartBounds = await mobileCart.boundingBox();
+            const confirmBounds = await confirmClose.boundingBox();
+            assert(confirmBounds.y + confirmBounds.height <= cartBounds.y, 'The cart must leave the close-shift action reachable');
             await page.locator('.pos-shift').screenshot({ path: path.join(output, `shift-review-${width}-dark.png`) });
         }
         await confirmClose.click();
         await page.locator('.pos-shift-receipt').waitFor();
         assert(await page.locator('[name="opening_cash"]').isVisible());
+        assert.equal(await mobileCart.evaluate(cart => getComputedStyle(cart).position), 'fixed');
         await page.locator('.pos-shift-receipt a').click();
         await page.locator('.shift-history-note').filter({ hasText: 'QA cash recount' }).waitFor();
 
