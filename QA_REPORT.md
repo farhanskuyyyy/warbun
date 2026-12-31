@@ -629,3 +629,11 @@ Commit `44baf06`. Product Design SOP dan Antislop UI dipakai untuk meninjau fram
 - PASS — `qa-workspace-navigation.cjs`, `qa-status-colors.cjs`, dan `qa-cms-tables.cjs` di Chrome dan SQLite disposable. Delapan label tampil bersamaan pada 320–1440 px. Filter langsung bekerja lewat klik dan papan ketik, border aktif mengikuti hasil, dan riwayat browser tetap berlaku. Pencarian otomatis, Enter, pemulihan fokus, serta ketikan saat respons sebelumnya tertunda lulus. Tema terang dan gelap ditinjau.
 - PASS — PHPUnit PHP 8.3 dan SQLite in-memory, 161 tes dan 1.462 assertion. Vite, Pint, sintaks JavaScript, dan `git diff --check` lulus. Port 8008 melayani CSS dan JavaScript terbaru.
 - NOT RUN — Safari dan HP fisik.
+
+## Border tombol aksi tabel CMS · 31 Desember 2026
+
+Commit `39da5ee`. Tombol Lihat, Struk, dan Stok Masuk memakai aksen teal. Ubah memakai burgundy, dan Hapus memakai merah. Ikon dan label mengikuti aksi yang tersedia sesuai izin.
+
+- PASS — `qa-cms-tables.cjs` di Chrome dan SQLite disposable. Border 1 px, target minimal 44 × 44 px, dan kontras border minimal 3:1 terhadap permukaan tombol lulus di 13 halaman dengan aksi tabel, pada tema terang dan gelap. Regresi mencakup 24 halaman dan 28 DataTable. Screenshot Produk, Pesanan, Pelanggan, dan Riwayat Penjualan ditinjau, termasuk lebar 320 px.
+- PASS — `qa-records.cjs` dan `qa-users.cjs` untuk alur data master, pelanggan, dan pengelolaan staf. PHPUnit lulus dengan 161 tes dan 1.462 assertion pada PHP 8.3 dan SQLite in-memory. Vite build, Pint, sintaks skrip JavaScript, dan `git diff --check` lulus.
+- NOT RUN — Safari dan perangkat fisik.

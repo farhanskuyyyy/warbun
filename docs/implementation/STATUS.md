@@ -50,6 +50,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 31 Desember 2026 · Border tombol aksi tabel CMS
+
+Commit `39da5ee` memakai gaya outline berwarna untuk tombol aksi tabel di `app.css`, termasuk Struk dan Stok Masuk. Gaya berlaku juga pada baris DataTables yang dimuat ulang. PHPUnit, build, dan Chrome lulus. Safari dan perangkat fisik masih menjadi tindak lanjut. [Hasil QA](../../QA_REPORT.md#border-tombol-aksi-tabel-cms--31-desember-2026).
+
 ### 31 Desember 2026 · Filter Monitor Pesanan langsung
 
 Commit `169d61a` menampilkan delapan status sebagai tombol berlabel dengan border berwarna untuk status aktif. Memilih status mengirim filter langsung. Pencarian berjalan setelah jeda 350 ms dan mempertahankan ketikan terbaru saat respons sebelumnya masih dimuat. Build, PHPUnit, dan Chrome lulus. Verifikasi Safari dan HP fisik masih menjadi tindak lanjut. [Hasil QA](../../QA_REPORT.md#filter-monitor-pesanan-langsung--31-desember-2026).
