@@ -646,3 +646,25 @@ Satu sesi Mode Mudah berjalan dengan input sentuh Playwright pada emulasi Pixel 
 - PASS — `qa-easy-mode.cjs`, `qa-workspace-navigation.cjs`, `qa-barcode.cjs`, dan `qa-cms-tables.cjs`. Dua skrip terakhir diulang setelah perbaikan. Regresi baru memeriksa tombol konfirmasi pada lebar 320 dan 390 px serta kembalinya Keranjang mengambang saat form selesai. Vite build, sintaks skrip QA, dan `git diff --check` lulus. CSS hasil build dilayani di port 8008.
 - PASS — 17 tes dan 158 assertion pada `TelegramOperationsTest` dan `TelegramOrderAlertsTest` dengan respons Telegram simulasi dan database in-memory.
 - NOT RUN — Perangkat dan printer fisik, Safari, dan grup Telegram aktif.
+
+## Audit loading storefront dan CMS · 31 Desember 2026
+
+Observasi Playwright Chrome pada emulasi Pixel 7 dengan SQLite disposable dan respons GET tertahan. Screenshot ditinjau untuk masing-masing area.
+
+| Area | Perilaku selama menunggu |
+| --- | --- |
+| Pencarian katalog | “Memuat produk...” dan 12 kartu dari hasil sebelumnya masih tampil. |
+| Pencarian POS | “Memuat produk...” dan area daftar turun dari 52 kartu menjadi kosong sebelum hasil baru datang. |
+| Filter Monitor | “Memuat halaman…” muncul sebagai banner dan empat baris antrean lama masih tampil. |
+
+Rencana audit menggunakan bentuk skeleton sesuai area yang memuat data. Simpan dan pembayaran memakai indikator proses pada tombol. Observasi ini dilakukan pada implementasi yang ada sebelum pekerjaan komponen.
+
+## Skeleton, dialog, dan feedback storefront serta CMS · 31 Desember 2026
+
+Commit `d013a4d`. Skeleton tampil setelah 250 ms di katalog, panel produk, ringkasan checkout, POS, Monitor Pesanan, dan DataTables. Filter serta pencarian tetap dapat digunakan. Kerangka mengikuti bentuk konten dan preferensi reduced motion. Dialog produk POS, stok, dan pembayaran piutang berbagi header dan footer dengan area isi yang dapat digulir. Toast keranjang memiliki aksi Lihat keranjang. Tampilan kosong memiliki tindak lanjut sesuai konteks, dan pembacaan data yang gagal dapat dicoba ulang. Konfirmasi arsip, hapus, pembatalan, pembayaran, dan retur memperlihatkan konteks transaksi atau data ketika tersedia.
+
+- PASS — `node scripts/qa-loading-feedback.cjs` melalui Chrome dan SQLite disposable. Penundaan respons memunculkan skeleton dengan kontrol di posisi semula dan menonaktifkan interaksi dengan hasil lama. Nominal checkout tertutup selama perhitungan dan pengiriman transaksi terkunci. Kegagalan POS serta DataTables menampilkan Coba lagi dan pulih. Escape mengembalikan fokus pada dialog produk dan stok. Batal arsip menghasilkan nol POST, persetujuan menghasilkan satu POST dan toast. Screenshot lebar 320, 390, dan 1440 px ditinjau. Tata letak foto dan harga detail produk POS diperbaiki dan diperiksa ulang pada 320 px dalam mode gelap.
+- PASS — `qa-workspace-navigation.cjs` dengan CSRF aktif mencakup izin, validasi, navigasi tanpa reload, dan perlindungan aksi ganda. `qa-cms-tables.cjs` mencakup 24 halaman serta 28 tabel, restok, opname dan penutupan shift. `qa-records.cjs` mencakup 132 render, pengelolaan master dan pelanggan, serta validasi dan simpan pembayaran piutang.
+- PASS — `qa-final-revamp.cjs` menjalankan 20 skenario dengan Chrome pada viewport 320–1440 px, termasuk katalog, checkout, POS empat tahap, dan struk di tab terpisah. `qa-product-options.cjs` mencakup opsi produk, checkout, Monitor, konfirmasi retur sebagian, dan laporan. `qa-barcode.cjs` lulus delapan skenario POS dan struk.
+- PASS — `php vendor/bin/phpunit --no-progress` pada PHP 8.3 dan SQLite in-memory, 161 tes dan 1.462 assertion. Vite build, Pint, `node --check`, dan `git diff --check` lulus. Server lokal port 8008 melayani aset CSS dan JavaScript hasil build dengan HTTP 200.
+- NOT RUN — Safari, HP fisik, dan transaksi pada basis data toko.

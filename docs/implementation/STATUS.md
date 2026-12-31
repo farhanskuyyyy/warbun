@@ -50,6 +50,14 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 31 Desember 2026 · Audit loading storefront dan CMS
+
+Audit Playwright dengan respons tertahan menemukan daftar produk POS kosong sementara, katalog menyimpan kartu lama dengan teks loading, dan Monitor memakai banner sambil menampilkan antrean lama. Acuan komponen dibaca di FigCraft `5614` dan `24045`. [Hasil observasi](../../QA_REPORT.md#audit-loading-storefront-dan-cms--31-desember-2026).
+
+### 31 Desember 2026 · Skeleton, dialog, dan feedback storefront serta CMS
+
+Commit teruji `d013a4d`. Skeleton etalase, checkout, POS, Monitor, dan tabel ditangani `resources/js/loading-skeleton.js` bersama modul tiap halaman. Blade dan CSS memuat pola dialog, bottom sheet, tampilan kosong, dan tombol coba lagi. Toast dan konfirmasi terpusat di `feedback-toast.js`, `action-confirmation.js`, dan komponen Blade terkait. PHPUnit 161/1.462, Vite, Pint, serta regresi Playwright lulus. Safari dan HP fisik masih menjadi tindak lanjut. Halaman katalog, POS, dan Monitor tersedia untuk review di port lokal 8008. [Hasil QA](../../QA_REPORT.md#skeleton-dialog-dan-feedback-storefront-serta-cms--31-desember-2026).
+
 ### 31 Desember 2026 · Uji satu shift kasir dengan Playwright
 
 Satu sesi Mode Mudah di emulasi Pixel 7 lulus dari buka shift, jual tunai, buka struk, catat cicilan, proses pesanan, sampai tutup shift dengan selisih Rp 0. Commit `2336579` memperbaiki tombol Keranjang mengambang yang menutupi konfirmasi tutup shift di HP. Langkah berikutnya adalah indikator pesanan masuk karena pesanan dari tab pelanggan muncul pada Monitor setelah Muat ulang antrean. [Hasil QA](../../QA_REPORT.md#uji-satu-shift-kasir-dengan-playwright--31-desember-2026).
