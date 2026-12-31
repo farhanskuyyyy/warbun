@@ -668,3 +668,12 @@ Commit `d013a4d`. Skeleton tampil setelah 250 ms di katalog, panel produk, ringk
 - PASS — `qa-final-revamp.cjs` menjalankan 20 skenario dengan Chrome pada viewport 320–1440 px, termasuk katalog, checkout, POS empat tahap, dan struk di tab terpisah. `qa-product-options.cjs` mencakup opsi produk, checkout, Monitor, konfirmasi retur sebagian, dan laporan. `qa-barcode.cjs` lulus delapan skenario POS dan struk.
 - PASS — `php vendor/bin/phpunit --no-progress` pada PHP 8.3 dan SQLite in-memory, 161 tes dan 1.462 assertion. Vite build, Pint, `node --check`, dan `git diff --check` lulus. Server lokal port 8008 melayani aset CSS dan JavaScript hasil build dengan HTTP 200.
 - NOT RUN — Safari, HP fisik, dan transaksi pada basis data toko.
+
+## Layout halaman akun · 31 Desember 2026
+
+Commit `dfec0e0`. Susunan visual dan form terpisah mengikuti referensi yang dibuka di Playwright. Warbun memakai panel teal dengan ilustrasi warung yang sama dengan landing, judul Georgia, dan tombol burgundy atau rose sesuai tema. Navbar toko tetap menyatukan keranjang, akun, tema, dan bahasa. Di bawah 768 px, layout beralih ke satu kolom berisi form. [Referensi Airtime](https://airtime.mobi/login).
+
+- PASS — Product Design SOP dan Antislop UI memakai ritme form yang konsisten, satu tombol utama per layar, dan transisi interaksi standar. Frame navbar `7106` ditinjau lewat FigCraft. Screenshot keenam halaman diperiksa. Garis dan ukuran checkbox Ingat saya diperjelas setelah review 320 px. Rasio kontras teks yang diukur minimal 5,09:1 dan garis checkbox minimal 3,11:1 pada kedua tema.
+- PASS — `QA_INTERACTIONS_ONLY=1 node scripts/qa-final-revamp.cjs` di Chrome dan SQLite disposable. Sebanyak 48 render guest mencakup 320, 390, 834, dan 1440 px dalam mode terang dan gelap. Konfirmasi sandi dan verifikasi email diperiksa dalam delapan render tambahan pada 320 dan 1440 px. Pengujian interaksi meliputi keyboard, Ingat saya, tampilkan sandi, validasi dekat field, daftar, permintaan tautan reset, penolakan token uji, serta kirim ulang verifikasi dengan mailer array. Regresi katalog dan checkout juga lulus.
+- PASS — `php vendor/bin/phpunit --no-progress` pada PHP 8.3 dan SQLite in-memory, 161 tes dan 1.462 assertion. Vite build, Pint, sintaks skrip Playwright, dan `git diff --check` lulus. Login, daftar, lupa sandi, dan CSS baru tersedia melalui port lokal 8008 dengan HTTP 200.
+- NOT RUN — Safari, HP fisik, dan pengiriman email lewat provider aktif.
