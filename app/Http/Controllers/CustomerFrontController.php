@@ -13,6 +13,7 @@ use App\Services\OrderService;
 use App\Services\ProductOptions;
 use App\Support\DeliveryPoint;
 use App\Support\Money;
+use App\Support\PopularProducts;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -21,10 +22,13 @@ class CustomerFrontController extends Controller
 {
     public function landing()
     {
-        $featured = Product::with('category')->where('is_active', true)->where('is_available_online', true)->orderByDesc('current_stock')->orderBy('name')->limit(4)->get();
+        $catalog = Product::with('category')->where('is_available_online', true);
+        $popular = PopularProducts::ranked(clone $catalog, 4);
+        $featured = $catalog->where('is_active', true)->whereNotIn('id', $popular->modelKeys())
+            ->orderByDesc('current_stock')->orderBy('name')->limit(4)->get();
         $categories = Category::where('is_active', true)->whereHas('products', fn ($query) => $query->where('is_active', true)->where('is_available_online', true))->orderBy('name')->get();
 
-        return view('landing', compact('featured', 'categories'));
+        return view('landing', compact('featured', 'categories', 'popular'));
     }
 
     public function shop(Request $request)

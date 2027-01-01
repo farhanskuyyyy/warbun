@@ -17,6 +17,7 @@ use App\Services\ShiftService;
 use App\Support\CmsTable;
 use App\Support\DeliveryPoint;
 use App\Support\Money;
+use App\Support\PopularProducts;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -99,14 +100,27 @@ class PosController extends Controller
 
         $products = $query->orderBy('name')->orderBy('id')->paginate(60);
 
-        return response()->json($products->getCollection()->map(fn (Product $product) => $product->only([
+        return response()->json($products->getCollection()->map($this->productData(...)))
+            ->header('X-Has-More', $products->hasMorePages() ? '1' : '0');
+    }
+
+    public function frequentProducts()
+    {
+        $products = PopularProducts::ranked(Product::with('shelf', 'category', 'unit'), 6);
+
+        return response()->json($products->map($this->productData(...)))->header('Cache-Control', 'private, no-store');
+    }
+
+    private function productData(Product $product): array
+    {
+        return $product->only([
             'id', 'name', 'sku', 'barcode', 'selling_price', 'current_stock', 'description',
         ]) + [
             'location' => $product->location_label,
             'category' => $product->category?->name,
             'unit' => $product->unit?->name,
             'image' => $product->imageUrl(),
-        ]))->header('X-Has-More', $products->hasMorePages() ? '1' : '0');
+        ];
     }
 
     public function processSale(Request $request)

@@ -25,6 +25,8 @@ export function mountPos(root, signal) {
     let pendingScans = 0;
     let scanQueue = Promise.resolve();
     let productsController;
+    let frequentController;
+    let frequentLoaded = false;
     let deliveryController; let deliveryReady=true;
     let searchTimer;
     let selectedCategory = '';
@@ -115,10 +117,62 @@ export function mountPos(root, signal) {
     }
 
     function syncProductActions() {
-        for (const button of field('productList').querySelectorAll('[data-pos-quick-add]')) {
-            const quantity = cart.find(item => item.product_id === Number(button.dataset.posQuickAdd))?.quantity || 0;
+        for (const button of root.querySelectorAll('[data-pos-quick-add], [data-pos-frequent-add]')) {
+            const id = Number(button.dataset.posQuickAdd ?? button.dataset.posFrequentAdd);
+            const quantity = cart.find(item => item.product_id === id)?.quantity || 0;
             button.querySelector('[data-pos-in-cart]').textContent = quantity ? labels.inCart.replace(':count', quantity) : '';
             button.disabled = loading || !config.activeShift || quantity >= Number(button.dataset.stock);
+        }
+    }
+
+    function productAddButton(product, attribute) {
+        const button = text('button', '+ ' + labels.add, 'button-secondary');
+        button.type = 'button';
+        button.dataset[attribute] = product.id;
+        button.dataset.stock = product.current_stock;
+        const inCart = text('small', '', 'pos-product-in-cart');
+        inCart.dataset.posInCart = '';
+        button.append(inCart);
+        button.setAttribute('aria-label', labels.addProduct.replace(':product', product.name));
+        button.addEventListener('click', () => add(product));
+        return button;
+    }
+
+    function canShowFrequent() {
+        return document.documentElement.dataset.workspaceMode === 'simple' && config.activeShift
+            && !selectedCategory && !selectedShelf && !pendingScans
+            && !field('productSearch').value.trim() && !field('barcodeInput').value.trim();
+    }
+
+    async function updateFrequent() {
+        const section = field('posFrequent');
+        const list = field('posFrequentList');
+        section.hidden = !canShowFrequent() || !list.children.length;
+        if (!canShowFrequent() || frequentLoaded || frequentController) return;
+
+        const controller = new AbortController();
+        frequentController = controller;
+        try {
+            const response = await fetch(config.frequentProductsUrl, {signal: controller.signal, headers: {Accept: 'application/json'}});
+            if (!response.ok) return;
+            const products = await response.json();
+            if (controller.signal.aborted) return;
+            for (const product of products) {
+                const row = text('li', '');
+                const details = text('button', '', 'pos-frequent-details');
+                details.type = 'button';
+                details.append(text('strong', product.name), text('span', money(product.selling_price)));
+                details.addEventListener('click', () => showProduct(product));
+                row.append(details, productAddButton(product, 'posFrequentAdd'));
+                list.append(row);
+            }
+            frequentLoaded = true;
+            section.hidden = !canShowFrequent() || !list.children.length;
+            syncProductActions();
+        } catch {
+            // The catalog remains usable if shortcuts cannot be loaded.
+        } finally {
+            if (frequentController === controller) frequentController = undefined;
         }
     }
 
@@ -276,6 +330,7 @@ export function mountPos(root, signal) {
     });
 
     async function loadProducts(search = field('productSearch').value, append = false) {
+        if (!append) updateFrequent();
         productsController?.abort();
         const controller = new AbortController();
         productsController = controller;
@@ -313,16 +368,7 @@ export function mountPos(root, signal) {
                 button.append(summary, meta);
                 button.addEventListener('click', () => showProduct(product));
                 const footer = text('div', '', 'pos-product-footer');
-                const addButton = text('button', '+ ' + labels.add, 'button-secondary');
-                addButton.type = 'button';
-                addButton.dataset.posQuickAdd = product.id;
-                addButton.dataset.stock = product.current_stock;
-                const inCart = text('small', '', 'pos-product-in-cart');
-                inCart.dataset.posInCart = '';
-                addButton.append(inCart);
-                addButton.setAttribute('aria-label', labels.addProduct.replace(':product', product.name));
-                addButton.addEventListener('click', () => add(product));
-                footer.append(text('strong', money(product.selling_price)), addButton);
+                footer.append(text('strong', money(product.selling_price)), productAddButton(product, 'posQuickAdd'));
                 card.append(button, footer);
                 list.append(card);
             }
@@ -373,6 +419,8 @@ export function mountPos(root, signal) {
         loadProducts();
     }));
 
+    field('barcodeInput').addEventListener('input', updateFrequent);
+    window.addEventListener('warbun:workspace-mode', updateFrequent, {signal});
     field('barcodeForm').addEventListener('submit', event => {
         event.preventDefault();
         const barcode = field('barcodeInput').value.trim();
@@ -380,6 +428,7 @@ export function mountPos(root, signal) {
         field('barcodeInput').value = '';
         field('barcodeInput').focus();
         pendingScans++;
+        updateFrequent();
         render();
         scanQueue = scanQueue.then(async () => {
             if (signal.aborted) return;
@@ -393,7 +442,11 @@ export function mountPos(root, signal) {
                 if (!response.ok) { scanStatus(data.message || labels.scanFailed, true); return; }
                 add(data);
             } catch { scanStatus(labels.scanFailed, true); }
-            finally { clearTimeout(timeout); pendingScans--; render(); }
+            finally {
+                clearTimeout(timeout);
+                pendingScans--;
+                if (!signal.aborted) { render(); updateFrequent(); }
+            }
         });
     });
 
@@ -438,6 +491,10 @@ export function mountPos(root, signal) {
         showCheckoutStep(1);
         field('customerId').dispatchEvent(new Event('change'));
         checkDelivery();
+        frequentController?.abort();
+        frequentController = undefined;
+        frequentLoaded = false;
+        field('posFrequentList').replaceChildren();
         loadProducts();
         scanStatus(recovered || receiptOpened ? labels.saleComplete : labels.receiptTabBlocked);
     }
@@ -559,6 +616,7 @@ export function mountPos(root, signal) {
     field('productSearch').addEventListener('input', event => {
         clearTimeout(searchTimer);
         productsController?.abort();
+        updateFrequent();
         searchTimer = setTimeout(() => loadProducts(event.target.value), 200);
     });
     for (const id of ['discount', 'customerId', 'paymentMethod', 'paidAmount', 'shippingAddress', 'saleNotes', 'posDelivery-latitude', 'posDelivery-longitude']) {
@@ -690,6 +748,7 @@ export function mountPos(root, signal) {
     signal.addEventListener('abort', () => {
         clearTimeout(searchTimer);
         productsController?.abort();
+        frequentController?.abort();
         deliveryController?.abort();
     }, { once: true });
     root.querySelectorAll('[name="fulfillment_type"]').forEach(input=>input.addEventListener('change',checkDelivery));

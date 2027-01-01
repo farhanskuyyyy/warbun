@@ -22,6 +22,7 @@ if (configNode) {
     let refreshPicker;
     let pendingHistory = false;
     let closingFromHistory = false;
+    let focusAfterHistory = null;
     let queuedOpen = null;
     let generation = 0;
 
@@ -277,6 +278,7 @@ if (configNode) {
                     const card = trigger?.closest('[data-catalog-card]');
                     const focus = card?.querySelector('[data-catalog-quantity]:not([hidden]) [data-quantity-step="-1"]') ?? trigger;
                     const nextFocus = focus?.isConnected ? focus : document.getElementById('catalog-status');
+                    if (history.state?.warbunOverlay) focusAfterHistory = nextFocus;
                     nextFocus?.focus({ preventScroll: true });
                 });
             }, 'button-primary');
@@ -434,12 +436,18 @@ if (configNode) {
     window.addEventListener('popstate', () => {
         if (pendingHistory) {
             pendingHistory = false;
+            const target = focusAfterHistory;
+            focusAfterHistory = null;
             if (queuedOpen) {
                 const { name, url, fromHistory } = queuedOpen;
                 queuedOpen = null;
                 open(name, url, fromHistory);
                 return;
             }
+            // Fragment history can move focus again after closing the picker.
+            if (target) requestAnimationFrame(() => {
+                if (!dialog.open && target.isConnected && document.activeElement !== target) target.focus();
+            });
             window.dispatchEvent(new Event('warbun:overlayclosed'));
         }
         const id = productIdFromPage();

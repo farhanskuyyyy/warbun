@@ -20,6 +20,7 @@ if (switcher) {
             try { localStorage.setItem(page.dataset.workspacePreference, mode); } catch {}
             switcher.open = false;
             trigger.focus();
+            window.dispatchEvent(new Event('warbun:workspace-mode'));
         });
     }
 }

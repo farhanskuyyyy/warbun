@@ -77,6 +77,7 @@ Route::middleware(['auth', BackofficePermission::class])->group(function () {
     Route::get('/pos', [PosController::class, 'index'])->name('pos.index');
     Route::post('/pos/delivery-quote', [PosController::class, 'deliveryQuote'])->name('pos.delivery-quote');
     Route::get('/pos/products', [PosController::class, 'products'])->name('pos.products');
+    Route::get('/pos/products/frequent', [PosController::class, 'frequentProducts'])->name('pos.frequent-products');
     Route::get('/pos/barcode', [PosController::class, 'barcode'])->name('pos.barcode');
     Route::post('/pos/process-sale', [PosController::class, 'processSale'])->name('pos.process-sale');
     Route::post('/pos/sale-status', [PosController::class, 'saleStatus'])->middleware('throttle:60,1')->name('pos.sale-status');

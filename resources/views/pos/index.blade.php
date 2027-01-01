@@ -68,6 +68,10 @@
                 @foreach($categories as $category)<button type="button" class="pos-category-button" data-pos-category="{{ $category->id }}" aria-pressed="false" aria-controls="productList">{{ $category->name }}</button>@endforeach
             </div>
         </div>
+        <section id="posFrequent" class="pos-frequent workspace-simple-only" aria-labelledby="posFrequentHeading" hidden>
+            <h3 id="posFrequentHeading">{{ __('Frequently sold') }}</h3>
+            <ul id="posFrequentList" class="pos-frequent-list"></ul>
+        </section>
         <p id="productState" role="status"></p>
         <div id="posCatalogError" class="ui-state ui-state-error" hidden>
             <p role="alert">{{ __('Unable to load products. Try searching again.') }}</p>
@@ -133,6 +137,7 @@
     'deliveryQuoteUrl'=>route('pos.delivery-quote'), 'customerUrl' => route('pos.customers'), 'shippingCost' => \Illuminate\Support\Facades\DB::table('store_settings')->where('key','shipping_cost')->value('value') ?? '10000',
     'customers' => $customers->map(fn($c) => ['id'=>$c->id,'name'=>$c->name,'phone'=>$c->phone,'address'=>$c->address,'latitude'=>$c->latitude,'longitude'=>$c->longitude,'eligible'=>(bool)($c->user?->is_active && $c->can_use_debt && $c->debt_status === 'eligible' && (!$c->debtAccount || $c->debtAccount->status === 'active')), 'available'=>\App\Support\Money::decimal(max(0,\App\Support\Money::cents($c->credit_limit)-\App\Support\Money::cents($c->debtAccount?->outstanding_balance ?? $c->outstanding_balance)))]),
     'productsUrl' => route('pos.products'), 'barcodeUrl' => route('pos.barcode'), 'saleUrl' => route('pos.process-sale'), 'saleStatusUrl' => route('pos.sale-status'),
+    'frequentProductsUrl' => route('pos.frequent-products'),
     'csrf' => csrf_token(), 'activeShift' => $activeShift?->id, 'locale' => app()->getLocale() === 'id' ? 'id-ID' : 'en-US',
     'text' => ['loading' => __('Loading products...'), 'empty' => __('No products found'),
         'emptyCatalog' => __('No products in the catalog yet'), 'emptyCatalogHelp' => __('Products can be added from the product catalog in the workspace.'),
