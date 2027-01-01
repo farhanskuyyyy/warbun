@@ -50,6 +50,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 1 Januari 2027 · Produk populer di POS dan beranda
+
+Commit teruji `039d333`. Query `PopularProducts` dipakai oleh `PosController` untuk enam pintasan kasir dan `CustomerFrontController` untuk empat produk online. Blade POS, skrip pergantian mode, dan `pos.js` mengatur visibilitas, pemilihan, dan pembaruan stok pintasan. Blade beranda, partial kartu, CSS, terjemahan, dan `store-overlays.js` menambah bagian populer, cara menerima pesanan, bantuan, serta pemulihan fokus. PHPUnit 167/1.513, query MySQL disposable, Chrome dan WebKit lulus. Review bisa dilakukan di `/` dan `/pos` Mode Mudah pada port 8008. Uji HP fisik dan penggunaan kasir tetap terbuka. [Hasil QA](../../QA_REPORT.md#produk-populer-di-pos-dan-beranda--1-januari-2027).
+
 ### 1 Januari 2027 · Pemulihan pembayaran POS
 
 Commit teruji `e15099a`. `PosController`, `SaleService`, Blade POS dan `pos-sale-recovery.js` menyediakan cek transaksi milik kasir serta kirim ulang dengan kunci, shift dan nominal yang sama. Chromium dan WebKit memverifikasi respons putus setelah penjualan tercatat dan sebelum permintaan mencapai server, masing-masing dengan refresh tab dan cek stok pada basis data demo terpisah. PHPUnit 164/1.495, regresi barcode, satu shift, dan build lulus. Aset terbaru tersedia di port lokal 8008. Uji perangkat fisik tetap terbuka. [Hasil QA](../../QA_REPORT.md#pemulihan-pembayaran-pos--1-januari-2027).
