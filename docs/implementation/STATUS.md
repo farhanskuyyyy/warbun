@@ -50,6 +50,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 1 Januari 2027 · Hero, ulasan pelanggan, dan kontak toko
+
+Commit teruji `eced125`. Hero dan footer baru ada pada Blade beranda, layout customer, dan CSS. `PublicStoreContact` membaca data publik dari CMS dengan contoh berlabel pada localhost jika kosong. `OrderReviewController` mengatur ulasan pemilik pesanan selesai dan persetujuan staf. Model, migrasi, halaman pengaturan, dan rincian pesanan mencakup jalur dari kirim sampai tampil. PHPUnit 174/1.618, schema MySQL disposable, Chrome dan WebKit lulus. Migrasi aditif terpasang pada port 8008. Review dapat membuka `/`, `/settings`, dan `/settings/reviews`. HP fisik belum diuji. [Hasil QA](../../QA_REPORT.md#hero-ulasan-pelanggan-dan-kontak-toko--1-januari-2027).
+
 ### 1 Januari 2027 · Penerimaan stok multi produk
 
 Commit teruji `40360db`. `StockReceiptController`, `StockReceipt` dan `StockService` menyimpan penerimaan dan setiap mutasi dalam satu transaksi. Blade Persediaan dan `stock-receipt.js` menyediakan pencarian, draft sesi tab, rincian, serta tautan riwayat. PHPUnit 171/1.563, MySQL disposable dengan permintaan simultan, Chrome dan WebKit lulus. Migrasi aditif terpasang pada development lokal. Review berikutnya bisa membuka `/inventory` dan memilih **Terima barang** pada port 8008. Scanner dan HP fisik belum diuji. [Hasil QA](../../QA_REPORT.md#penerimaan-stok-multi-produk--1-januari-2027).
