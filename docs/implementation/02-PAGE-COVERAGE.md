@@ -150,6 +150,7 @@ Checklist endpoint berarti validasi/permission/error/idempotency yang relevan te
 | POST | `/pos/customers/{customer}/addresses` | `pos.addresses.store` | P08 | Existing guarded contract / regression suite |
 | POST | `/pos/open-shift` | `pos.open-shift` | P08 | Existing guarded contract / regression suite |
 | POST | `/pos/process-sale` | `pos.process-sale` | P08 | Existing guarded contract / regression suite |
+| POST | `/pos/sale-status` | `pos.sale-status` | P08 | Hasil transaksi milik kasir setelah respons terputus |
 | POST | `/product-types` | `product-types.store` | P07 | Existing guarded contract / regression suite |
 | PUT / PATCH | `/product-types/{product_type}` | `product-types.update` | P07 | Existing guarded contract / regression suite |
 | DELETE | `/product-types/{product_type}` | `product-types.destroy` | P07 | Existing guarded contract / regression suite |

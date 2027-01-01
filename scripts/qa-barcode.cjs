@@ -150,27 +150,30 @@ fs.mkdirSync(output, { recursive: true });
         const closed = failedTab.waitForEvent('close');
         releaseFailure();
         await closed;
-        await page.waitForFunction(() => document.getElementById('saleError').textContent.includes('Retry with the same cart'));
+        const recovery = page.locator('#pos-sale-recovery');
+        await recovery.waitFor();
         assert.equal(context.pages().length, 1);
         assert.equal(await page.locator('[data-pos-quantity]').textContent(), '7');
+        await recovery.locator('[data-pos-recovery-check]').click();
+        await recovery.locator('[data-pos-recovery-retry]').click();
         const [receipt] = await Promise.all([
             context.waitForEvent('page'),
-            page.locator('#payBtn').click(),
+            recovery.locator('[data-pos-recovery-receipt]').click(),
         ]);
         await receipt.waitForURL(/pos\/receipt\/\d+/);
-        await receipt.waitForFunction(() => window.__printCalls === 1);
         assert.equal(retryKeys.length, 2);
         assert.equal(retryKeys[0], retryKeys[1]);
         await page.unroute('**/pos/process-sale');
         assert.equal(new URL(page.url()).pathname, '/pos');
-        assert.equal(new URL(receipt.url()).searchParams.get('print'), '1');
+        assert.equal(new URL(receipt.url()).searchParams.has('print'), false);
         assert.equal(await receipt.locator('body').getAttribute('data-paper'), '58');
         assert.ok((await receipt.locator('.receipt-items').innerText()).includes('7 ×'));
         assert.equal(await receipt.evaluate(() => window.opener), null);
+        await recovery.locator('[data-pos-recovery-continue]').click();
         await page.locator('#lastReceiptLink').waitFor();
         assert.equal(await page.locator('[data-pos-quantity]').count(), 0);
         assert.equal(await page.locator('#receiptPaper').inputValue(), '58');
-        results.push('Failed checkout closes the reserved tab and retains the cart; retry opens a separate print tab and clears the cart');
+        results.push('Failed checkout closes the reserved tab; checking then retrying preserves the key and opens the recovered receipt on request');
 
         for (const paper of ['58', '80']) {
             await receipt.locator('#receiptWidth').selectOption(paper);
@@ -190,7 +193,7 @@ fs.mkdirSync(output, { recursive: true });
         await reprint.waitForURL(/pos\/receipt\/\d+/);
         await reprint.waitForFunction(() => window.__printCalls === 1);
         assert.equal(await reprint.locator('body').getAttribute('data-paper'), '80');
-        assert.equal(await receipt.evaluate(() => window.__printCalls), 1);
+        assert.equal(await receipt.evaluate(() => window.__printCalls || 0), 0);
         await reprint.reload();
         await reprint.waitForLoadState('load');
         assert.equal(await reprint.evaluate(() => window.__printCalls || 0), 0);

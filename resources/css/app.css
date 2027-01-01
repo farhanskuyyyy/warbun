@@ -800,6 +800,12 @@ html:has(.store-cart-dock:not([hidden])) { --store-fixed-clearance:88px; }
 .pos-checkout-review dd { font-size:14px; font-weight:650; overflow-wrap:anywhere; }
 .pos-quick-description { color:var(--muted); font-size:14px; }
 .pos-quick-options { justify-self:start; }
+.pos-sale-recovery { display:grid; gap:12px; margin-bottom:16px; border-color:var(--secondary); }
+.pos-sale-recovery header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:4px 12px; }
+.pos-sale-recovery header strong { font-variant-numeric:tabular-nums; }
+.pos-sale-recovery p { color:var(--muted); overflow-wrap:anywhere; }
+.pos-recovery-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.cms-content:has(.pos-sale-recovery:not([hidden])) > :is(.pos-workbench, .pos-shift, .pos-mobile-cart) { display:none; }
 #posReviewAddress { white-space:pre-line; overflow-wrap:anywhere; }
 .pos-checkout-actions .button-primary { flex:1; }
 #pos-checkout-dialog .pos-payment-body label { gap:5px; margin:0; font-size:14px; }

@@ -1,6 +1,7 @@
 import { newRequestKey } from './request-key';
 import { productThumbnail, setProductThumbnailImage } from './product-thumbnail';
 import { posSkeleton, showSkeleton } from './loading-skeleton';
+import { mountPosSaleRecovery, posReceiptUrl, postPosSale } from './pos-sale-recovery';
 
 export function mountPos(root, signal) {
     const configElement = root.querySelector('#pos-config');
@@ -34,6 +35,15 @@ export function mountPos(root, signal) {
     const isDelivery = () => field('saleForm').querySelector('[name="fulfillment_type"]:checked').value === 'delivery';
     const paymentMethod = () => field('paymentMethod').querySelector('input:checked').value;
     let savingCustomer = false;
+    const recovery = mountPosSaleRecovery(root, config, {
+        onChange: render,
+        onRecorded: (url, paper) => finishSale(null, url, paper, true),
+        onContinue(url) {
+            if (url) field('lastReceiptLink').hidden = false;
+            render();
+            field('productSearch').focus();
+        },
+    });
 
     function text(tag, value, classes = '') {
         const element = document.createElement(tag);
@@ -80,7 +90,8 @@ export function mountPos(root, signal) {
     }
 
     function add(product) {
-        if (loading || !config.activeShift) { scanStatus(labels.shift, true); return false; }
+        if (recovery.blocking || loading) return false;
+        if (!config.activeShift) { scanStatus(labels.shift, true); return false; }
         const existing = cart.find(item => item.product_id === product.id);
         if ((existing?.quantity || 0) >= product.current_stock) { scanStatus(labels.stockLimit + ' ' + product.name, true); return false; }
         if (!existing && cart.length >= 100) { scanStatus(labels.tooMany, true); return false; }
@@ -112,6 +123,10 @@ export function mountPos(root, signal) {
     }
 
     function render() {
+        const recoveryLocked = recovery.blocking;
+        root.querySelector('.pos-workbench').inert = recoveryLocked;
+        root.querySelector('.pos-shift').inert = recoveryLocked;
+        root.querySelector('[data-pos-cart-toggle]').disabled = recoveryLocked;
         const list = field('cartItems');
         const focusedControl = list.contains(document.activeElement) ? document.activeElement : null;
         const focusedProduct = focusedControl?.closest('[data-product-id]')?.dataset.productId;
@@ -208,7 +223,7 @@ export function mountPos(root, signal) {
         const creditBlocked = debt && (!customer?.eligible || (!deliveryPending && remaining > Math.round(Number(customer.available) * 100)));
         const invalidAmount = !field('paidAmount').validity.valid;
         const invalidDiscount = field('discount') && (!field('discount').validity.valid || discount > subtotal);
-        const blocked = loading || savingCustomer || pendingScans > 0 || !cart.length || !config.activeShift;
+        const blocked = recoveryLocked || loading || savingCustomer || pendingScans > 0 || !cart.length || !config.activeShift;
         field('payBtn').disabled = checkoutStep !== 4 || blocked || deliveryPending || Boolean(issue) || creditBlocked || invalidAmount || invalidDiscount;
         checkoutNext.disabled = blocked
             || (checkoutStep < 3 && debt && !customer?.eligible)
@@ -361,7 +376,7 @@ export function mountPos(root, signal) {
     field('barcodeForm').addEventListener('submit', event => {
         event.preventDefault();
         const barcode = field('barcodeInput').value.trim();
-        if (!barcode || loading || !config.activeShift) return;
+        if (!barcode || loading || recovery.blocking || !config.activeShift) return;
         field('barcodeInput').value = '';
         field('barcodeInput').focus();
         pendingScans++;
@@ -398,7 +413,7 @@ export function mountPos(root, signal) {
         }
     }
 
-    function finishSale(receiptTab, receiptUrl, paper) {
+    function finishSale(receiptTab, receiptUrl, paper, recovered = false) {
         let receiptOpened = false;
         if (receiptTab && !receiptTab.closed) {
             try {
@@ -409,8 +424,8 @@ export function mountPos(root, signal) {
             }
         }
 
-        field('lastReceiptLink').href = receiptUrl;
-        field('lastReceiptLink').hidden = false;
+        if (receiptUrl) field('lastReceiptLink').href = receiptUrl;
+        field('lastReceiptLink').hidden = recovered;
         checkout.close();
         field('pos-cart-dialog').close();
         cart.length = 0;
@@ -424,12 +439,12 @@ export function mountPos(root, signal) {
         field('customerId').dispatchEvent(new Event('change'));
         checkDelivery();
         loadProducts();
-        scanStatus(receiptOpened ? labels.saleComplete : labels.receiptTabBlocked);
+        scanStatus(recovered || receiptOpened ? labels.saleComplete : labels.receiptTabBlocked);
     }
 
     field('saleForm').addEventListener('submit', async event => {
         event.preventDefault();
-        if (checkoutStep !== 4 || field('payBtn').disabled) return;
+        if (checkoutStep !== 4 || field('payBtn').disabled || recovery.blocking || loading) return;
         const payload = {
             address_id: isDelivery() ? field('shippingAddressId').value || null : null,
             shipping_latitude: isDelivery() ? field('posDelivery-latitude').value || null : null,
@@ -439,34 +454,35 @@ export function mountPos(root, signal) {
             customer_id: field('customerId').value || null, payment_method: paymentMethod(),
             paid_amount: field('paidAmount').value, discount: field('discount')?.value || 0,
             print_receipt: field('printReceipt').checked, receipt_paper: field('receiptPaper').value,
+            expected_shift_id: config.activeShift, expected_total: (amounts().total / 100).toFixed(2),
         };
+        recovery.remember(payload);
         // Reserve the tab during the submit gesture, before awaiting the sale response.
         const receiptTab = reserveReceiptTab();
-        let receiptUrl;
         loading = true;
         render();
         field('payBtn').textContent = labels.processing;
         field('saleError').textContent = '';
-        try {
-            const response = await fetch(config.saleUrl, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRF-TOKEN': config.csrf, Accept: 'application/json'}, body: JSON.stringify(payload)});
-            const data = await response.json();
-            if (!response.ok) {
-                field('saleError').textContent = data.errors ? Object.values(data.errors).flat().join(' ') : labels.failed;
-                return;
-            }
-            receiptUrl = data.redirect;
-        } catch {
-            field('saleError').textContent = labels.failed;
+        const result = await postPosSale(config.saleUrl, config.csrf, payload);
+        const receiptUrl = result?.ok ? posReceiptUrl(result.data?.redirect) : null;
+        loading = false;
+        field('payBtn').textContent = labels.pay;
+        if (receiptUrl) {
+            recovery.clear();
+            finishSale(receiptTab, receiptUrl.href, payload.receipt_paper);
+            field('barcodeInput').focus();
             return;
-        } finally {
-            if (!receiptUrl) receiptTab?.close();
-            loading = false;
-            field('payBtn').textContent = labels.pay;
-            render();
         }
-
-        finishSale(receiptTab, receiptUrl, payload.receipt_paper);
-        field('barcodeInput').focus();
+        receiptTab?.close();
+        if (result?.status === 422 && result.data?.errors) {
+            recovery.clear();
+            field('saleError').textContent = Object.values(result.data.errors).flat().join(' ') || labels.failed;
+            render();
+            return;
+        }
+        checkout.close();
+        field('pos-cart-dialog').close();
+        recovery.waitForCheck(true);
     });
 
     function focusPaidAmount() {
@@ -622,6 +638,7 @@ export function mountPos(root, signal) {
         try { localStorage.setItem('warbun_receipt_paper', field('receiptPaper').value); } catch { /* The selected width is still included in checkout. */ }
     });
     scanStatus(config.activeShift ? labels.scanReady : labels.shift);
+    recovery.waitForCheck();
     render();
     async function checkDelivery() {
         deliveryController?.abort();
@@ -668,7 +685,7 @@ export function mountPos(root, signal) {
     field('posDeliveryRetry').addEventListener('click', checkDelivery);
     window.addEventListener('addressbook:change', () => { if (!loading) {requestKey = newRequestKey(); checkDelivery();} }, { signal });
     root.addEventListener('warbun:before-navigate', event => {
-        if (loading || savingCustomer) event.preventDefault();
+        if (loading || savingCustomer || recovery.busy) event.preventDefault();
     });
     signal.addEventListener('abort', () => {
         clearTimeout(searchTimer);

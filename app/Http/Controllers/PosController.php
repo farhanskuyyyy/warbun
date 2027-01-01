@@ -115,14 +115,36 @@ class PosController extends Controller
         $point = $request->validate(DeliveryPoint::rules());
         $request->validate(['fulfillment_type' => 'sometimes|in:in_store,delivery', 'shipping_address' => 'nullable|required_if:fulfillment_type,delivery|string|max:2000', 'notes' => 'nullable|string|max:2000']);
         $request->validate(['print_receipt' => 'sometimes|boolean', 'receipt_paper' => 'sometimes|in:58,80']);
+        $review = $request->validate(['expected_shift_id' => 'sometimes|integer|min:1', 'expected_total' => 'sometimes|decimal:0,2|min:0']);
         $data = $request->validate(['request_key' => 'required|string|max:80', 'items' => 'required|array|min:1|max:100', 'items.*.product_id' => 'required|integer|exists:products,id', 'items.*.quantity' => 'required|integer|min:1|max:100000', 'items.*.unit_price' => 'nullable|decimal:0,2|min:0', 'customer_id' => 'nullable|integer|exists:customers,id', 'payment_method' => 'required|in:cash,transfer,ewallet,qr,debt', 'discount' => 'nullable|decimal:0,2|min:0', 'paid_amount' => 'required|decimal:0,2|min:0', 'credit_override' => 'sometimes|boolean']);
-        $sale = app(SaleService::class)->process(array_merge($data, $point, $address, $request->only('fulfillment_type', 'shipping_address', 'notes')));
+        $sale = app(SaleService::class)->process(array_merge($data, $point, $address, $review, $request->only('fulfillment_type', 'shipping_address', 'notes')));
         $receiptUrl = route('pos.receipt', ['sale' => $sale, 'print' => $request->boolean('print_receipt') ? 1 : null, 'paper' => $request->input('receipt_paper')]);
         if ($request->expectsJson()) {
             return response()->json(['redirect' => $receiptUrl]);
         }
 
         return redirect()->to($receiptUrl)->with('success', __('Sale completed!'));
+    }
+
+    public function saleStatus(Request $request)
+    {
+        $data = $request->validate(['request_key' => 'required|string|max:80', 'expected_shift_id' => 'required|integer|min:1', 'receipt_paper' => 'sometimes|in:58,80']);
+        $user = $request->user();
+        $status = DB::transaction(function () use ($data, $user) {
+            User::lockForUpdate()->findOrFail($user->id);
+            $sale = Sale::withTrashed()->where('user_id', $user->id)->where('request_key', $data['request_key'])->first();
+            if ($sale) {
+                return ['status' => 'recorded', 'redirect' => $sale->trashed() ? null : route('pos.receipt', ['sale' => $sale, 'paper' => $data['receipt_paper'] ?? null])];
+            }
+
+            if (! CashierShift::whereKey($data['expected_shift_id'])->where('active_user_id', $user->id)->exists()) {
+                return ['status' => 'shift_closed'];
+            }
+
+            return ['status' => 'not_found', 'can_retry' => $user->can('sales.create')];
+        }, 3);
+
+        return response()->json($status)->header('Cache-Control', 'private, no-store');
     }
 
     public function barcode(Request $request)

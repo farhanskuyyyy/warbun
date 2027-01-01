@@ -3,6 +3,19 @@
 @section('header', __('Point of Sale'))
 @section('content')
 <x-barcode-camera />
+<section id="pos-sale-recovery" class="panel pos-sale-recovery" aria-labelledby="pos-recovery-title" hidden>
+    <header>
+        <h2 id="pos-recovery-title" class="pos-section-title" tabindex="-1">{{ __('Last transaction') }}</h2>
+        <strong data-pos-recovery-total></strong>
+    </header>
+    <p role="status" data-pos-recovery-message></p>
+    <div class="pos-recovery-actions">
+        <button type="button" class="button-primary" data-pos-recovery-retry hidden>{{ __('Retry same transaction') }}</button>
+        <button type="button" class="button-primary" data-pos-recovery-check>{{ __('Check transaction') }}</button>
+        <a class="button-primary" target="_blank" rel="noopener" data-pos-recovery-receipt hidden>{{ __('Open receipt') }}</a>
+        <button type="button" class="button-secondary" data-pos-recovery-continue hidden>{{ __('Continue selling') }}</button>
+    </div>
+</section>
 @if(session()->has('closed_shift_variance'))
     <div class="panel pos-shift-receipt">
         <p>{{ __('Cash variance') }} <strong>{{ \App\Support\Money::format(session('closed_shift_variance')) }}</strong></p>
@@ -119,8 +132,8 @@
 <script id="pos-config" type="application/json">{!! json_encode([
     'deliveryQuoteUrl'=>route('pos.delivery-quote'), 'customerUrl' => route('pos.customers'), 'shippingCost' => \Illuminate\Support\Facades\DB::table('store_settings')->where('key','shipping_cost')->value('value') ?? '10000',
     'customers' => $customers->map(fn($c) => ['id'=>$c->id,'name'=>$c->name,'phone'=>$c->phone,'address'=>$c->address,'latitude'=>$c->latitude,'longitude'=>$c->longitude,'eligible'=>(bool)($c->user?->is_active && $c->can_use_debt && $c->debt_status === 'eligible' && (!$c->debtAccount || $c->debtAccount->status === 'active')), 'available'=>\App\Support\Money::decimal(max(0,\App\Support\Money::cents($c->credit_limit)-\App\Support\Money::cents($c->debtAccount?->outstanding_balance ?? $c->outstanding_balance)))]),
-    'productsUrl' => route('pos.products'), 'barcodeUrl' => route('pos.barcode'), 'saleUrl' => route('pos.process-sale'),
-    'csrf' => csrf_token(), 'activeShift' => (bool) $activeShift, 'locale' => app()->getLocale() === 'id' ? 'id-ID' : 'en-US',
+    'productsUrl' => route('pos.products'), 'barcodeUrl' => route('pos.barcode'), 'saleUrl' => route('pos.process-sale'), 'saleStatusUrl' => route('pos.sale-status'),
+    'csrf' => csrf_token(), 'activeShift' => $activeShift?->id, 'locale' => app()->getLocale() === 'id' ? 'id-ID' : 'en-US',
     'text' => ['loading' => __('Loading products...'), 'empty' => __('No products found'),
         'emptyCatalog' => __('No products in the catalog yet'), 'emptyCatalogHelp' => __('Products can be added from the product catalog in the workspace.'),
         'emptyFilterHelp' => __('Try a different name or choose another category.'),
@@ -132,6 +145,16 @@
         'pay' => __('Complete sale'), 'failed' => __('Unable to process sale. Retry with the same cart.'),
         'saleComplete' => __('Sale completed!'),
         'receiptTabBlocked' => __('Sale completed. Use Open receipt to view the receipt in a new tab.'),
+        'recoveryPending' => __('The payment status is uncertain. Check the transaction before continuing.'),
+        'recoveryKeepTab' => __('The payment status is uncertain. Check the transaction before reloading this tab.'),
+        'recoveryChecking' => __('Checking transaction…'),
+        'recoveryCheckFailed' => __('Could not check the transaction. Check your connection and try again.'),
+        'recoverySignIn' => __('Sign in again, then check the transaction in this tab.'),
+        'recoveryNotFound' => __('The transaction has not been found. You can retry the same transaction.'),
+        'recoveryForbidden' => __('Your account cannot resend this transaction. Ask the person in charge to review it.'),
+        'recoveryShiftClosed' => __('This shift ended before the transaction was recorded. Check the cash before starting a new sale.'),
+        'recoveryRecorded' => __('The transaction is recorded. You can open the receipt or continue selling.'),
+        'recoveryReceiptUnavailable' => __('The transaction is recorded and its receipt is unavailable.'),
         'walkIn' => __('Walk-in customer'), 'chooseCustomer' => __('Choose customer'),
         'noCustomers' => __('No customers match your search.'),
         'refineCustomerSearch' => __('Search by name or phone to narrow the list.'),

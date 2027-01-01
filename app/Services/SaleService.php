@@ -31,6 +31,9 @@ class SaleService
             if (! $shift) {
                 $this->invalid('No active cashier shift.');
             }
+            if (isset($data['expected_shift_id']) && $shift->id !== (int) $data['expected_shift_id']) {
+                $this->invalid('The active shift changed. Start a new sale in the current shift.', 'expected_shift_id');
+            }
             $customer = ! empty($data['customer_id']) ? Customer::lockForUpdate()->findOrFail($data['customer_id']) : null;
             $delivery = ($data['fulfillment_type'] ?? 'in_store') === 'delivery';
             if ($delivery && ! empty($data['address_id'])) {
@@ -75,6 +78,9 @@ class SaleService
             }
             $shipping = $delivery ? app(CheckoutPolicy::class)->calculate(0, array_merge($data, ['delivery_type' => 'delivery', 'payment_method' => 'cash']))['shipping'] : 0;
             $total = $subtotal - $discount + $shipping;
+            if (isset($data['expected_total']) && $total !== Money::cents($data['expected_total'])) {
+                $this->invalid('The sale total changed. Review prices and shipping before trying again.', 'expected_total');
+            }
             $paid = Money::cents($data['paid_amount']);
             $debt = $data['payment_method'] === 'debt';
             if ($total <= 0) {

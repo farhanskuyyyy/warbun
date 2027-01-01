@@ -128,6 +128,52 @@ class BarcodePosTest extends TestCase
         $this->assertSame(0, Payment::count());
     }
 
+    public function test_sale_status_shows_only_the_cashiers_saved_transaction_and_allows_a_safe_retry(): void
+    {
+        $cashier = auth()->user();
+        $shift = app(ShiftService::class)->open('10000');
+        $status = ['request_key' => 'pos-recovery', 'expected_shift_id' => $shift->id, 'receipt_paper' => '58'];
+        $payload = $status + ['items' => [['product_id' => $this->product->id, 'quantity' => 1]],
+            'expected_total' => '3500.25', 'payment_method' => 'cash', 'paid_amount' => '5000', 'print_receipt' => true];
+        $this->postJson(route('pos.sale-status'), $status)->assertOk()->assertExactJson(['status' => 'not_found', 'can_retry' => true]);
+        $stock = $this->product->current_stock;
+        $this->postJson(route('pos.process-sale'), $payload)->assertOk();
+        $sale = Sale::where('request_key', $status['request_key'])->firstOrFail();
+        $response = $this->postJson(route('pos.sale-status'), $status)->assertOk()
+            ->assertExactJson(['status' => 'recorded', 'redirect' => route('pos.receipt', ['sale' => $sale, 'paper' => '58'])]);
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        app(ShiftService::class)->close('13500.25');
+        $this->postJson(route('pos.sale-status'), $status)->assertJsonPath('status', 'recorded');
+        $this->postJson(route('pos.process-sale'), $payload)->assertOk();
+        $this->assertSame(1, Sale::count());
+        $this->assertSame(1, Payment::count());
+        $this->assertSame($stock - 1, $this->product->fresh()->current_stock);
+
+        $other = User::factory()->create()->assignRole('cashier');
+        $this->actingAs($other);
+        $otherShift = app(ShiftService::class)->open('0');
+        $this->postJson(route('pos.sale-status'), array_replace($status, ['expected_shift_id' => $otherShift->id]))
+            ->assertExactJson(['status' => 'not_found', 'can_retry' => true]);
+        $this->actingAs(User::factory()->create()->assignRole('customer'))->postJson(route('pos.sale-status'), $status)->assertForbidden();
+        $this->actingAs($cashier)->postJson(route('pos.sale-status'), [])->assertUnprocessable();
+    }
+
+    public function test_recovery_cannot_save_a_sale_with_a_changed_total_or_in_a_new_shift(): void
+    {
+        $shift = app(ShiftService::class)->open('0');
+        $status = ['request_key' => 'pos-recovery-review', 'expected_shift_id' => $shift->id];
+        $payload = $status + ['items' => [['product_id' => $this->product->id, 'quantity' => 1]],
+            'expected_total' => '3500.25', 'payment_method' => 'cash', 'paid_amount' => '5000'];
+        $this->product->update(['selling_price' => '3500.50']);
+        $this->postJson(route('pos.process-sale'), $payload)->assertUnprocessable()->assertJsonValidationErrors('expected_total');
+        app(ShiftService::class)->close('0');
+        app(ShiftService::class)->open('0');
+        $this->postJson(route('pos.sale-status'), $status)->assertExactJson(['status' => 'shift_closed']);
+        $this->postJson(route('pos.process-sale'), $payload)->assertUnprocessable()->assertJsonValidationErrors('expected_shift_id');
+        $this->assertSame(0, Sale::count());
+        $this->assertSame(0, Payment::count());
+    }
+
     public function test_pos_category_filter_combines_with_search_and_only_returns_sellable_products(): void
     {
         $other = Product::where('category_id', '!=', $this->product->category_id)->firstOrFail();
