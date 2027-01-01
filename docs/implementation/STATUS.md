@@ -50,6 +50,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 1 Januari 2027 · Pemulihan pembayaran POS
+
+Commit teruji `e15099a`. `PosController`, `SaleService`, Blade POS dan `pos-sale-recovery.js` menyediakan cek transaksi milik kasir serta kirim ulang dengan kunci, shift dan nominal yang sama. Chromium dan WebKit memverifikasi respons putus setelah penjualan tercatat dan sebelum permintaan mencapai server, masing-masing dengan refresh tab dan cek stok pada basis data demo terpisah. PHPUnit 164/1.495, regresi barcode, satu shift, dan build lulus. Aset terbaru tersedia di port lokal 8008. Uji perangkat fisik tetap terbuka. [Hasil QA](../../QA_REPORT.md#pemulihan-pembayaran-pos--1-januari-2027).
+
 ### 1 Januari 2027 · Simulasi shift mobile lintas browser
 
 Commit `dcd5cdd` menambahkan petunjuk serah terima di Monitor Pesanan dan skenario `qa-shift-walkthrough.cjs`. Chrome dengan profil Pixel 7 serta WebKit dengan profil iPhone 13 lulus untuk satu shift, transaksi tunai, pesanan QR demo, dan cicilan. Kas akhir Rp 14.000 dengan selisih Rp 0. PHPUnit 162/1.472 dan regresi navigasi CMS lulus. Chrome menghasilkan PDF 58 dan 80 mm. Pengujian perangkat fisik memerlukan HP dan printer toko. Mac ini belum memiliki tujuan printer terdaftar. [Hasil QA](../../QA_REPORT.md#simulasi-shift-mobile-lintas-browser--1-januari-2027).
