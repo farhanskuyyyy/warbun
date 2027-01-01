@@ -12,7 +12,7 @@ Halaman bertanda **Adaptasi** tidak punya frame khusus yang diverifikasi dalam p
 
 | URI | Named route | Fase | Acuan | UI | Fungsi | QA |
 | --- | --- | --- | --- | --- | --- | --- |
-| `/` | `landing` | P02 | Landing final; responsive + motion | [x] | [x] | [x] |
+| `/` | `landing` | P02 | Hero responsif, ulasan terbit, kontak dan footer | [x] | [x] | [x] |
 | `/audit` | `audit.index` | P09 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
 | `/audit/{auditLog}` | `audit.show` | P09 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
 | `/brands` | `brands.index` | P07 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
@@ -68,6 +68,7 @@ Halaman bertanda **Adaptasi** tidak punya frame khusus yang diverifikasi dalam p
 | `/reports/staff` | `reports.staff` | P09 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
 | `/reset-password/{token}` | `password.reset` | P02 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
 | `/settings` | `settings.index` | P07 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
+| `/settings/reviews` | `settings.reviews.index` | P07 | Adaptasi daftar dan moderasi ulasan | [x] | [x] | [x] |
 | `/shelves` | `shelves.index` | P10 | Grid final + product assignment existing | [x] | [x] | [x] |
 | `/shifts` | `shifts.index` | P09 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
 | `/shop` | `customer.shop` | P03 | Katalog final | [x] | [x] | [x] |
@@ -167,6 +168,8 @@ Checklist endpoint berarti validasi/permission/error/idempotency yang relevan te
 | POST | `/reset-password` | `password.store` | P02 | Existing guarded contract / regression suite |
 | PUT | `/roles/{role}` | `roles.update` | P07 | Existing guarded contract / regression suite |
 | PUT | `/settings` | `settings.update` | P07 | Existing guarded contract / regression suite |
+| POST | `/settings/reviews/{review}` | `settings.reviews.update` | P07 | Terbitkan atau sembunyikan ulasan dengan izin pengaturan |
+| POST | `/my-orders/{order}/review` | `customer.order.review` | P05 | Satu ulasan per pesanan selesai dari pemiliknya |
 | POST | `/shelves` | `shelves.store` | P10 | Existing guarded contract / regression suite |
 | PUT | `/shelves/products/{product}/location` | `shelves.place` | P10 | Existing guarded contract / regression suite |
 | PUT / PATCH | `/shelves/{shelf}` | `shelves.update` | P10 | Existing guarded contract / regression suite |
@@ -256,6 +259,7 @@ Periksa seluruh file berikut. Partial/component bukan halaman mandiri, tetapi se
 | `layouts/guest.blade.php` | [x] |
 | `layouts/navigation.blade.php` | [x] |
 | `management/settings.blade.php` | [x] |
+| `management/reviews.blade.php` | [x] |
 | `management/users.blade.php` | [x] |
 | `operations/opnames.blade.php` | [x] |
 | `operations/refunds.blade.php` | [x] |

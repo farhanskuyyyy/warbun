@@ -13,6 +13,7 @@ use App\Http\Controllers\ManagementController;
 use App\Http\Controllers\OperationsController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\OrderMonitorController;
+use App\Http\Controllers\OrderReviewController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\PosController;
@@ -40,6 +41,7 @@ Route::post('/cart/quote', [CustomerFrontController::class, 'quote'])->middlewar
 Route::get('/checkout/continue', fn () => redirect()->route('customer.cart')->withFragment('checkout'))->middleware('auth')->name('customer.checkout.continue');
 Route::post('/checkout', [CustomerFrontController::class, 'checkout'])->middleware(['auth', 'throttle:30,1'])->name('customer.checkout');
 Route::get('/order-success/{order}', [CustomerFrontController::class, 'orderSuccess'])->middleware('auth')->name('customer.order.success');
+Route::post('/my-orders/{order}/review', [OrderReviewController::class, 'store'])->middleware(['auth', 'throttle:10,1'])->name('customer.order.review');
 
 Route::middleware(['auth', 'throttle:60,1'])->group(function () {
     Route::get('/my-addresses', [CustomerAddressController::class, 'page'])->name('customer.addresses');
@@ -174,6 +176,8 @@ Route::middleware(['auth', BackofficePermission::class])->group(function () {
     Route::put('/roles/{role}', [ManagementController::class, 'role'])->name('roles.update');
     Route::get('/settings', [ManagementController::class, 'settings'])->name('settings.index');
     Route::put('/settings', [ManagementController::class, 'saveSettings'])->name('settings.update');
+    Route::get('/settings/reviews', [OrderReviewController::class, 'index'])->name('settings.reviews.index');
+    Route::post('/settings/reviews/{review}', [OrderReviewController::class, 'update'])->name('settings.reviews.update');
 });
 Route::post('/payments/webhook', PaymentWebhookController::class)->middleware('throttle:60,1')->name('payments.webhook');
 Route::post('/telegram/webhook', TelegramWebhookController::class)->middleware('throttle:120,1')->name('telegram.webhook');

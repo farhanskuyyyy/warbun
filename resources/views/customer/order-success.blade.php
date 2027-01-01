@@ -15,6 +15,36 @@
         <a class="button-primary" href="{{ route('customer.history') }}">{{ __('My orders') }}</a><a class="continue-shopping" href="{{ route('customer.shop') }}">{{ __('Continue shopping') }}</a>
     </section>
 </div>
+@if($order->status === 'completed')
+    <section id="order-review" class="order-review panel" aria-labelledby="order-review-title">
+        <h2 id="order-review-title">{{ $order->review ? __('Your review') : __('Leave a review') }}</h2>
+        @if($order->review)
+            <x-review-score :rating="$order->review->rating" />
+            <p class="review-comment">{{ $order->review->comment }}</p>
+            <p class="checkout-help">{{ $order->review->published_at ? __('Published on the homepage.') : __('Your review has been received.') }}</p>
+        @else
+            <p class="checkout-help">{{ __('Approved reviews appear on the homepage without your name. Leave out personal details.') }}</p>
+            <form action="{{ route('customer.order.review', $order) }}" method="POST">
+                @csrf
+                <fieldset>
+                    <legend>{{ __('Order rating') }}</legend>
+                    <div class="review-rating-options">
+                        @for($rating = 1; $rating <= 5; $rating++)
+                            <label>
+                                <input type="radio" class="sr-only" name="rating" value="{{ $rating }}" @checked(old('rating') == $rating) required>
+                                <span>{{ $rating }} <span aria-hidden="true">★</span></span>
+                            </label>
+                        @endfor
+                    </div>
+                </fieldset>
+                <label class="field" for="order-review-comment">{{ __('How was your shopping experience?') }}
+                    <textarea id="order-review-comment" name="comment" rows="3" maxlength="400" required>{{ is_string(old('comment')) ? old('comment') : '' }}</textarea>
+                </label>
+                <button class="button-primary" type="submit">{{ __('Send review') }}</button>
+            </form>
+        @endif
+    </section>
+@endif
 @endsection
 @push('scripts')
 <script>

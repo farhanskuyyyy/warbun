@@ -14,10 +14,12 @@
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 <main id="main" class="store-content" tabindex="-1">@include('components.feedback') @yield('content')</main>
 @include('components.action-confirmation')
+@php($publicStore = $publicStore ?? \App\Support\PublicStoreContact::details())
 <footer class="store-footer">
     <div class="footer-top">
-        <div><a href="{{ route('landing') }}" class="brand">warbun</a><p>{{ __('Everyday shopping, a little easier.') }}</p></div>
-        <nav aria-label="{{ __('Footer navigation') }}">
+        <div class="footer-brand"><a href="{{ route('landing') }}" class="brand">warbun</a><p>{{ __('Everyday shopping, a little easier.') }}</p></div>
+        <nav aria-labelledby="footer-shopping-title">
+            <h2 id="footer-shopping-title">{{ __('Shopping') }}</h2>
             <a href="{{ route('customer.shop') }}">{{ __('Browse products') }}</a>
             <a href="{{ route('customer.cart') }}">{{ __('Cart') }}</a>
             @auth
@@ -26,6 +28,20 @@
                 <a href="{{ route('register') }}">{{ __('Create an account') }}</a>
             @endauth
         </nav>
+        <nav aria-labelledby="footer-support-title">
+            <h2 id="footer-support-title">{{ __('Help') }}</h2>
+            <a href="{{ route('landing') }}#fulfillment">{{ __('Pickup and delivery') }}</a>
+            <a href="{{ route('landing') }}#help">{{ __('Shopping help') }}</a>
+            <a href="{{ route('landing') }}#reviews">{{ __('Customer reviews') }}</a>
+        </nav>
+        <section class="footer-contact" aria-labelledby="footer-contact-title">
+            <h2 id="footer-contact-title">{{ __('Store information') }}</h2>
+            @if(array_filter($publicStore))
+                <x-store-contact-details :contact="$publicStore" />
+            @else
+                <a href="{{ route('landing') }}#contact">{{ __('Contact the store') }}</a>
+            @endif
+        </section>
     </div>
-    <div class="footer-bottom"><span>© {{ date('Y') }} Warbun</span><span>{{ __('Pickup or delivery. Your choice.') }}</span></div>
+    <div class="footer-bottom"><span>© {{ date('Y') }} Warbun</span></div>
 </footer>@include('components.store-overlays')@stack('scripts')</body></html>

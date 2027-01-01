@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\Order;
+use App\Models\OrderReview;
 use App\Models\Product;
 use App\Services\AddressBookService;
 use App\Services\CheckoutPolicy;
@@ -14,6 +15,7 @@ use App\Services\ProductOptions;
 use App\Support\DeliveryPoint;
 use App\Support\Money;
 use App\Support\PopularProducts;
+use App\Support\PublicStoreContact;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -27,8 +29,10 @@ class CustomerFrontController extends Controller
         $featured = $catalog->where('is_active', true)->whereNotIn('id', $popular->modelKeys())
             ->orderByDesc('current_stock')->orderBy('name')->limit(4)->get();
         $categories = Category::where('is_active', true)->whereHas('products', fn ($query) => $query->where('is_active', true)->where('is_available_online', true))->orderBy('name')->get();
+        $reviews = OrderReview::whereNotNull('published_at')->whereHas('order')->latest('published_at')->latest('id')->limit(3)->get(['rating', 'comment', 'created_at']);
+        $publicStore = PublicStoreContact::details();
 
-        return view('landing', compact('featured', 'categories', 'popular'));
+        return view('landing', compact('featured', 'categories', 'popular', 'reviews', 'publicStore'));
     }
 
     public function shop(Request $request)
@@ -155,7 +159,7 @@ class CustomerFrontController extends Controller
     public function orderSuccess(Order $order)
     {
         abort_unless($order->customer?->user_id === auth()->id(), 403);
-        $order->load('items.product', 'payments');
+        $order->load('items.product', 'payments', 'review');
 
         $paymentInstructions = DB::table('store_settings')->where('key', 'payment_instructions')->value('value');
         $storeContact = DB::table('store_settings')->where('key', 'store_contact')->value('value');
@@ -166,7 +170,7 @@ class CustomerFrontController extends Controller
     public function history()
     {
         $customer = Customer::where('user_id', auth()->id())->firstOrFail();
-        $orders = $customer->orders()->with('items.product', 'payments')->latest()->paginate(12);
+        $orders = $customer->orders()->with('items.product', 'payments')->withExists('review')->latest()->paginate(12);
         $transactions = $customer->debtTransactions()->latest()->paginate(20, ['*'], 'debt_page');
 
         $sales = $customer->sales()->with('items.product')->latest()->paginate(20, ['*'], 'sales_page');
