@@ -99,6 +99,10 @@
                         @else
                             <p class="monitor-notice">{{ __('Record payment before completing this order.') }}</p>
                         @endcan
+                    @elseif($stage === 'pending')
+                        <p class="monitor-notice">{{ __('Waiting for the person in charge to confirm the order.') }}</p>
+                    @elseif($stage === 'ready')
+                        <p class="monitor-notice">{{ __('Waiting for the person in charge to complete the order.') }}</p>
                     @endif
                 </div>
 
