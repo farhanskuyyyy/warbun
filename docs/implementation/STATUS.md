@@ -50,6 +50,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 1 Januari 2027 · Simulasi shift mobile lintas browser
+
+Commit `dcd5cdd` menambahkan petunjuk serah terima di Monitor Pesanan dan skenario `qa-shift-walkthrough.cjs`. Chrome dengan profil Pixel 7 serta WebKit dengan profil iPhone 13 lulus untuk satu shift, transaksi tunai, pesanan QR demo, dan cicilan. Kas akhir Rp 14.000 dengan selisih Rp 0. PHPUnit 162/1.472 dan regresi navigasi CMS lulus. Chrome menghasilkan PDF 58 dan 80 mm. Pengujian perangkat fisik memerlukan HP dan printer toko. Mac ini belum memiliki tujuan printer terdaftar. [Hasil QA](../../QA_REPORT.md#simulasi-shift-mobile-lintas-browser--1-januari-2027).
+
 ### 31 Desember 2026 · Implementasi prioritas desain
 
 Empat prioritas selesai dan diverifikasi. Kasir (`84830e0`) memakai panel tunai Mode Mudah melalui `pos.js` dan Blade pembayaran. Monitor (`471f6ea`) memakai endpoint ID aktif dan `monitor-arrivals.js` dengan pemulihan filter, fokus, dan rincian. Dasbor (`e2a49c8`) memprioritaskan Perlu dicek dan beranda (`526b3fe`) mempercepat akses kategori serta produk di HP. PHPUnit 162/1.472, Playwright, build, dan Pint lulus. Review terdekat dapat memakai `/pos`, `/orders/monitor`, `/dashboard`, dan `/` pada port 8008. Uji pengguna nyata masih terbuka. [Hasil QA](../../QA_REPORT.md#implementasi-prioritas-desain--31-desember-2026).

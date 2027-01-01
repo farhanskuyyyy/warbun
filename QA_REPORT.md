@@ -706,3 +706,13 @@ Gunakan perbedaan ukuran, posisi, dan kontras untuk menunjukkan prioritas. Indik
 - PASS — `php vendor/bin/phpunit --no-progress` pada PHP 8.3 dan SQLite in-memory, 162 tes dan 1.472 assertion. Cakupan tambahan memeriksa daftar ID aktif, otorisasi, penghentian pesanan selesai, dan cache respons privat.
 - PASS — `qa-final-revamp.cjs` dengan 21 skenario, `qa-workspace-navigation.cjs`, `qa-cms-tables.cjs`, `qa-barcode.cjs`, `qa-loading-feedback.cjs`, dan `qa-easy-mode.cjs` pada Chrome. Vite build, Pint, sintaks JavaScript, JSON terjemahan, dan `git diff --check` lulus. Beranda, login, dan aset build bisa dibuka pada port lokal 8008.
 - NOT RUN — Safari, HP fisik, printer fisik, dan pengujian langsung dengan staf lanjut usia.
+
+## Simulasi shift mobile lintas browser · 1 Januari 2027
+
+Commit `dcd5cdd`. Playwright menjalankan `scripts/qa-shift-walkthrough.cjs` dengan Chrome dan profil Pixel 7 (412 CSS px) serta WebKit dan profil iPhone 13 (390 CSS px). Setiap browser memakai database SQLite disposable baru, sesi kasir, manajer, dan pelanggan terpisah, serta CSRF aktif. Skenario memakai sentuhan untuk tombol utama.
+
+- PASS — Kasir buka shift Rp 10.000, jual Energen Rp 2.500, terima Rp 5.000, dan mendapat kembalian Rp 2.500. Struk terbuka di tab baru dan fungsi cetak dipanggil sekali. Pelanggan membuat pesanan demo, indikator muncul di Monitor, manajer mengonfirmasi, kasir menyiapkan dan mencatat pembayaran QR, lalu manajer menyelesaikan pesanan. Cicilan Rp 1.500 ditemukan melalui nomor HP. Shift ditutup dengan penerimaan tunai Rp 4.000, kas akhir Rp 14.000, dan selisih Rp 0.
+- PASS — Sebelum perbaikan, area aksi kasir pada pesanan baru kosong sampai manajer mengonfirmasi. Monitor kini memberi petunjuk ketika penanggung jawab perlu mengonfirmasi atau menyelesaikan. Uji ulang kedua browser memeriksa kedua pesan dan alur serah terima. `qa-workspace-navigation.cjs` lulus kembali.
+- PASS — Chrome menghasilkan masing-masing satu halaman PDF untuk struk demo 58 mm dan 80 mm. `pdfinfo` membaca lebar 165,12 dan 227,04 pt. `pdftotext` memuat nama barang, total Rp 2.500, uang diterima Rp 5.000, dan kembalian Rp 2.500. Dialog cetak disimulasikan oleh skrip.
+- PASS — PHPUnit 162 tes dan 1.472 assertion, Vite build, Pint, `node --check`, JSON terjemahan, dan `git diff --check`. Aset build dilayani di port 8008.
+- BLOCKED — `lpstat -p -d` mengembalikan tidak ada tujuan printer di Mac ini. HP fisik, keyboard sistem, printer toko, dan uji langsung dengan kasir tetap menjadi pemeriksaan perangkat. Gunakan skenario demo yang sama untuk mencocokkan keluaran kertas dan tombol saat keyboard HP terbuka.
