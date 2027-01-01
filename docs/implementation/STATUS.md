@@ -50,6 +50,10 @@ Status yang valid: TODO, IN PROGRESS, BLOCKED, DONE. DONE membutuhkan bukti DoD,
 
 Tambahkan catatan bertanggal setiap akhir sesi: task selesai, file tersentuh, hasil test, bug tersisa dan langkah berikut. Jangan hapus catatan penting sebelumnya; ringkas jika terlalu panjang.
 
+### 1 Januari 2027 · Penerimaan stok multi produk
+
+Commit teruji `40360db`. `StockReceiptController`, `StockReceipt` dan `StockService` menyimpan penerimaan dan setiap mutasi dalam satu transaksi. Blade Persediaan dan `stock-receipt.js` menyediakan pencarian, draft sesi tab, rincian, serta tautan riwayat. PHPUnit 171/1.563, MySQL disposable dengan permintaan simultan, Chrome dan WebKit lulus. Migrasi aditif terpasang pada development lokal. Review berikutnya bisa membuka `/inventory` dan memilih **Terima barang** pada port 8008. Scanner dan HP fisik belum diuji. [Hasil QA](../../QA_REPORT.md#penerimaan-stok-multi-produk--1-januari-2027).
+
 ### 1 Januari 2027 · Produk populer di POS dan beranda
 
 Commit teruji `039d333`. Query `PopularProducts` dipakai oleh `PosController` untuk enam pintasan kasir dan `CustomerFrontController` untuk empat produk online. Blade POS, skrip pergantian mode, dan `pos.js` mengatur visibilitas, pemilihan, dan pembaruan stok pintasan. Blade beranda, partial kartu, CSS, terjemahan, dan `store-overlays.js` menambah bagian populer, cara menerima pesanan, bantuan, serta pemulihan fokus. PHPUnit 167/1.513, query MySQL disposable, Chrome dan WebKit lulus. Review bisa dilakukan di `/` dan `/pos` Mode Mudah pada port 8008. Uji HP fisik dan penggunaan kasir tetap terbuka. [Hasil QA](../../QA_REPORT.md#produk-populer-di-pos-dan-beranda--1-januari-2027).
