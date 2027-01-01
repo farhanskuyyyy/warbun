@@ -22,7 +22,8 @@
     <div class="record-toolbar">
         <div class="record-toolbar-actions">
             @can('inventory.stock-in')
-                <button type="button" data-inventory-stock-in class="button-primary" aria-haspopup="dialog" aria-controls="stockInModal">{{ __('+ Stock In') }}</button>
+                <a href="{{ route('inventory.receipts.create') }}" class="button-primary"><x-icon name="boxes-stacked" />{{ __('Receive stock') }}</a>
+                <button type="button" data-inventory-stock-in class="button-secondary" aria-haspopup="dialog" aria-controls="stockInModal">{{ __('+ Stock In') }}</button>
             @endcan
             @can('inventory.stock-out')
                 <button type="button" data-open-named-modal="inventory-stock-out" aria-haspopup="dialog" aria-controls="stockOutModal" class="button-secondary">{{ __('- Stock Out') }}</button>
@@ -105,7 +106,18 @@
             <tbody>
                 @forelse($transactions as $txn)
                 <tr class="border-t border-gray-100">
-                    <td class="px-4 py-3 font-mono text-xs">{{ $txn->reference_number }}</td>
+                    <td class="px-4 py-3 font-mono text-xs">
+                        {{ $txn->reference_number }}
+                        @if($txn->source_type === 'receipt' && $txn->source_id)
+                            <div class="record-reference">
+                                @can('inventory.stock-in')
+                                    <a class="record-link" href="{{ route('inventory.receipts.show', $txn->source_id) }}">{{ __('Receipt #:number', ['number' => $txn->source_id]) }}</a>
+                                @else
+                                    {{ __('Receipt #:number', ['number' => $txn->source_id]) }}
+                                @endcan
+                            </div>
+                        @endif
+                    </td>
                     <td class="px-4 py-3">{{ $txn->product->name }}</td>
                     <td class="px-4 py-3">
                         <span class="px-2 py-1 text-xs rounded-full {{ match($txn->type) { 'stock_in' => 'bg-green-100 text-green-700', 'stock_out' => 'bg-orange-100 text-orange-700', 'adjustment' => 'bg-blue-100 text-blue-700', default => 'bg-gray-100 text-gray-700' } }}">

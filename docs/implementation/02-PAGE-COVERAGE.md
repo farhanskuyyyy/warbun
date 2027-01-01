@@ -35,6 +35,8 @@ Halaman bertanda **Adaptasi** tidak punya frame khusus yang diverifikasi dalam p
 | `/debt/dashboard` | `debt.dashboard` | P09 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
 | `/forgot-password` | `password.request` | P02 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
 | `/inventory` | `inventory.index` | P07 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
+| `/inventory/receipts/create` | `inventory.receipts.create` | P07 | Adaptasi form penerimaan multi produk | [x] | [x] | [x] |
+| `/inventory/receipts/{stockReceipt}` | `inventory.receipts.show` | P07 | Adaptasi rincian penerimaan dan mutasi | [x] | [x] | [x] |
 | `/login` | `login` | P02 | Adaptasi pola final + fungsi existing | [x] | [x] | [x] |
 | `/my-addresses` | `customer.addresses` | P04 | Address flow final + CRUD existing | [x] | [x] | [x] |
 | `/my-orders` | `customer.history` | P05 | Orders final + receipt/reorder overlays | [x] | [x] | [x] |
@@ -128,6 +130,7 @@ Checklist endpoint berarti validasi/permission/error/idempotency yang relevan te
 | POST | `/email/verification-notification` | `verification.send` | P00/P11 | Existing guarded contract / regression suite |
 | POST | `/forgot-password` | `password.email` | P02 | Existing guarded contract / regression suite |
 | POST | `/inventory/adjust` | `inventory.adjust` | P07 | Existing guarded contract / regression suite |
+| POST | `/inventory/receipts` | `inventory.receipts.store` | P07 | Penerimaan atomik, izin stok masuk dan pencegahan simpan ganda |
 | POST | `/inventory/stock-in` | `inventory.stock-in` | P07 | Existing guarded contract / regression suite |
 | POST | `/inventory/stock-out` | `inventory.stock-out` | P07 | Existing guarded contract / regression suite |
 | POST | `/locale` | `locale.update` | P02 | Existing guarded contract / regression suite |
@@ -245,6 +248,8 @@ Periksa seluruh file berikut. Partial/component bukan halaman mandiri, tetapi se
 | `debt/create.blade.php` | [x] |
 | `debt/index.blade.php` | [x] |
 | `inventory/index.blade.php` | [x] |
+| `inventory/receipts/create.blade.php` | [x] |
+| `inventory/receipts/show.blade.php` | [x] |
 | `landing.blade.php` | [x] |
 | `layouts/app.blade.php` | [x] |
 | `layouts/customer.blade.php` | [x] |

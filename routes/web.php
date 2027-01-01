@@ -22,6 +22,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ShelfController;
 use App\Http\Controllers\ShelfLayoutController;
+use App\Http\Controllers\StockReceiptController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\TelegramWebhookController;
 use App\Http\Controllers\UnitController;
@@ -66,6 +67,9 @@ Route::middleware(['auth', BackofficePermission::class])->group(function () {
 
     // Inventory
     Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
+    Route::get('/inventory/receipts/create', [StockReceiptController::class, 'create'])->name('inventory.receipts.create');
+    Route::post('/inventory/receipts', [StockReceiptController::class, 'store'])->name('inventory.receipts.store');
+    Route::get('/inventory/receipts/{stockReceipt}', [StockReceiptController::class, 'show'])->whereNumber('stockReceipt')->name('inventory.receipts.show');
     Route::post('/inventory/stock-in', [InventoryController::class, 'stockIn'])->name('inventory.stock-in');
     Route::post('/inventory/stock-out', [InventoryController::class, 'stockOut'])->name('inventory.stock-out');
     Route::post('/inventory/adjust', [InventoryController::class, 'adjust'])->name('inventory.adjust');

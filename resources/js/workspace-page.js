@@ -8,6 +8,7 @@ import { mountPos } from './pos';
 import { mountShiftClosure } from './pos-close-shift';
 import { mountProductOptions } from './product-options';
 import { mountShelfGrid } from './shelf-grid';
+import { mountStockReceipt } from './stock-receipt';
 
 function mountNamedDialogs(root) {
     root.querySelectorAll('[data-modal-name]').forEach(dialog => {
@@ -153,6 +154,7 @@ export function mountWorkspacePage(root, signal, navigate) {
     mountShiftClosure(root, navigate);
     mountMobileCart(root, signal);
     mountStockIn(root);
+    mountStockReceipt(root);
     mountCustomerForm(root);
     mountPermissionFilter(root);
     mountMonitorSearch(root, signal);
